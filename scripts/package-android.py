@@ -112,7 +112,7 @@ def assemble():
             if path.suffix.lower() in ('.woff2', '.gz', '.epub', '.png', '.webp', '.jpg'):
                 apk.write(path, name, ZIP_STORED)
             else:
-                apk.write(path, name, ZIP_DEFLATED, compresslevel=6)
+                apk.write(path, name, ZIP_DEFLATED, compresslevel=9)
     run('zipalign', '-f', '4', DIST / 'raw.apk', DIST / 'aligned.apk')
 
 

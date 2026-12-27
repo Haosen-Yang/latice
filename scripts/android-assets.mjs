@@ -1,5 +1,5 @@
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
 import { chromium } from 'playwright'
 import { build } from 'vite'
 import { copyOcr } from './ocr-assets.mjs'
@@ -23,6 +23,42 @@ writeFileSync(
 )
 copyOcr(dir)
 
+// Only process generated Android assets. The source PNGs remain available
+// for other targets and for rebuilding at a different quality.
+async function compactArtwork(page) {
+  if (resolve(dir) === resolve('public')) throw Error('Expected a build directory')
+  for (const name of ['covers', 'editions', 'lake']) {
+    const png = join(dir, name + '.png')
+    const webp = await page.evaluate(async (data) => {
+      const img = new Image()
+      img.src = 'data:image/png;base64,' + data
+      await img.decode()
+      const canvas = document.createElement('canvas')
+      canvas.width = img.naturalWidth
+      canvas.height = img.naturalHeight
+      canvas.getContext('2d').drawImage(img, 0, 0)
+      const encoded = canvas.toDataURL('image/webp', 0.96)
+      if (!encoded.startsWith('data:image/webp;base64,')) throw Error('WebP encoder missing')
+      img.src = encoded
+      await img.decode()
+      if (img.naturalWidth !== canvas.width || img.naturalHeight !== canvas.height)
+        throw Error('Unexpected WebP dimensions')
+      return encoded.split(',')[1]
+    }, readFileSync(png).toString('base64'))
+    writeFileSync(join(dir, name + '.webp'), Buffer.from(webp, 'base64'))
+    unlinkSync(png)
+  }
+  const assets = join(dir, 'assets')
+  for (const file of readdirSync(assets).filter((name) => /\.(css|js)$/.test(name))) {
+    const path = join(assets, file)
+    const source = readFileSync(path, 'utf8')
+    const updated = source.replace(/\/(covers|editions|lake)\.png\b/g, '/$1.webp')
+    if (updated !== source) writeFileSync(path, updated)
+  }
+  // No PDF scripting sandbox is shipped or enabled in this viewer.
+  for (const ext of ['js', 'wasm']) unlinkSync(join(dir, 'pdfjs/wasm/quickjs-eval.' + ext))
+}
+
 // Use the exact EPUB parser and sanitiser shipped to the phone, in a browser
 // DOM. Keep the original files for export. Only immutable bundled titles are
 // prepared at build time; imported documents never leave the device.
@@ -38,6 +74,7 @@ const browser = await chromium.launch(process.platform === 'win32' ? { channel: 
 try {
   const page = await browser.newPage()
   await page.route('**/*', (route) => route.abort())
+  await compactArtwork(page)
   await page.addScriptTag({ content: output[0].code })
   // Render the existing vector wordmark once; the native intro only tints it.
   await page.setViewportSize({ width: 552, height: 177 })

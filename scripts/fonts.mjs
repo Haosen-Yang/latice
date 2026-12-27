@@ -1,10 +1,12 @@
 import { mkdirSync, copyFileSync, readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs'
+import { compressFonts } from './compress-fonts.mjs'
 
 const output = 'public/fonts/'
 mkdirSync(output, { recursive: true })
 const families = JSON.parse(readFileSync(new URL('font-list.json', import.meta.url), 'utf8'))
 const wenkai = 'node_modules/lxgw-wenkai-screen-webfont/'
 const ofl = readFileSync(wenkai + 'OFL.txt', 'utf8')
+const generatedSubsets = []
 const splitFonts = {
   'Smiley Sans Oblique': ['dyh', 'SmileySans-Oblique'],
   'LXGW Marker Gothic': ['lxgwmanhei', 'LXGWMarkerGothic'],
@@ -31,7 +33,9 @@ function chineseFont(family) {
     .replaceAll(/font-family:"[^"]+"/g, 'font-family:"' + family + '"')
     .replaceAll(/local\("[^"]+"\),/g, '')
     .replaceAll(/url\("\.\/([\w.-]*\.woff2)"\)/g, (_, file) => {
-      copyFileSync(path + file, output + id + '-' + file)
+      const target = output + id + '-' + file
+      copyFileSync(path + file, target)
+      generatedSubsets.push(target)
       return 'url("./' + id + '-' + file + '")'
     })
 }
@@ -98,4 +102,5 @@ for (const pack of ['han', 'fang']) {
     }
   }
 }
+await compressFonts(generatedSubsets)
 writeFileSync(output + 'faces.css', css)
