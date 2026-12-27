@@ -1,0 +1,227 @@
+.edit-book label {
+  display: grid;
+  gap: 7px;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+.edit-art {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+.edit-art img,
+.edit-art span {
+  width: 74px;
+  height: 111px;
+  border-radius: 4px;
+  box-shadow: 0 3px 9px #0002;
+  object-fit: cover;
+}
+.edit-art span {
+  display: grid;
+  place-items: center;
+  background: var(--soft);
+  color: var(--primary);
+}
+.edit-art button {
+  display: block;
+  font-size: 15px;
+  min-height: 44px;
+}
+.organize-row,
+.bulk-foot > div,
+.bulk-head > div,
+.bulk-foot fieldset {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.bulk-foot > div,
+.bulk-head > div {
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 14px;
+}
+.bulk-foot > div button,
+.bulk-head button {
+  min-height: 44px;
+  color: var(--primary);
+  padding: 0 3px;
+}
+
+.organize-row {
+  width: 100%;
+  min-height: 63px;
+  text-align: left;
+  border-top: 0.5px solid var(--edge);
+  padding: 9px 0;
+}
+.organize-row span {
+  min-width: 0;
+  flex: 1;
+}
+.organize-row strong,
+.organize-row small {
+  display: block;
+}
+.organize-row strong {
+  font-weight: 500;
+  font-size: 16px;
+  margin-bottom: 3px;
+}
+.organize-row small {
+  font-size: 13px;
+  color: var(--muted);
+}
+.organize-row svg:first-child {
+  width: 22px;
+  color: var(--muted);
+  stroke-width: 1.45;
+}
+.organize-row svg:not(:first-child) {
+  color: #ec4451;
+}
+.organize-row[aria-pressed='true'] svg:first-child {
+  color: var(--primary);
+  stroke-width: 2;
+}
+.bulk-foot {
+  position: sticky;
+  bottom: 0;
+  background: var(--pane);
+  border-top: 1px solid var(--edge);
+  padding-bottom: 6px;
+}
+.bulk-foot fieldset {
+  margin: 0;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  justify-content: space-evenly;
+  color: var(--primary);
+}
+.bulk-foot label,
+.bulk-foot fieldset button {
+  position: relative;
+  flex: 1;
+  display: grid;
+  justify-items: center;
+  font-size: 13px;
+  gap: 5px;
+  padding: 5px 0;
+  cursor: pointer;
+  color: inherit;
+}
+.bulk-foot select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.bulk-foot svg {
+  width: 21px;
+  height: 21px;
+}
+.bulk-foot fieldset:disabled {
+  color: var(--muted);
+}
+.bulk-foot label:has(:focus-visible) {
+  outline: 2px solid var(--primary);
+  border-radius: 8px;
+}
+.text-hits h3 {
+  font-size: 18px;
+  margin: 22px 0 6px;
+  overflow-wrap: anywhere;
+}
+.management .read-tags {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  padding: 4px;
+  margin: 6px 0;
+  background: var(--hover);
+  border-radius: var(--inset-radius);
+  corner-shape: var(--curve);
+}
+.read-tags button {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  min-height: 43px;
+  font-size: 15px;
+  border-radius: calc(var(--inset-radius) - 5px);
+  corner-shape: var(--curve);
+}
+.read-tags [aria-pressed='true'] {
+  background: var(--pane);
+  color: var(--primary);
+  box-shadow: var(--toolbar-shadow);
+}
+.app .shelf-search .full-text {
+  flex: none;
+  color: var(--primary);
+  font-size: 14px;
+  min-height: 44px;
+  white-space: nowrap;
+}
+.app .shelf-search input {
+  min-width: 0;
+}
+.app .book-state-badge {
+  position: absolute;
+  bottom: 8px;
+  right: 7px;
+  background: #191919bd;
+  color: white;
+  font-weight: 500;
+  font-size: 11px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  z-index: 1;
+}
+
+.app .section-line .opt[data-active='true'] {
+  color: var(--primary);
+}
+@media (max-width: 800px) {
+  .app .section-line .filters {
+    gap: 1px;
+  }
+  .app .section-line .opt:not(:has(svg:first-child)) {
+    max-width: 70px;
+  }
+  .app .section-line .collection-nav {
+    flex: 1;
+    min-width: 0;
+  }
+  .app .section-line .shelf-name {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+@media (max-width: 480px) {
+  .app .section-line .shelf-name .total {
+    display: none;
+  }
+  .app .shelf-search {
+    gap: 6px;
+  }
+}
+@media (max-width: 365px) {
+  .app .section-line .opt:not(:has(svg:first-child)) {
+    max-width: 51px;
+  }
+  .app .section-line .opt > span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .app .section-line .opt:not(:has(svg:first-child)) svg {
+    display: none;
+  }
+}

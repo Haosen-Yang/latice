@@ -1,0 +1,160 @@
+/* Keep the shelf backgrounds as hex values for the Android system-bar bridge.
+   A swatch uses the same day/night pair as the theme it selects. */
+:root[data-system='android'][data-design='blue'],
+.look-colors [data-hue='blue'] {
+  --primary: #315ec9;
+  --tone: #98baff;
+  --paper-day: #f0f5ff;
+  --paper-night: #101827;
+}
+:root[data-system='android'][data-design='mint'],
+.look-colors [data-hue='mint'] {
+  --primary: #08745f;
+  --tone: #73dec1;
+  --paper-day: #ecf9f4;
+  --paper-night: #0d1e1b;
+}
+:root[data-system='android'][data-design='iris'],
+.look-colors [data-hue='iris'] {
+  --primary: #7044ba;
+  --tone: #c6a5ff;
+  --paper-day: #f6f1ff;
+  --paper-night: #1c1528;
+}
+:root[data-system='android'][data-design='sand'],
+.look-colors [data-hue='sand'] {
+  --primary: #a74c19;
+  --tone: #ffb276;
+  --paper-day: #fff4e6;
+  --paper-night: #251a12;
+}
+:root[data-system='android'][data-design='slate'],
+.look-colors [data-hue='slate'] {
+  --primary: #3b4759;
+  --tone: #bfccde;
+  --paper-day: #eef1f4;
+  --paper-night: #171a1e;
+}
+:root[data-system='android'][data-design='ink'],
+.look-colors [data-hue='ink'] {
+  --primary: #244e43;
+  --tone: #a6c5a3;
+  --paper-day: #f7f2e4;
+  --paper-night: #191e19;
+}
+
+/* Preserve the original white library. Reading paper, covers and ink have
+   their own colors. This palette belongs to the surrounding controls. */
+:root[data-system='android'][data-design]:not([data-design='paper']) {
+  --bg: var(--paper-day);
+  --phone-paper: color-mix(in srgb, var(--bg) 62%, white);
+  --phone-fill: color-mix(in srgb, var(--primary) 8%, var(--phone-paper));
+  --phone-rule: color-mix(in srgb, var(--primary) 17%, var(--phone-paper));
+  --pane: var(--phone-paper);
+  --side: var(--bg);
+  --action: var(--primary);
+  --accent: var(--action);
+  --strong: var(--primary);
+  --theme-on: white;
+  --soft: var(--phone-fill);
+  --active-control: var(--primary);
+  --line: var(--phone-rule);
+  accent-color: var(--action);
+}
+:root[data-system='android'][data-design][data-mode='dark']:not([data-design='paper']) {
+  --bg: var(--paper-night);
+  --phone-paper: color-mix(in srgb, var(--tone) 5%, var(--bg));
+  --phone-fill: color-mix(in srgb, var(--tone) 11%, var(--phone-paper));
+  --phone-rule: color-mix(in srgb, var(--tone) 21%, var(--phone-paper));
+  --action: var(--tone);
+  --theme-on: var(--paper-night);
+  --active-control: color-mix(in srgb, var(--tone) 37%, var(--primary));
+}
+
+/* The dock, list navigation and active controls all use the selected color. */
+:root[data-system='android']:not([data-design='paper']) .app .library-bar .tabs .tab-selection {
+  background: color-mix(in srgb, var(--action) 12%, var(--phone-paper));
+}
+:root[data-system='android']:not([data-design='paper']) .app .library-bar .tabs button[aria-current],
+:root[data-system='android']:not([data-design='paper']) .app .library-bar .utilities button,
+:root[data-system='android']:not([data-design='paper'])
+  .app
+  .personal-page
+  :is(.log-score b, .personal-actions svg, .personal-heading button),
+:root[data-system='android']:not([data-design='paper'])
+  .app
+  :is(.find-scope, .find-topics > nav, .mk-filters)
+  button[aria-pressed='true'],
+:root[data-system='android']:not([data-design='paper']) .sheet .phone-head button.back-level,
+:root[data-system='android']:not([data-design='paper'])
+  .sheet
+  :is(.look-hue > span, .ui-type button svg),
+:root[data-system='android']:not([data-design='paper'])
+  dialog.sheet
+  .sheet-body
+  :is(.choices, .mk-tabs, .ai-scopes)
+  > button:is(.chosen, [aria-pressed='true'], [aria-selected='true']) {
+  color: var(--action);
+}
+:root[data-system='android']:not([data-design='paper']) .app .book .read-progress i {
+  background: var(--action);
+}
+:root[data-system='android']:not([data-design='paper']) :is(.mk-list, .mk-none),
+:root[data-system='android']:not([data-design='paper'])
+  dialog.sheet[data-kind]
+  :is(.ai-panel, .ai-settings, .ai-collection, .quick-note .writing-bar, .writing-options) {
+  --action: var(--accent);
+}
+:root[data-system='android']:not([data-design='paper']) .app .library-bar .utilities button.add,
+:root[data-system='android']:not([data-design='paper'])
+  .sheet
+  .phone-head
+  button:is(.note-save, .ai-apply, .phone-done):enabled,
+:root[data-system='android']:not([data-design='paper']) :is(.mk-list, .mk-none) button.primary:not(.danger),
+:root[data-system='android']:not([data-design='paper']) dialog.sheet .sheet-body button.primary:not(.danger) {
+  color: var(--theme-on);
+  background: var(--action);
+  box-shadow: none;
+}
+
+.look-colors [data-hue] {
+  background: var(--primary);
+  color: white;
+  box-shadow: inset 0 0 0 1px #15151a1c;
+}
+[data-mode='dark'] .look-colors [data-hue] {
+  background: var(--tone);
+  color: #181819;
+}
+.look-colors button[aria-pressed] i[data-hue='paper'] {
+  background: white;
+  color: #181819;
+}
+.look-colors i svg {
+  color: inherit;
+}
+:root[data-system='android']:not([data-design='paper']) .look-colors [aria-pressed='true'] i {
+  outline-color: var(--action);
+}
+:root[data-system='android']:not([data-design='paper']) .look-samples button[aria-pressed='true'] > svg {
+  fill: var(--action);
+  color: var(--theme-on);
+}
+.look-scene[data-tone='light'] {
+  background: var(--paper-day, white);
+}
+.look-scene[data-tone='dark'] {
+  background: var(--paper-night, #1b1b1d);
+}
+.look-scene[data-tone='auto'] {
+  background: linear-gradient(to right, var(--paper-day, white) 50%, var(--paper-night, #1b1b1d) 50%);
+}
+.look-scene[data-tone] > i:last-child {
+  background: var(--primary);
+}
+.look-scene[data-tone='dark'] > i:last-child {
+  background: var(--tone);
+}
+.look-scene[data-tone='auto'] > i:last-child {
+  background: linear-gradient(to right, var(--primary) 50%, var(--tone) 50%);
+}

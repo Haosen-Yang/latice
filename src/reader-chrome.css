@@ -1,0 +1,318 @@
+.reader {
+  --read-label: color-mix(in srgb, currentColor 85%, transparent);
+  --read-fill: color-mix(in srgb, currentColor 6%, transparent);
+  --read-divider: color-mix(in srgb, currentColor 14%, transparent);
+  --read-target: 44px;
+}
+/* A running title stays aligned with the text, independent of the controls at each edge. */
+.reader .folio-head.reader-header {
+  --bar-height: 70px;
+  width: min(1176px, 100%);
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  gap: 16px;
+  align-items: center;
+  flex: none;
+  margin-inline: auto;
+  padding-inline: clamp(14px, 3.8vw, 44px);
+  height: var(--bar-height);
+}
+.reader .folio-head.reader-header > .icon {
+  width: 44px;
+  height: 44px;
+  box-shadow: none;
+  background: none;
+}
+.reader .folio-head.reader-header > .leave-book {
+  background: var(--read-fill);
+}
+.reader .folio-head.reader-header > .icon svg {
+  width: 23px;
+  height: 23px;
+  stroke-width: 1.8;
+}
+.reader .folio-head.reader-header > .leave-book svg {
+  width: 21px;
+  height: 21px;
+}
+.folio-head .running-title {
+  height: 44px;
+  padding: 0 10px;
+  justify-self: center;
+  max-width: 100%;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: normal;
+  color: var(--read-label);
+  border-radius: 10px;
+}
+.reader .folio-foot {
+  flex: none;
+  padding-block: 10px calc(12px + var(--safe-bottom));
+}
+.reader .folio-controls.reader-nav {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  width: min(100%, calc(var(--column) + 40px));
+  margin: auto;
+  padding-inline: clamp(0px, (100% - 330px)/4, 12px);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.folio-pair,
+.folio-steps,
+.folio-track {
+  display: flex;
+  align-items: center;
+  grid-row: 2;
+}
+.folio-pair {
+  gap: clamp(0px, 3vw - 10px, 12px);
+  justify-self: start;
+}
+.folio-pair + .folio-pair,
+.folio-steps + .folio-pair {
+  grid-column: 3;
+  justify-self: end;
+}
+.folio-steps {
+  grid-column: 2;
+  min-width: 0;
+  justify-content: center;
+}
+.reader .folio-controls.reader-nav .icon {
+  width: var(--read-target);
+  height: 44px;
+}
+.reader .folio-controls.reader-nav .icon svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.7;
+}
+.reader .folio-controls.reader-nav .folio-steps svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.1;
+}
+.reader .folio-controls.reader-nav .progress-btn {
+  min-height: var(--read-target);
+  height: auto;
+  font-size: 1.08rem;
+  color: var(--read-label);
+  opacity: 1;
+  line-height: 1.3;
+  font-weight: 500;
+  min-width: var(--read-target);
+  max-width: min(180px, max(44px, 100vw - 292px));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 4px;
+}
+.folio-pair .type-action span {
+  font: 500 20px/1 var(--ui);
+  letter-spacing: -0.06em;
+}
+
+.reader .seek-sheet {
+  display: grid;
+  gap: 4px;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.seek-title {
+  font-weight: 500;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.reader .seek-sheet .folio-track {
+  grid-row: 2;
+  padding-inline: 2px;
+}
+.reader :is(.mobile-seek, .seek-sheet .folio-track) {
+  position: relative;
+}
+.reader .seek-preview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  max-width: 96%;
+  width: max-content;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 100%;
+  white-space: nowrap;
+  padding: 7px 15px;
+  border-radius: 20px;
+  background: var(--fg);
+  color: var(--pane);
+  font: 500 14px/1.45 var(--ui);
+  font-variant-numeric: tabular-nums;
+}
+.reader .seek-preview b {
+  font-weight: inherit;
+  min-width: 0;
+}
+.reader .seek-sheet .status-line {
+  width: 100%;
+  padding: 0;
+  opacity: 0.85;
+}
+.reader .reader-nav.seek-sheet input[type='range'] {
+  height: var(--read-target);
+  color: var(--action);
+}
+.reader .reader-nav.seek-sheet input[type='range']::-webkit-slider-thumb {
+  width: 22px;
+  height: 22px;
+  margin-top: -9px;
+  color: var(--pane);
+  box-shadow:
+    0 2px 7px #1113,
+    0 0 0 1px var(--line);
+}
+.reader .reader-nav.seek-sheet input[type='range']::-webkit-slider-runnable-track {
+  height: 4px;
+}
+.seek-jump {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 52px;
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+  color: var(--action);
+}
+.seek-jump span:last-of-type {
+  margin-left: auto;
+  color: var(--muted);
+}
+.seek-jump svg:last-child {
+  width: 16px;
+  height: 16px;
+}
+.reader .folio-controls .zoom {
+  grid-column: 1/-1;
+  grid-row: 1;
+  justify-content: center;
+}
+.reader .folio-controls .zoom button {
+  min-height: 44px;
+  min-width: 44px;
+  font-size: 1rem;
+}
+.reader .folio-steps {
+  border-radius: 30px;
+  background: var(--read-fill);
+}
+.reader .folio-controls button:is(:active, [aria-expanded='true']):not(:disabled) {
+  background-color: var(--read-divider);
+}
+.reader .unfocus,
+.reader .selection-bar button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.reader .unfocus {
+  opacity: 0.7;
+}
+.reader :is(.folio-head, .folio-controls) button:focus-visible,
+.reader .unfocus:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+.reader :is(.folio-head, .folio-controls) button {
+  touch-action: manipulation;
+}
+@media (prefers-contrast: more) {
+  .reader {
+    --read-label: currentColor;
+  }
+  .reader .status-line,
+  .reader .unfocus {
+    opacity: 1;
+  }
+}
+.reader[data-tools='bottom'] .folio-head.reader-header {
+  order: 5;
+  padding-bottom: var(--safe-bottom);
+  height: calc(var(--bar-height) + var(--safe-bottom));
+}
+.reader[data-tools='bottom'] .folio-foot {
+  order: -1;
+  padding-block: 6px 0;
+}
+.reader[data-tools='bottom'] .folio-controls .zoom {
+  grid-row: 3;
+}
+.reader .flow:not(.slides) article > :is(h1, h2):first-child {
+  font-size: 1.39em;
+  margin: 0.65em 0 1.4em;
+  line-height: 1.42;
+  font-weight: 600;
+  text-align: center;
+  letter-spacing: 0.035em;
+}
+.reader .selection-bar {
+  border-radius: 32px;
+}
+.reader .selection-bar button {
+  border-radius: 24px;
+}
+@media (max-width: 640px) {
+  .reader .folio-head.reader-header {
+    --bar-height: 60px;
+  }
+
+  .reader .flow:not(.slides) article > :is(h1, h2):first-child {
+    font-size: 1.24em;
+    margin-block: 0.35em 1.15em;
+  }
+}
+@media (max-width: 350px) {
+  .reader .folio-controls.reader-nav .progress-btn {
+    max-width: max(44px, 100vw - 268px);
+    padding-inline: 0;
+    font-size: 1rem;
+  }
+}
+@media (max-height: 520px) {
+  .reader .folio-head.reader-header {
+    --bar-height: 50px;
+  }
+  .reader .folio-foot {
+    padding-bottom: var(--safe-bottom);
+  }
+  .reader .flow:not(.slides) article > :is(h1, h2):first-child {
+    margin: 0 0 0.6em;
+  }
+}
+@media (hover: hover) {
+  .reader .folio-head.reader-header > .icon:hover,
+  .reader .folio-controls.reader-nav .icon:hover:not(:disabled),
+  .reader .folio-head .running-title:hover {
+    background-color: color-mix(in srgb, currentColor 8%, transparent);
+  }
+}
+
+/* Fade only the two cropped edges. Keep the first and last lines fully readable. */
+.reader .read-area:not(.fixed):is([data-before], [data-after]) {
+  --edge-mask: linear-gradient(
+    to bottom,
+    transparent,
+    #000 var(--edge-start, 0px),
+    #000 calc(100% - var(--edge-end, 0px)),
+    transparent
+  );
+  -webkit-mask-image: var(--edge-mask);
+  mask-image: var(--edge-mask);
+}
+.reader .read-area[data-before] {
+  --edge-start: 21px;
+}
+.reader .read-area[data-after] {
+  --edge-end: 27px;
+}

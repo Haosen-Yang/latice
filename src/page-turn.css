@@ -1,0 +1,109 @@
+.reader .flow[data-pages='true'] > article[data-column-runs] {
+  display: flex;
+  column-count: auto;
+  column-gap: 0;
+  align-items: flex-start;
+}
+.reader .flow[data-pages='true'] > article[data-column-runs] > [data-column-run] {
+  flex: 0 0 100%;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  column-count: 1;
+  column-fill: auto;
+  column-gap: 32px;
+  contain: style;
+}
+.reader .flow[data-pages='true'] > article[data-column-runs]::after {
+  content: '';
+  flex: 0 0 1px;
+  height: 1px;
+  pointer-events: none;
+}
+.reader .flow article > [data-column-run]:first-child > :first-child {
+  margin-top: 0;
+}
+.reader .read-area[data-columns='true'] {
+  position: relative;
+}
+
+/* Only reverse column order, never mirror the glyphs on the page. */
+.reader .flow[data-reverse='true'] {
+  direction: rtl;
+}
+.reader .flow[data-reverse='true'] > article > :not([dir]) {
+  direction: ltr;
+}
+
+/* The warm highlight fits inside the 32px gap. Mirror the whole strip for
+   reversed columns so the shadow always falls on the underlying sheet. */
+.reader .page-seam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 40px);
+  width: 80px;
+  pointer-events: none;
+}
+
+/* Paint the spine once as a line and small, static shadows. Large masked
+   gradients require an expensive first shader on some Android renderers. */
+.reader .page-seam[data-paper],
+:root[data-system='android'] .turn-demo-edge[data-paper] {
+  contain: strict;
+  will-change: transform, opacity;
+  background: none;
+}
+.reader .page-seam[data-paper]::before,
+:root[data-system='android'] .turn-demo-edge[data-paper]::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 1px;
+  background: #fff4df66;
+  box-shadow:
+    -2px 0 4px #71401b16,
+    2px 0 5px #44270e40,
+    5px 0 12px #42281024;
+}
+.reader .page-seam[data-paper='cover']::before,
+:root[data-system='android'] .turn-demo-edge[data-paper='cover']::before {
+  width: 2px;
+  background: #fff4df9c;
+  box-shadow:
+    -3px 0 8px #71401b36,
+    -6px 0 15px #71401b20,
+    2px 0 1px #2011052e,
+    4px 0 7px #27191050,
+    10px 0 17px #29190734;
+}
+.reader .page-seam[data-paper='cover']::after {
+  content: '';
+  position: absolute;
+  inset: 0 50% 0 auto;
+  width: 9px;
+  border-inline-end: 1px solid #fff7e761;
+  border-radius: 52% 0 0 52% / 46% 0 0 46%;
+  background: var(--reader-paper);
+  background: color-mix(in srgb, var(--reader-paper) 90%, #ffe1aa);
+  box-shadow:
+    inset 2px 0 3px #fffbef60,
+    inset -4px 0 5px #57371c36,
+    3px 0 7px #2010051a;
+}
+
+/* Reserve the narrow, non-interactive paper layer with the column layout.
+   Showing it on the first tap must not insert a new layout box. */
+.reader .page-seam[data-paper][hidden] {
+  display: block !important;
+  opacity: 0 !important;
+}
+.reader .turn-coach[aria-hidden='true'] {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reader .page-seam[data-paper][hidden] {
+    display: none !important;
+  }
+}

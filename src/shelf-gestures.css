@@ -1,0 +1,100 @@
+:root[data-system='android'] .app .book-body {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+:root[data-system='android'] .app .book-body[data-holding] {
+  opacity: 0.64;
+}
+:root[data-system='android'] .held-jacket {
+  position: fixed;
+  z-index: 1000;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 12px #0003);
+  font: 500 14px var(--ui);
+}
+.held-jacket .caption {
+  visibility: hidden;
+}
+:root[data-system='android'] .app .book[data-drop] .front {
+  outline: 3px solid var(--action, var(--fg));
+  outline-offset: 3px;
+}
+:root[data-system='android'] .app .book-list .book {
+  overflow: hidden;
+}
+:root[data-system='android'] .app .book-list .book[data-revealed] {
+  --reveal: -144px;
+}
+:root[data-system='android'] .app .book-list .book > :is(.book-body, .more, .swipe-actions) {
+  translate: var(--reveal, 0) 0;
+  transition: translate 0.21s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+:root[data-system='android'] .app .book-list .book[data-swiping] > :is(.book-body, .more, .swipe-actions) {
+  transition: none;
+}
+:root[data-system='android'] .app .book-list .book > .book-body {
+  translate: max(-68px, var(--reveal, 0px)) 0;
+}
+:root[data-system='android']
+  .app
+  .book-list
+  .book:is([data-swiping], [data-revealed])
+  :is(.more, .book-percent) {
+  opacity: 0;
+  pointer-events: none;
+}
+:root[data-system='android'] .app .book-list .book:is([data-swiping], [data-revealed]) .caption {
+  max-width: calc(100% - 158px);
+}
+.swipe-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 144px;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 100%;
+  visibility: hidden;
+}
+:is([data-swiping], [data-revealed]) > .swipe-actions {
+  visibility: visible;
+}
+.swipe-actions button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  width: 68px;
+  height: 64px;
+  border-radius: 18px;
+  font: 500 13px var(--ui);
+  background: var(--phone-fill);
+  color: var(--fg);
+}
+.swipe-actions button:last-child {
+  color: var(--danger, #bc3030);
+}
+.swipe-actions button svg {
+  width: 21px;
+  height: 21px;
+  stroke-width: 1.7;
+}
+@media (max-width: 640px) {
+  :root[data-system='android'] .app .book-grid[data-arrange='1'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  :root[data-system='android'] .app .book-grid[data-arrange='-1'] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px 10px;
+  }
+  :root[data-system='android'] .app .book-grid[data-arrange='-1'] .metadata {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-system='android'] .app .book-list .book > :is(.book-body, .more, .swipe-actions) {
+    transition: none;
+  }
+}

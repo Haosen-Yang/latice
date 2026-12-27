@@ -1,0 +1,88 @@
+.storage-list {
+  font: 400 16px/1.45 var(--ui);
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+.storage-head,
+.storage-row,
+.storage-file {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+.storage-head {
+  justify-content: space-between;
+  margin-top: 8px;
+}
+.storage-head strong {
+  display: block;
+  font: 650 32px/1.45 var(--ui);
+}
+.storage-head small,
+.storage-file small,
+.storage-row span {
+  font: 400 14px/1.45 var(--ui);
+  color: var(--shelf-secondary);
+}
+.storage-bar {
+  display: flex;
+  gap: 1px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--phone-fill);
+  height: 14px;
+  margin: 10px 0 16px;
+}
+.storage-row {
+  min-height: 34px;
+}
+.storage-row i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.storage-row span {
+  margin-left: auto;
+}
+button.storage-row,
+.storage-file {
+  border-bottom: var(--rule) solid var(--shelf-fine);
+  min-height: 51px;
+  text-align: left;
+}
+.storage-row svg,
+.storage-file svg {
+  width: 16px;
+  height: 16px;
+  color: var(--shelf-secondary);
+  flex: none;
+}
+.storage-list .storage-file {
+  min-height: 64px;
+}
+.storage-file .cover {
+  flex: none;
+  width: 30px;
+  overflow: hidden;
+}
+.storage-file .cut {
+  min-width: 0;
+  flex: 1;
+}
+:root[data-design] .storage-file .cover .binding b {
+  font-size: 6px;
+}
+:root[data-design] .storage-file .cover .binding small {
+  font-size: 4px;
+  color: #fffd;
+}
+.storage-more {
+  width: 100%;
+  color: var(--primary);
+  min-height: 48px;
+}
+.storage-list h3 {
+  font: 650 20px/1.4 var(--ui);
+  margin: 24px 0 9px;
+}

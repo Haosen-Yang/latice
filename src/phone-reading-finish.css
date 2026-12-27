@@ -1,0 +1,929 @@
+/* Phone reading controls float on the chosen book paper. Keep the page's
+   type settings separate from navigation, even for custom reader themes. */
+:root[data-system='android'] .reading-workspace .reader {
+  --folio-surface: color-mix(in srgb, var(--reader-paper) 98%, var(--reader-ink));
+  --folio-shadow: var(--lift-control, 0 3px 14px #17191e10);
+}
+:root[data-system='android'] .reading-workspace .reader .folio-head.reader-header[data-speaking] {
+  padding-inline: clamp(10px, 3.8vw, 20px);
+  gap: clamp(1px, 1vw, 6px);
+}
+:root[data-system='android'] .reading-workspace .reader .folio-head.reader-header[data-speaking='true'] {
+  gap: 1px;
+}
+:root[data-system='android'] .reading-workspace .reader .folio-head.reader-header .running-title {
+  padding-inline: 2px;
+  font: 500 16px/1.5 var(--ui);
+  color: var(--reader-ink);
+}
+:root[data-system='android'] .reading-workspace .reader .folio-head.reader-header button.icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--folio-surface) !important;
+  box-shadow: var(--folio-shadow);
+  color: var(--reader-ink);
+}
+:root[data-system='android'] .reading-workspace .reader .folio-head.reader-header button.icon:active {
+  opacity: 0.55;
+}
+:root[data-system='android'] .reading-workspace .reader .folio-head.reader-header button.icon svg {
+  width: 21px;
+  height: 21px;
+  stroke-width: 1.75;
+}
+:root[data-system='android']
+  .reading-workspace
+  .reader
+  .folio-head.reader-header
+  button.icon[aria-label='阅读菜单']
+  svg {
+  stroke-width: 2.6;
+}
+:root[data-system='android'] .reading-workspace .reader .folio-foot .folio-controls.reader-nav {
+  --read-target: clamp(38px, 11vw, 44px);
+  position: relative;
+  isolation: isolate;
+  min-height: 52px;
+  padding-inline: clamp(5px, 1.8vw, 12px);
+  width: min(calc(100% - 22px), 460px);
+}
+:root[data-system='android'] .reading-workspace .reader .folio-foot .folio-controls.reader-nav:before {
+  content: '';
+  position: absolute;
+  grid-column: 1/-1;
+  grid-row: 2;
+  inset: -4px -5px;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 32px;
+  box-shadow: var(--folio-shadow);
+  background: var(--folio-surface);
+}
+:root[data-system='android'] .reading-workspace .reader .folio-foot .folio-steps {
+  border-radius: 25px;
+  font-variant-numeric: tabular-nums;
+  min-height: 44px;
+  background: color-mix(in srgb, var(--reader-ink) 6%, transparent);
+}
+:root[data-system='android'] .reading-workspace .reader .folio-foot .folio-controls .progress-btn {
+  font-size: 15px;
+  font-weight: 500;
+  min-width: 47px;
+  line-height: 20px;
+}
+:root[data-system='android'] .reading-workspace .reader .folio-foot .folio-pair {
+  gap: 1px;
+}
+:root[data-system='android'] .reading-workspace .reader .folio-foot .folio-controls .icon {
+  width: var(--read-target);
+  height: 44px;
+}
+:root[data-system='android'] .reader .folio-foot .folio-controls .zoom {
+  margin-bottom: 9px;
+}
+:root[data-system='android'] .reader[data-tools='bottom'] .folio-foot .folio-controls .zoom {
+  margin: 9px auto 0;
+}
+:root[data-system='android'] .reading-workspace .reader .folio-foot .folio-controls .icon:not(:disabled) {
+  color: var(--reader-ink);
+}
+:root[data-system='android'] .reader .turn-coach {
+  padding: 11px 16px;
+  border-radius: 30px;
+  font-weight: 500;
+}
+@media (max-width: 350px) {
+  :root[data-system='android'] .reading-workspace .reader .folio-foot .folio-controls.reader-nav {
+    --read-target: 37px;
+  }
+  :root[data-system='android'] .reading-workspace .reader .folio-head.reader-header[data-speaking] {
+    gap: 0;
+  }
+  :root[data-system='android'] .reading-workspace .reader .folio-head.reader-header button.icon {
+    width: 40px;
+    height: 40px;
+  }
+}
+@media (max-height: 510px) {
+  :root[data-system='android'] .reading-workspace .reader .folio-head.reader-header button.icon {
+    width: 38px;
+    height: 38px;
+  }
+  :root[data-system='android'] .reading-workspace .reader .folio-foot .folio-controls.reader-nav:before {
+    inset: -2px -4px;
+  }
+}
+/* One book identity, one row of shortcuts. */
+:root[data-system='android'] dialog.sheet[data-kind='reading-menu'] .sheet-body {
+  padding-top: 5px;
+  padding-bottom: max(12px, calc(var(--safe-bottom) + 10px));
+}
+.reading-identity {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  padding: 2px 2px 0;
+}
+.reader .mobile-menu .reading-identity .volume-thumb {
+  width: 55px;
+}
+.reader .mobile-menu .reading-identity .volume-thumb .cover {
+  border-radius: 4px 7px 7px 4px;
+  box-shadow:
+    0 0 0 0.5px #18192016,
+    0 4px 11px #14161e16;
+}
+.reading-identity > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.reading-identity strong {
+  font: 700 19px/1.42 var(--ui);
+  letter-spacing: -0.01em;
+}
+.reading-identity > div span {
+  font: 400 15px/1.5 var(--ui);
+  color: var(--phone-sub);
+}
+.reading-identity small {
+  color: var(--phone-sub);
+  font: 500 13px/1.47 var(--ui);
+  font-variant-numeric: tabular-nums;
+}
+.mobile-menu .reading-flag {
+  width: 44px;
+  height: 44px;
+  background: var(--phone-paper);
+  box-shadow: var(--folio-shadow);
+  border-radius: 50%;
+  flex: none;
+}
+.mobile-menu .reading-flag[aria-pressed='true'] {
+  color: #d94039;
+}
+.reader .seek-trail {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.reader .seek-trail button {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  align-items: center;
+  justify-content: start;
+  gap: 6px;
+  color: var(--action);
+  font: 500 14px/1.4 var(--ui);
+}
+.reader .seek-trail button small {
+  flex: none;
+  font-size: 13px;
+  color: var(--phone-sub);
+}
+.reader .seek-trail button svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+:root[data-system='android'] .sheet .mobile-menu .mobile-seek {
+  margin: 8px 0 3px;
+  gap: 5px;
+}
+:root[data-system='android'] .sheet .mobile-menu .mobile-seek input[type='range'] {
+  background-image:
+    linear-gradient(var(--action), var(--action)), linear-gradient(var(--phone-rule), var(--phone-rule));
+}
+:root[data-system='android'] .sheet .mobile-menu .mobile-seek span {
+  font-weight: 500;
+}
+.reader .mobile-seek .seek-preview ~ span {
+  visibility: hidden;
+}
+:root[data-system='android'] .sheet .mobile-menu .mobile-seek button {
+  width: 37px;
+}
+.reading-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  padding: 9px 0 13px;
+  margin-inline: -4px;
+}
+.mobile-menu .reading-shortcuts button {
+  min-height: 64px;
+  flex-direction: column;
+  font: 500 13px/19px var(--ui);
+  gap: 7px;
+}
+.mobile-menu .reading-shortcuts button svg {
+  width: 24px;
+  height: 24px;
+  stroke-width: 1.7;
+}
+.reading-controls {
+  background: none;
+  border-radius: 0;
+  border-block: var(--rule) solid var(--phone-rule);
+  padding: 16px 1px 7px;
+}
+.reading-type,
+.reading-stepper,
+.reading-light,
+.reading-links,
+.reading-end {
+  display: flex;
+  align-items: center;
+}
+.reading-type {
+  gap: 12px;
+  justify-content: space-between;
+}
+.reading-stepper,
+.reading-type > button {
+  border-radius: 28px;
+  background: var(--phone-paper);
+  box-shadow: var(--folio-shadow);
+}
+.mobile-menu .reading-type > button {
+  border-radius: 50%;
+  height: 46px;
+  width: 46px;
+  flex: none;
+}
+.mobile-menu .reading-type > button[aria-pressed='true'] {
+  color: var(--phone-paper);
+  background: var(--fg);
+}
+.reading-stepper {
+  flex: 1;
+  justify-content: space-evenly;
+  gap: 0;
+  min-width: 0;
+}
+.mobile-menu .reading-stepper button {
+  height: 46px;
+  flex: 1;
+  min-width: 35px;
+  border-radius: 23px;
+  font: 500 17px/1 var(--ui);
+}
+.mobile-menu .reading-stepper button:last-child {
+  font-size: 23px;
+}
+.reading-stepper span {
+  color: var(--phone-sub);
+  font-size: 15px;
+  font-weight: 500;
+  min-width: 36px;
+  text-align: center;
+}
+.reading-light {
+  margin-top: 9px;
+  gap: 9px;
+}
+.mobile-menu .reading-light > svg {
+  height: 19px;
+  width: 19px;
+  color: var(--phone-sub);
+}
+.mobile-menu .reading-light > button {
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 24px;
+  min-width: 48px;
+  color: var(--phone-sub);
+}
+.mobile-menu .reading-light > button[aria-pressed='true'] {
+  color: var(--action);
+  font-weight: 500;
+}
+.reading-links {
+  padding: 9px 0 8px;
+}
+.mobile-menu .reading-links button {
+  flex: 1;
+  font: 500 15px/1.5 var(--ui);
+  position: relative;
+  min-height: 46px;
+}
+.reading-links button + button::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  height: 17px;
+  width: var(--rule);
+  background: var(--phone-rule);
+}
+.mobile-menu .reading-links svg {
+  width: 23px;
+  height: 23px;
+  stroke-width: 2.2;
+}
+.reading-end {
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  border-top: var(--rule) solid var(--phone-rule);
+  padding-top: 8px;
+}
+.mobile-menu .reading-end button {
+  gap: 9px;
+  font-size: 16px;
+  font-weight: 500;
+}
+.mobile-menu .reading-end button svg:last-child {
+  width: 16px;
+  height: 16px;
+  color: var(--phone-sub);
+}
+.mobile-menu .reading-end button + button {
+  font-size: 14px;
+  color: var(--phone-sub);
+  font-weight: 500;
+}
+@media (max-height: 660px) {
+  .reader .mobile-menu .reading-identity .volume-thumb {
+    width: 43px;
+  }
+  .mobile-menu .reading-shortcuts {
+    padding: 3px 0 9px;
+  }
+  .reading-identity {
+    gap: 12px;
+  }
+  .reading-identity strong {
+    font-size: 17px;
+  }
+  .reading-identity > div {
+    gap: 0;
+  }
+  .reading-identity > div span {
+    font-size: 14px;
+  }
+  .reading-controls {
+    padding-block: 10px 5px;
+  }
+  .reading-light {
+    margin-top: 4px;
+  }
+  .reading-links {
+    padding: 4px 0 5px;
+  }
+}
+/* The book-specific switch follows the category strip. Keep all chapter
+   actions independent of the selected reading font and its line spacing. */
+:root[data-system='android'] dialog.sheet[data-kind='settings'] .sheet-body .section-tabs {
+  margin: 0 0 12px;
+  top: -8px;
+  box-shadow:
+    0 -9px var(--phone-paper),
+    0 7px var(--phone-paper);
+}
+:root[data-system='android'] dialog.sheet[data-kind='settings'] .sheet-body .row.scope[data-book-scope] {
+  min-height: 48px;
+  padding-inline: 0;
+  margin: 3px 0 16px;
+  border-bottom: var(--rule) solid var(--phone-rule);
+  border-radius: 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+:root[data-system='android'] dialog.sheet[data-kind='settings'] .sheet-body h3 {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--fg);
+  margin-top: 24px;
+  margin-bottom: 11px;
+}
+:root[data-system='android'] dialog.sheet[data-kind='settings'] .sheet-body .turn-options h3:first-child {
+  margin-top: 16px;
+}
+:root[data-system='android']
+  dialog.sheet[data-kind='settings']
+  .sheet-body
+  .choices[data-turn-choice='turnAxis']
+  button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 15px;
+  min-height: 39px;
+}
+:root[data-system='android'] dialog.sheet[data-kind='settings'] .sheet-body .turn-switches {
+  background: none;
+  border-radius: 0;
+  padding-inline: 0;
+  border-bottom: var(--rule) solid var(--phone-rule);
+}
+:root[data-system='android']
+  dialog.sheet[data-kind='settings']
+  .sheet-body
+  .turn-options
+  .turn-switches
+  label.row {
+  margin: 0 !important;
+  padding: 0;
+  min-height: 52px;
+  background: none;
+  border-radius: 0;
+}
+:root[data-system='android']
+  dialog.sheet[data-kind='settings']
+  .sheet-body
+  .turn-options
+  .turn-switches
+  label.row
+  + label {
+  border-top: var(--rule) solid var(--phone-rule);
+}
+:root[data-system='android'] dialog.sheet[data-kind='settings'] .sheet-body .turn-options .hint {
+  margin: 8px 0 15px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+:root[data-system='android'] .sheet .turn-map {
+  background: none;
+  border-radius: 0;
+  border-block: var(--rule) solid var(--phone-rule);
+  min-height: 95px;
+  margin: 10px 0;
+}
+:root[data-system='android'] .sheet .turn-map span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 45px;
+  font: 500 14px/1.4 var(--ui);
+  color: var(--phone-sub);
+  flex-direction: column;
+}
+:root[data-system='android'] .sheet .turn-map span:nth-child(2) {
+  color: var(--fg);
+  background: none;
+}
+:root[data-system='android'] .sheet .turn-map span + span {
+  border-left: var(--rule) solid var(--phone-rule);
+}
+:root[data-system='android'] dialog.sheet[data-kind='settings'] .sheet-body .preview {
+  margin-block: 12px 19px;
+  min-height: 113px;
+  padding: 15px 10px;
+  border: 0;
+  border-radius: var(--inset-radius);
+  corner-shape: var(--curve);
+  box-shadow:
+    inset 0 0 0 var(--rule) var(--phone-rule),
+    0 3px 8px #12151a07,
+    0 10px 20px #11131805;
+}
+:root[data-system='android'] dialog.sheet[data-kind='settings'] .sheet-body .preview .latin-sample {
+  opacity: 0.85;
+  line-height: 1.5;
+  margin-top: 5px;
+}
+:root[data-system='android'] dialog.sheet[data-kind='settings'] .sheet-body .face-rows {
+  background: none;
+  padding-inline: 0;
+  overflow: visible;
+  margin-bottom: 6px;
+}
+:root[data-system='android'] dialog.sheet[data-kind='settings'] .sheet-body .face-rows button {
+  padding: 0;
+  min-height: 51px;
+  font-size: 16px;
+  background: none;
+  gap: 8px;
+}
+:root[data-system='android'] dialog.sheet[data-kind='settings'] .sheet-body .face-rows b {
+  font: 500 15px/24px var(--ui);
+}
+:root[data-system='android'] dialog.sheet[data-kind='settings'] .sheet-body .face-options {
+  gap: 10px;
+  scrollbar-width: thin;
+  padding: 2px 2px 6px;
+  scroll-padding-block: 8px;
+}
+:root[data-system='android'] dialog.sheet[data-kind='settings'] .sheet-body .face-tile {
+  border: none;
+  box-shadow: inset 0 0 0 var(--rule) var(--phone-rule);
+  border-radius: 16px;
+  min-height: 93px;
+  padding: 11px 6px;
+  gap: 7px;
+  overflow: hidden;
+  background: var(--phone-paper);
+}
+:root[data-system='android'] dialog.sheet[data-kind='settings'] .sheet-body .face-tile span {
+  font-size: 21px;
+  line-height: 1.5;
+}
+:root[data-system='android']
+  dialog.sheet[data-kind='settings']
+  .sheet-body
+  .face-options[data-language='en']
+  .face-tile
+  span {
+  font-size: 19px;
+}
+:root[data-system='android'] dialog.sheet[data-kind='settings'] .sheet-body .face-tile small {
+  font-size: 13px;
+  color: var(--phone-sub);
+}
+:root[data-system='android'] dialog.sheet[data-kind='settings'] .sheet-body .face-tile[aria-pressed='true'] {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--action);
+}
+:root[data-system='android']
+  dialog.sheet[data-kind='settings']
+  .sheet-body
+  .face-tile[aria-pressed='true']
+  small {
+  color: var(--fg);
+  font-weight: 500;
+}
+:root[data-system='android'] dialog.sheet[data-kind='settings'] .sheet-body .face-tile svg {
+  right: 9px;
+  top: 7px;
+  color: var(--action);
+}
+:root[data-system='android'] dialog.sheet[data-kind='settings'] .sheet-body .range-row {
+  min-height: 50px;
+  font-variant-numeric: tabular-nums;
+}
+:root[data-system='android'] dialog.sheet[data-kind='settings'] .sheet-body .range-row output {
+  font-size: 14px;
+  color: var(--phone-sub);
+  font-weight: 500;
+}
+:root[data-system='android'] dialog.sheet[data-kind='settings'] .swatch-face {
+  font-size: 26px;
+  font-weight: 500;
+}
+:root[data-system='android'] dialog.sheet[data-kind='settings'] .swatches button > span {
+  border-radius: 6px 12px 12px 6px;
+  min-height: 72px;
+}
+:root[data-system='android'] dialog.sheet[data-kind='settings'] .status-map {
+  border-radius: 20px;
+  background: var(--phone-paper);
+  box-shadow: inset 0 0 0 var(--rule) var(--phone-rule);
+  color: var(--fg);
+}
+:root[data-system='android'] dialog.sheet[data-kind='settings'] .status-map :is(span, b) {
+  color: var(--phone-sub);
+  font-size: 12px;
+}
+.toc-edition {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin: 19px 0 17px;
+}
+.toc-edition > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  gap: 4px;
+}
+.toc-edition strong {
+  font: 700 18px/1.45 var(--ui);
+}
+.toc-edition > div span {
+  font-size: 14px;
+  color: var(--phone-sub);
+}
+.toc-edition small {
+  font: 500 15px/1.5 var(--ui);
+  color: var(--phone-sub);
+  font-variant-numeric: tabular-nums;
+}
+:root[data-system='android'] .reader dialog.sheet[data-kind='toc'] .read-find {
+  padding-inline: 14px;
+  min-height: 45px;
+}
+:root[data-system='android'] .reader dialog.sheet[data-kind='toc'] .read-find svg {
+  color: var(--phone-sub);
+  stroke-width: 1.75;
+}
+:root[data-system='android'] .reader dialog.sheet[data-kind='toc'] .read-find input {
+  font-size: 16px;
+}
+:root[data-system='android'] .reader dialog.sheet:is([data-kind='toc'], [data-kind='progress']) .toc-jump {
+  border: 0;
+  padding-block: 8px;
+}
+:root[data-system='android']
+  .reader
+  dialog.sheet:is([data-kind='toc'], [data-kind='progress'])
+  .toc-jump
+  input {
+  height: 37px;
+  border-radius: 10px;
+  background: var(--phone-paper);
+  box-shadow: inset 0 0 0 var(--rule) var(--phone-rule);
+}
+:root[data-system='android']
+  .reader
+  dialog.sheet:is([data-kind='toc'], [data-kind='progress'])
+  .toc-jump
+  button {
+  color: var(--fg);
+  font-size: 15px;
+}
+:root[data-system='android'] .reader dialog.sheet[data-kind='toc'] .toc button {
+  font-size: 16px;
+  min-height: 55px;
+  margin: 0;
+  padding-block: 13px;
+  border-color: var(--phone-rule);
+}
+:root[data-system='android'] .reader dialog.sheet[data-kind='toc'] .toc button[aria-current] {
+  padding-inline: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--action);
+}
+:root[data-system='android'] .reader dialog.sheet[data-kind='toc'] .toc button[aria-current] svg {
+  color: var(--action);
+  stroke-width: 2.5;
+}
+@media (max-width: 345px) {
+  :root[data-system='android']
+    dialog.sheet[data-kind='settings']
+    .sheet-body
+    .choices[data-turn-choice='turnAxis']
+    button {
+    font-size: 14px;
+    gap: 5px;
+  }
+  :root[data-system='android'] .reader .mobile-menu .reading-type {
+    gap: 7px;
+  }
+  :root[data-system='android'] .reader .mobile-menu .reading-shortcuts button {
+    font-size: 13px;
+  }
+  :root[data-system='android'] .reader .mobile-menu .reading-links button {
+    font-size: 14px;
+  }
+}
+
+:root[data-system='android']
+  dialog.sheet[data-kind='settings']
+  .sheet-body
+  :is(.ranges, .pref-list, .profile, .row, .turn-options .row) {
+  background: none;
+  box-shadow: none;
+  padding-inline: 0;
+  border-radius: 0;
+}
+:root[data-system='android'] dialog.sheet[data-kind='settings'] .sheet-body .turn-options > .row {
+  border-block-end: var(--rule) solid var(--phone-rule);
+}
+
+/* Keep the category strip as the sole segmented navigation. */
+:root[data-system='android'] dialog.sheet[data-kind='settings'] .sheet-body .choices:not(.section-tabs) {
+  background: none;
+  border-radius: 0;
+  padding: 0;
+  gap: 0;
+  border-bottom: var(--rule) solid var(--phone-rule);
+}
+:root[data-system='android']
+  dialog.sheet[data-kind='settings']
+  .sheet-body
+  .choices:not(.section-tabs)
+  > button {
+  position: relative;
+  border-radius: 0;
+  margin: 0;
+  min-height: 44px;
+  font-size: 15px;
+}
+:root[data-system='android']
+  dialog.sheet[data-kind='settings']
+  .sheet-body
+  .choices:not(.section-tabs)
+  > button.chosen {
+  background: none;
+  box-shadow: none;
+  color: var(--fg);
+  font-weight: 700;
+}
+:root[data-system='android'] dialog.sheet[data-kind='settings'] .sheet-body .typefaces .secondary {
+  background: none;
+  box-shadow: none;
+  font-weight: 500;
+  justify-content: start;
+  padding-inline: 0;
+}
+
+/* An interactive, borderless sample uses the same covers and page travel as the shelf. */
+:root[data-system='android'] dialog.sheet[data-kind='settings'] .sheet-body .turn-sample {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 0;
+  margin: 5px 0 8px;
+  text-align: left;
+  color: var(--fg);
+}
+.turn-sample > svg {
+  flex: none;
+  stroke-width: 1.8;
+  color: var(--phone-sub);
+  margin-right: 3px;
+}
+.turn-sample:active > svg {
+  opacity: 0.5;
+}
+.turn-demo-window {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  overflow: hidden;
+}
+.turn-demo {
+  height: 72px;
+  display: flex;
+  overflow: hidden;
+  gap: 32px;
+  overscroll-behavior: none;
+}
+.turn-demo[data-vertical='true'] {
+  flex-direction: column;
+  gap: 0;
+}
+.turn-demo[data-reverse='true'] {
+  direction: rtl;
+}
+.turn-demo-page {
+  display: flex;
+  align-items: center;
+  direction: ltr;
+  gap: 13px;
+  flex: 0 0 100%;
+  min-width: 0;
+  min-height: 0;
+  padding-inline: 3px;
+}
+:root[data-system='android'] .turn-demo-page .cover {
+  width: 37px;
+  height: 55px;
+  flex: none;
+  border-radius: 2px 4px 4px 2px;
+  overflow: hidden;
+  box-shadow: 0 2px 6px #0a0c1224;
+}
+.turn-demo-page > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.turn-demo-page strong {
+  font: 600 16px/1.4 var(--ui);
+}
+.turn-demo-page small {
+  font: 400 14px/1.5 var(--ui);
+  color: var(--phone-sub);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.turn-demo-edge {
+  position: absolute;
+  inset: 0 auto 0 calc(50% - 25px);
+  width: 50px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, #5551 45%, #12182221 50%, transparent);
+}
+:root[data-system='android'] dialog.sheet[data-kind='settings'] .sheet-body .turn-options .row {
+  font: 400 16px/1.45 var(--ui);
+}
+:root[data-system='android'] dialog.sheet[data-kind='settings'] .sheet-body .turn-options p.hint {
+  padding: 0;
+  color: var(--shelf-secondary);
+  margin: 10px 0;
+}
+:root[data-system='android'] dialog.sheet[data-kind='settings'] .sheet-body .turn-options .turn-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-block: 22px 4px;
+}
+:root[data-system='android'] dialog.sheet[data-kind='settings'] .sheet-body .turn-caption small {
+  font: 400 14px/1.45 var(--ui);
+  color: var(--shelf-secondary);
+}
+:root[data-system='android'] dialog.sheet[data-kind='settings'] .sheet-body .turn-options .turn-map {
+  margin: 2px 0 0;
+  min-height: 78px;
+}
+:root[data-system='android'] dialog.sheet[data-kind='settings'] .sheet-body .turn-options label.row {
+  margin-block: 0;
+}
+
+/* The reading guide is a set of working shortcuts. Keep the tap diagram
+   on screen even when the sheet has little vertical space. */
+:root[data-system='android'] .sheet[data-kind='turn-guide'] .turn-map {
+  min-height: 76px;
+  margin: 4px 0 0;
+}
+.reader-handbook button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 74px;
+  text-align: start;
+  gap: 14px;
+  padding: 10px 1px;
+  border-bottom: var(--rule) solid var(--phone-rule);
+  font: 500 16px/1.4 var(--ui);
+  color: var(--fg);
+}
+.reader-handbook button span {
+  flex: 1;
+}
+.reader-handbook button svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.7;
+}
+.reader-handbook button svg:last-child {
+  color: var(--phone-sub);
+  width: 16px;
+}
+.reader-handbook small,
+.reader-handbook-note {
+  display: block;
+  margin: 3px 0 0;
+  font: 400 14px/1.5 var(--ui);
+  color: var(--phone-sub);
+}
+.reader-handbook-note {
+  margin: 15px 0 0;
+}
+.mobile-menu .reading-stepper .fit-width {
+  color: var(--phone-sub);
+  font-size: 15px;
+  min-width: 52px;
+  font-variant-numeric: tabular-nums;
+}
+.mobile-menu .reading-type > button:last-child {
+  width: auto;
+  min-width: 76px;
+  padding-inline: 12px;
+  gap: 6px;
+  border-radius: 23px;
+  font: 500 14px/1.4 var(--ui);
+}
+.mobile-menu .reading-type > button:last-child svg {
+  width: 18px;
+  height: 18px;
+}
+:root[data-system='android'] .reader .seek-sheet .toc-jump {
+  width: 100%;
+  margin: 2px 0;
+  border-top: var(--rule) solid var(--phone-rule);
+}
+@media (max-width: 345px) {
+  .reader-handbook button {
+    gap: 10px;
+    padding-block: 7px;
+    min-height: 66px;
+  }
+  .reader-handbook small {
+    font-size: 13px;
+  }
+  .mobile-menu .reading-type > button:last-child {
+    padding-inline: 9px;
+    min-width: 67px;
+  }
+}
+
+/* Two thin solid bars avoid compiling a gradient for the first progress value. */
+:root[data-system='android'] .reading-workspace .folio-controls .progress-btn::before {
+  content: '';
+  position: absolute;
+  inset: auto 3px 9px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--read-divider);
+}
+:root[data-system='android'] .reading-workspace .folio-controls .progress-btn::after {
+  background: currentColor;
+  transform-origin: left center;
+  transform: scaleX(var(--folio-ratio, 0));
+}

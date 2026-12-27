@@ -1,0 +1,10 @@
+{
+  "app": {
+    "bundleName": "com.moyu.tabletreader",
+    "vendor": "Moyu",
+    "versionCode": 1000010,
+    "versionName": "1.0.0",
+    "icon": "$media:moyu",
+    "label": "$string:app_name"
+  }
+}

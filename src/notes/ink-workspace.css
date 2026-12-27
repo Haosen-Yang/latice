@@ -1,0 +1,242 @@
+.mobile-ink .mi-grab {
+  display: grid;
+  grid-template-columns: 1fr minmax(72px, 30%) 1fr;
+  align-items: center;
+  height: 32px;
+  margin: 0 8px;
+}
+.mobile-ink .mi-grab > div,
+.mobile-ink .mi-inline-actions {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.mobile-ink .mi-inline-actions .mi-layer-inline {
+  margin-right: auto;
+}
+.mobile-ink .mi-grab button,
+.mobile-ink .mi-inline-actions button[title] {
+  width: 40px;
+  min-height: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 17px;
+  color: var(--phone-sub);
+}
+.mobile-ink .mi-grab button[aria-pressed='true'],
+.mobile-ink .mi-inline-actions button[title][aria-pressed='true'] {
+  color: var(--action);
+}
+.mobile-ink .mi-grab button svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.85;
+}
+.mobile-ink .mi-grab > button:last-child {
+  justify-self: end;
+}
+.mobile-ink .mi-grab button[aria-label='拖动工具栏'] {
+  width: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.mobile-ink .mi-grab button i {
+  height: 5px;
+  width: 38px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--phone-sub) 38%, transparent);
+}
+:root[data-system='android'] .mobile-ink[data-full='true'] .mi-toolset {
+  z-index: 3;
+  touch-action: manipulation;
+  background: var(--phone-paper);
+}
+:root[data-system='android'] .mobile-ink[data-full='true'] .mi-toolset[data-folded='true'] {
+  position: absolute;
+  z-index: 4;
+  inset: auto calc(14px + var(--safe-right)) calc(60px + var(--safe-bottom)) auto;
+  border-radius: 50%;
+  box-shadow: var(--lift-control);
+  width: 48px;
+  height: 48px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+:root[data-system='android']
+  .mobile-ink[data-full='true']
+  .mi-toolset[data-folded='true']
+  > :not(.mi-unfold) {
+  display: none;
+}
+.mobile-ink .mi-toolset button.mi-unfold {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+}
+:root[data-system='android'] .mobile-ink[data-dock='start'] .mi-toolset[data-folded='true'] {
+  top: calc(78px + var(--safe-top));
+  bottom: auto;
+}
+@media (min-height: 491px), (orientation: portrait) {
+  :root[data-system='android'] .mobile-ink[data-full='true'][data-dock='start'] .mi-toolset {
+    order: 0;
+  }
+  :root[data-system='android'] .mobile-ink[data-full='true'] .mi-stage {
+    order: 2;
+  }
+  :root[data-system='android'] .mobile-ink[data-full='true'] .mi-ref {
+    order: 1;
+  }
+  :root[data-system='android'] .mobile-ink[data-full='true'] .mi-zoom {
+    order: 3;
+  }
+}
+@media (max-height: 490px) and (orientation: landscape) {
+  :root[data-system='android'] .mobile-ink[data-full='true'][data-dock='start'] {
+    grid-template-columns: clamp(280px, 41%, 364px) minmax(0, 1fr);
+  }
+  :root[data-system='android']
+    .mobile-ink[data-full='true'][data-dock='start']
+    :is(.mi-toolset, .mi-actions, .mi-zoom) {
+    grid-column: 1;
+  }
+  :root[data-system='android'] .mobile-ink[data-full='true'][data-dock='start'] .mi-stage {
+    grid-column: 2;
+  }
+  :root[data-system='android'] .mobile-ink[data-full='true'][data-folded='true'] .mi-stage {
+    grid-column: 1/-1;
+    grid-row: 2/4;
+  }
+  :root[data-system='android'] .mobile-ink[data-full='true'][data-folded='true'] .mi-actions {
+    grid-column: 1/-1;
+  }
+  :root[data-system='android']
+    .mobile-ink[data-full='true'][data-dock='start']
+    .mi-toolset[data-folded='true'] {
+    top: auto;
+    left: calc(12px + var(--safe-left));
+    right: auto;
+    bottom: calc(58px + var(--safe-bottom));
+  }
+  :root[data-system='android'] .mobile-ink[data-full='true'] .mi-toolset .mi-tools {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 0;
+  }
+}
+.mobile-ink .mi-ruler {
+  z-index: 2;
+  width: 74%;
+  position: absolute;
+  height: 54px;
+  pointer-events: none;
+  background:
+    linear-gradient(#adc2d766, #c1d3e490),
+    repeating-linear-gradient(to right, #536579 0 1px, transparent 1px 5%) left top/100% 9px no-repeat,
+    repeating-linear-gradient(to right, #536579 0 1px, transparent 1px 1%) left top/100% 4px no-repeat;
+  border: 1px solid #7283948c;
+  border-top: 1px solid #394c64;
+  border-radius: 3px;
+  transform-origin: 50% 0;
+}
+.mobile-ink .mi-ruler button {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #1e324d;
+  background: #ffffffe0;
+  border-radius: 20px;
+  min-height: 36px;
+  min-width: 36px;
+  pointer-events: auto;
+  touch-action: none;
+  transform-origin: center top;
+  font: 500 14px var(--ui);
+}
+.mobile-ink .mi-ruler button:last-child {
+  left: 83%;
+}
+.mobile-ink .mi-ruler button svg {
+  width: 16px;
+  height: 16px;
+}
+.mi-transfer label,
+.mi-transfer > div,
+.mi-transfer button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  border-bottom: var(--rule) solid var(--phone-rule);
+  color: var(--fg);
+  font: 500 16px var(--ui);
+}
+.mi-transfer > button {
+  justify-content: flex-start;
+  width: 100%;
+}
+.mi-transfer button svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.8;
+}
+.mi-transfer > div button {
+  flex: 1;
+  border: none;
+  justify-content: flex-start;
+}
+.mi-transfer select {
+  background: none;
+  color: var(--action);
+  border: none;
+  font: 500 16px var(--ui);
+}
+.mi-transfer p {
+  color: var(--phone-sub);
+  font-size: 14px;
+  line-height: 1.5;
+}
+@media (max-width: 340px) {
+  .mi-transfer button {
+    font-size: 14px;
+    gap: 5px;
+  }
+}
+.mi-stage[data-roll='true'] .mi-paper {
+  box-shadow: none;
+}
+.mi-stage .mi-neighbor {
+  position: absolute;
+  touch-action: none;
+  background: #fff;
+  overflow: hidden;
+}
+.mi-stage .mi-neighbor > canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  max-height: none;
+  max-width: none;
+  pointer-events: none;
+  padding: 0;
+}
+.mi-stage[data-roll='true'] :is(.mi-paper, .mi-neighbor)::before {
+  content: '';
+  display: block;
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: #90909055;
+  z-index: 1;
+  pointer-events: none;
+}

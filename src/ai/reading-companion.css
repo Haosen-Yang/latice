@@ -1,0 +1,248 @@
+:root[data-system='android'] dialog.sheet[data-kind='assistant'] .phone-head[data-editor='true'] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 4px;
+}
+:root[data-system='android'] dialog.sheet[data-kind='assistant'] .phone-head[data-editor='true'] h2 {
+  font: 600 clamp(16px, 5vw, 18px)/1.4 var(--ui);
+  max-width: calc(100vw - 230px);
+}
+:root[data-system='android']
+  dialog.sheet[data-kind='assistant']
+  .phone-head[data-editor='true']
+  > :last-child {
+  justify-self: end;
+}
+:root[data-system='android']
+  dialog.sheet[data-kind='assistant']
+  .phone-head[data-editor='true']
+  button:not(.ai-apply) {
+  box-shadow: none;
+  border: none;
+  background: var(--phone-fill);
+}
+:root[data-system='android'] .ai-search-offer {
+  padding: 10px 0 3px;
+  color: var(--phone-sub);
+  font: 400 14px/1.5 var(--ui);
+}
+:root[data-system='android'] .ai-search-offer > div {
+  display: flex;
+  justify-content: space-between;
+}
+:root[data-system='android'] .ai-search-offer button {
+  min-height: 44px;
+  font: 500 15px/1.3 var(--ui);
+  padding: 0;
+  background: none;
+  color: var(--fg);
+}
+:root[data-system='android'] .ai-search-offer button:last-child {
+  color: var(--accent, var(--fg));
+}
+/* A small tree keeps each description next to its source, including at
+   narrow widths and under the keyboard. */
+.people-map {
+  margin-block: 18px 12px;
+  padding-block: 16px;
+  border-block: var(--rule, 1px) solid var(--phone-rule, var(--line));
+  font: 400 15px/1.48 var(--ui);
+  color: var(--fg);
+}
+.people-map .people-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.people-title strong {
+  font-size: 18px;
+  font-weight: 650;
+}
+.people-map :is(small, .people-title span),
+.source-distinction {
+  display: block;
+  color: var(--phone-sub, var(--muted));
+  font-size: 13px;
+  line-height: 1.48;
+}
+.people-rail {
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+  margin-block: 4px 12px;
+}
+.people-rail button {
+  min-height: 44px;
+  flex: none;
+  padding: 0 1px;
+  color: var(--phone-sub, var(--muted));
+  border-bottom: 2px solid transparent;
+  background: transparent;
+}
+.people-rail button[aria-pressed='true'] {
+  font-weight: 650;
+  color: var(--fg);
+  border-color: currentColor;
+}
+.people-tree {
+  display: grid;
+  grid-template-columns: minmax(36px, auto) minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+.people-tree > b {
+  position: relative;
+  max-width: 5em;
+  overflow-wrap: anywhere;
+  font: 650 16px/1.5 var(--ui);
+}
+.people-tree > b:after,
+.people-tie:after,
+.people-tie:before {
+  content: '';
+  position: absolute;
+  background: var(--phone-rule, var(--line));
+}
+.people-tree > b:after {
+  top: 50%;
+  left: calc(100% + 4px);
+  width: 13px;
+  height: 1px;
+}
+.people-tie {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 4px 0 4px 17px;
+}
+.people-tie:after {
+  left: 0;
+  top: 50%;
+  width: 13px;
+  height: 1px;
+}
+.people-tie:before {
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+}
+.people-tie:first-child:before {
+  top: 50%;
+}
+.people-tie:last-child:before {
+  bottom: 50%;
+}
+.people-tie button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: none;
+  color: inherit;
+  text-align: start;
+  min-height: 34px;
+  padding: 2px 4px;
+  font: 600 16px/1.38 var(--ui);
+  overflow-wrap: anywhere;
+}
+.people-tie button + button {
+  color: var(--phone-sub, var(--muted));
+  font-size: 14px;
+  font-weight: 400;
+  gap: 4px;
+}
+.people-tie button + button svg {
+  flex: none;
+}
+.people-tie button:active,
+.people-rail button:active {
+  opacity: 0.65;
+}
+.source-distinction {
+  margin-block: 12px 5px;
+}
+:root[data-system='android'] dialog.sheet[data-kind='assistant'] .ai-panel .ai-scopes > button {
+  flex: 1 0 auto;
+  padding-inline: 2px;
+  min-width: 40px;
+  font-size: 15px;
+  white-space: nowrap;
+}
+:root[data-system='android'] dialog.sheet[data-kind='assistant'] .ai-panel .ai-scopes {
+  gap: 4px;
+  justify-content: space-between;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+:root[data-system='android'] dialog.sheet[data-kind='assistant'] .ai-panel .ai-range {
+  gap: 10px;
+  padding-block: 6px;
+  min-height: 39px;
+}
+:root[data-system='android'] dialog.sheet[data-kind='assistant'] .ai-panel .ai-range .cut {
+  min-width: 0;
+  font-size: 14px;
+}
+:root[data-system='android'] dialog.sheet[data-kind='assistant'] .ai-range .ai-note-access {
+  flex: none;
+  white-space: nowrap;
+  font-size: 13px;
+}
+:root[data-system='android'] dialog.sheet[data-kind='assistant'] .ai-start p {
+  font: 400 14px/1.55 var(--ui);
+  color: var(--phone-sub);
+}
+:root[data-system='android'] dialog.sheet[data-kind='assistant'] .ai-start .ai-prompts button {
+  font-size: 16px;
+  min-height: 51px;
+}
+:root[data-system='android']
+  dialog.sheet[data-kind='assistant']
+  .ai-start
+  .ai-prompts
+  button
+  > svg:first-child {
+  width: 21px;
+  height: 21px;
+  stroke-width: 1.75;
+}
+:root[data-system='android'] .ai-start .ai-prompts .more-prompts {
+  background: none;
+  color: var(--phone-sub);
+  font-size: 14px;
+  justify-content: flex-start;
+}
+:root[data-system='android'] .ai-prompts .more-prompts[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+:root[data-system='android'][data-mode='dark'] dialog.sheet .ai-cite {
+  color: var(--fg);
+  background: var(--phone-fill);
+}
+@media (max-width: 349px) {
+  :root[data-system='android'] dialog.sheet[data-kind='assistant'] .ai-panel .ai-scopes > button {
+    min-width: 35px;
+    font-size: 14px;
+  }
+  :root[data-system='android'] dialog.sheet[data-kind='assistant'] .ai-panel .ai-scopes {
+    gap: 2px;
+  }
+}
+@media (max-height: 440px) {
+  :root[data-system='android'][data-keyboard] dialog.sheet[data-kind='assistant'] .ai-provider {
+    display: none;
+  }
+  :root[data-system='android'] dialog.sheet[data-kind='assistant'] .ai-start .volume-thumb {
+    width: 37px;
+    height: 54px;
+  }
+  :root[data-system='android'] dialog.sheet[data-kind='assistant'] .ai-start h3 {
+    font-size: 18px;
+  }
+  :root[data-system='android'] dialog.sheet[data-kind='assistant'] .ai-start .ai-prompts button {
+    min-height: 45px;
+  }
+}

@@ -1,0 +1,113 @@
+.flow article img:not(a img, [data-epub-style~='inline-icon']) {
+  cursor: zoom-in;
+}
+dialog.picture-viewer[open] {
+  display: grid;
+  place-items: center;
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  max-width: none;
+  max-height: none;
+  height: 100dvh;
+  width: 100vw;
+  border: 0;
+  border-radius: 0;
+  background: #080809;
+  color: #fafafa;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  font: 500 15px/1.45 var(--ui);
+}
+.picture-viewer::backdrop {
+  background: #080809;
+}
+.picture-viewer > img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100vw;
+  max-height: 100dvh;
+  margin: auto;
+  pointer-events: none;
+}
+.picture-viewer :is(.pic-top, .pic-bottom) {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-inline: calc(var(--safe-left, 0px) + 14px) calc(var(--safe-right, 0px) + 14px);
+}
+.picture-viewer .pic-top {
+  top: 0;
+  padding-block: calc(var(--safe-top, 0px) + 10px) 36px;
+  background: linear-gradient(#000a, transparent);
+  font-variant-numeric: tabular-nums;
+}
+.picture-viewer .pic-bottom {
+  bottom: 0;
+  padding-block: 38px calc(var(--safe-bottom, 0px) + 16px);
+  background: linear-gradient(transparent, #000a);
+}
+.picture-viewer :is(.pic-top, .pic-bottom) span {
+  flex: 1;
+  text-align: center;
+  padding-inline: 12px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.picture-viewer :is(.pic-top, .pic-bottom) button {
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: #333335b3;
+  border: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+.picture-viewer button svg {
+  width: 21px;
+  height: 21px;
+  stroke-width: 1.9;
+  pointer-events: none;
+}
+.picture-viewer button:active {
+  background: #555558;
+}
+.picture-viewer button:disabled {
+  opacity: 0.28;
+}
+.picture-viewer[data-quiet='true'] :is(.pic-top, .pic-bottom) {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog.picture-viewer[open] {
+    animation: reveal-photo 0.17s ease-out;
+  }
+  .picture-viewer img[data-settle='true'] {
+    transition: transform 0.22s cubic-bezier(0.2, 0.75, 0.24, 1);
+  }
+  .picture-viewer :is(.pic-top, .pic-bottom) {
+    transition:
+      opacity 0.16s ease-out,
+      visibility 0.16s;
+  }
+  @keyframes reveal-photo {
+    from {
+      opacity: 0;
+    }
+  }
+}

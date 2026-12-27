@@ -1,0 +1,94 @@
+.sheet-art {
+  display: flex;
+  gap: 14px;
+  flex-direction: column;
+  font: 400 15px/1.5 var(--ui);
+  color: var(--fg);
+}
+.sheet-art p {
+  color: var(--phone-sub);
+  margin: 0;
+  font-size: 14px;
+}
+.sheet-art select {
+  width: 100%;
+  min-height: 44px;
+  background: var(--phone-fill);
+  border-radius: 13px;
+  padding: 0 10px;
+  color: inherit;
+  font: inherit;
+}
+.art-choices,
+.art-controls,
+.art-controls label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.art-choices {
+  overflow: auto;
+  padding: 3px;
+}
+.art-choices button {
+  width: 54px;
+  height: 54px;
+  border-radius: 12px;
+  overflow: hidden;
+  flex-shrink: 0;
+  padding: 0;
+}
+.art-choices button[aria-pressed='true'] {
+  outline: 2px solid var(--fg);
+  outline-offset: 1px;
+}
+.art-choices img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.art-bed {
+  align-self: center;
+  position: relative;
+  background: white;
+  border-radius: 3px;
+  box-shadow: 0 1px 9px #0002;
+  isolation: isolate;
+  overflow: hidden;
+}
+.art-bed canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.art-bed img {
+  position: absolute;
+  cursor: move;
+  touch-action: none;
+  user-select: none;
+  outline: 1.5px solid #3289ef;
+  outline-offset: 0;
+}
+.art-controls label {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+}
+.art-controls input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  accent-color: var(--fg);
+}
+.art-controls button {
+  min-height: 44px;
+  color: inherit;
+  font: inherit;
+}
+:root[data-system='android'] .sheet[data-kind='sheet-art'] .phone-head button.phone-done {
+  font: 600 14px var(--ui);
+  padding: 0;
+  white-space: nowrap;
+}

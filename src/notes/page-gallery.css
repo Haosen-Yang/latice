@@ -1,0 +1,174 @@
+:root[data-system='android'] .mobile-ink .mi-actions button.leaf-index {
+  padding: 0;
+  width: auto;
+  min-width: 50px;
+  font: 500 14px/1.3 var(--ui);
+  gap: 4px;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+:root[data-system='android'] .mobile-ink button.leaf-index svg {
+  width: 13px;
+  height: 13px;
+}
+:root[data-system='android'] dialog.sheet[data-kind='ink-pages'] .sheet-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  padding-bottom: max(10px, var(--safe-bottom));
+  overflow: hidden;
+}
+.leaf-overview,
+.leaf-overview button,
+.leaf-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.leaf-overview {
+  font-size: 15px;
+  gap: 6px;
+  min-height: 44px;
+}
+.leaf-overview span {
+  color: var(--shelf-secondary);
+}
+.leaf-export {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font: 400 14px var(--ui);
+  padding: 0 0 6px;
+  color: var(--shelf-secondary);
+}
+.leaf-export select {
+  min-height: 40px;
+  color: var(--fg);
+  font: 500 14px var(--ui);
+  background: var(--phone-fill);
+  border: none;
+  border-radius: 20px;
+  padding: 0 12px;
+}
+.leaf-overview button {
+  font-weight: 500;
+  gap: 6px;
+  min-height: 44px;
+}
+.leaf-overview svg {
+  height: 18px;
+  width: 18px;
+  stroke-width: 1.75;
+}
+.leaf-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 18px 23px;
+  align-items: start;
+  align-content: start;
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 8px 26px;
+  scroll-padding-block: 12px;
+  scrollbar-width: none;
+}
+.leaf-grid button {
+  position: relative;
+  min-width: 0;
+  align-self: center;
+}
+.leaf-grid button[aria-pressed='true'] {
+  z-index: 1;
+}
+.leaf-paper {
+  position: relative;
+}
+.leaf-paper i {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  bottom: 7px;
+  right: 7px;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  background: var(--fg);
+  color: var(--phone-paper);
+  box-shadow:
+    0 0 0 1.5px var(--phone-paper),
+    0 1px 5px #0002;
+}
+.leaf-paper i svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 2.45;
+}
+.leaf-grid canvas {
+  display: block;
+  max-width: 100%;
+  width: 100%;
+  border-radius: 4px;
+  box-shadow: var(--lift-control);
+}
+.leaf-grid button[aria-pressed='true'] canvas {
+  box-shadow:
+    0 0 0 1px var(--fg),
+    0 4px 14px #00000014;
+}
+.leaf-grid button[aria-pressed='false'] span {
+  color: var(--shelf-secondary);
+}
+.leaf-grid span {
+  font: 500 14px/1.4 var(--ui);
+  display: block;
+  margin-top: 9px;
+}
+.leaf-tools {
+  flex: none;
+  padding-top: 7px;
+  border-top: var(--rule) solid var(--shelf-fine);
+}
+.leaf-tools button {
+  display: flex;
+  gap: 4px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  min-width: 46px;
+  font-size: 14px;
+}
+.leaf-tools button:disabled {
+  opacity: 0.35;
+}
+.leaf-tools svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.7;
+}
+:root[data-system='android'] dialog.sheet[data-kind='ink-pages'] .leaf-tools button {
+  font: 400 13px/1.4 var(--ui);
+  min-width: 48px;
+}
+:root[data-system='android'] dialog.sheet[data-kind='ink-pages'] .leaf-tools .leaf-remove {
+  color: var(--destructive);
+}
+@media (max-height: 460px) {
+  .leaf-tools button {
+    flex-direction: row;
+    min-height: 42px;
+  }
+  .leaf-grid {
+    gap: 12px 18px;
+    grid-template-columns: repeat(auto-fill, minmax(73px, 1fr));
+  }
+  .leaf-overview {
+    min-height: 34px;
+  }
+  .leaf-tools {
+    padding-top: 0;
+  }
+}

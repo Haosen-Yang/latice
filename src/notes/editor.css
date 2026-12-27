@@ -1,0 +1,426 @@
+.version-list p {
+  font: 400 15px/1.6 var(--ui);
+  color: var(--phone-sub);
+}
+.version-list .version-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  min-height: 54px;
+  color: inherit;
+  padding: 0;
+  border-bottom: 1px solid var(--phone-rule);
+  font: 500 16px var(--ui);
+}
+.version-row small {
+  color: var(--phone-sub);
+}
+.version-list > div {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 400 17px/1.68 var(--ui);
+  margin-top: 20px;
+}
+.version-list img {
+  display: block;
+  max-width: 100%;
+  max-height: 240px;
+  margin: 14px 0;
+}
+/* Phone notebook. The editor occupies its own page. Document content scrolls
+   between the title bar and the keyboard dock. */
+:root[data-system='android'][data-mode] dialog.sheet[data-kind='quick-note']:not(.short) {
+  --en-pad: clamp(16px, 5vw, 34px);
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  max-width: none;
+  height: 100vh;
+  height: var(--key-height, 100dvh);
+  max-height: 100%;
+  border-radius: 0;
+  box-shadow: none;
+  border: 0;
+}
+:root[data-system='android'] dialog.sheet[data-kind='quick-note'] .sheet-inside {
+  height: 100%;
+  max-height: 100%;
+  max-width: 840px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+}
+:root[data-system='android'] dialog.sheet[data-kind='quick-note'] .sheet-inside > .phone-head[data-editor] {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px 44px 44px;
+  grid-template-rows: 24px 20px;
+  gap: 0;
+  align-items: center;
+  padding: calc(12px + var(--safe-top)) var(--en-pad) 11px;
+  min-height: 67px;
+}
+:root[data-system='android'] dialog.sheet[data-kind='quick-note'] .phone-head::before {
+  display: none;
+}
+:root[data-system='android'] dialog.sheet[data-kind='quick-note'] .phone-head[data-editor] h2 {
+  grid-area: 1/2/3/3;
+  text-align: left;
+  padding-left: 11px;
+  font: 600 18px/1.35 var(--ui);
+  white-space: nowrap;
+}
+:root[data-system='android']
+  dialog.sheet[data-kind='quick-note']
+  .phone-head:has(.quick-state:not(:empty))
+  h2 {
+  grid-row: 1/2;
+}
+:root[data-system='android'] dialog.sheet[data-kind='quick-note'] .phone-head .quick-state {
+  grid-area: 2/2/3/3;
+  position: static;
+  padding-left: 11px;
+  text-align: left;
+  color: var(--shelf-secondary);
+  font: 400 13px/18px var(--ui);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+:root[data-system='android'] dialog.sheet[data-kind='quick-note'] .phone-head button {
+  grid-row: 1/3;
+}
+:root[data-system='android'] dialog.sheet[data-kind='quick-note'] .phone-head button.en-history {
+  background: none;
+  box-shadow: none;
+  color: var(--fg);
+}
+:root[data-system='android'] dialog.sheet[data-kind='quick-note'] .phone-head .en-history:disabled {
+  opacity: 0.3;
+}
+:root[data-system='android'] dialog.sheet[data-kind='quick-note'] .phone-head .en-history svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.7;
+}
+:root[data-system='android'] dialog.sheet[data-kind='quick-note'] .sheet-inside .sheet-body {
+  flex: 1;
+  min-height: 0;
+  padding: 0 var(--en-pad) max(10px, var(--safe-bottom));
+  scroll-padding-block: 6px 70px;
+}
+:root[data-system='android'] dialog.sheet[data-kind='quick-note'] .quick-note {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  align-items: stretch;
+  color: var(--fg);
+}
+:root[data-system='android'] dialog.sheet[data-kind='quick-note'] .quick-note > * {
+  flex-shrink: 0;
+}
+:root[data-system='android'] dialog.sheet[data-kind='quick-note'] .quick-note > .en-heading {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 14px;
+}
+:root[data-system='android'] dialog.sheet[data-kind='quick-note'] .quick-note > .en-heading > svg {
+  color: var(--action);
+}
+:root[data-system='android'] dialog.sheet[data-kind='quick-note'] .quick-note .en-title {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--fg);
+  font: 700 clamp(26px, 7.6vw, 30px)/1.44 var(--ui);
+  letter-spacing: normal;
+  min-width: 0;
+  width: 100%;
+  height: 44px;
+  caret-color: var(--action);
+}
+:root[data-system='android'] dialog.sheet[data-kind='quick-note'] .quick-note > textarea.field {
+  flex: 1 0 150px;
+  margin: 0;
+  padding: 7px 0 16px;
+  min-height: 150px;
+  max-height: none;
+  order: 0;
+  resize: none;
+  border: none;
+  background: none;
+  box-shadow: none;
+  outline: none;
+  font: 400 17px/1.68 var(--ui);
+}
+:root[data-system='android']
+  dialog.sheet[data-kind='quick-note']
+  .quick-note:has(:is(.mobile-ink, .photo-strip, .jp-picture))
+  > textarea.field {
+  flex: 0 0 auto;
+  height: 140px;
+  min-height: 90px;
+  max-height: 25dvh;
+}
+:root[data-system='android'] dialog.sheet[data-kind='quick-note'] .quick-note:has(.mobile-ink) .en-heading {
+  margin-top: 4px;
+}
+:root[data-system='android']
+  dialog.sheet[data-kind='quick-note']
+  .quick-note
+  :is(.en-title, textarea.field)::placeholder {
+  color: var(--shelf-secondary);
+  opacity: 0.68;
+}
+:root[data-system='android'] dialog.sheet[data-kind='quick-note'] .writing[data-preview='true'] {
+  flex: 1 0 auto;
+}
+:root[data-system='android'] dialog.sheet[data-kind='quick-note'] .writing-preview {
+  max-height: none;
+  padding: 18px 0;
+}
+:root[data-system='android'] dialog.sheet[data-kind='quick-note'] .quick-source {
+  margin: 0 0 8px;
+  padding: 0;
+  color: var(--shelf-secondary);
+}
+:root[data-system='android'] dialog.sheet[data-kind='quick-note'] .quick-note blockquote {
+  margin: 4px 0 12px;
+  max-height: 96px;
+  overflow-y: auto;
+  line-height: 1.6;
+}
+:root[data-system='android'] dialog.sheet[data-kind='quick-note'] .quick-note .writing-bar {
+  background: none;
+  min-height: 46px;
+  border-top: 0;
+  --action: var(--fg);
+  padding: 1px 0;
+  border-radius: 0;
+}
+:root[data-system='android']
+  dialog.sheet[data-kind='quick-note']
+  .quick-note
+  .writing-bar
+  button[aria-expanded='true']
+  .en-aa {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+:root[data-system='android'] dialog.sheet[data-kind='quick-note'] .quick-note .writing-bar button {
+  width: 44px;
+  height: 44px;
+}
+:root[data-system='android'] .en-aa {
+  font: 500 20px/1 var(--ui);
+  letter-spacing: -0.04em;
+}
+:root[data-system='android'] dialog.sheet[data-kind='quick-note'] .writing-options {
+  --action: var(--fg);
+  display: block;
+  margin: 0;
+  padding: 4px 0;
+}
+:root[data-system='android'] dialog.sheet[data-kind='quick-note'] .writing-options > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+}
+:root[data-system='android'] dialog.sheet[data-kind='quick-note'] .writing-options > div > button[data-tool] {
+  display: flex;
+  height: 44px;
+  gap: 6px;
+  align-items: center;
+  justify-content: flex-start;
+  font: 400 14px/1.2 var(--ui);
+}
+:root[data-system='android'] dialog.sheet[data-kind='quick-note'] .writing-options button[data-tool] svg {
+  width: 17px;
+  height: 17px;
+}
+:root[data-system='android'] dialog.sheet[data-kind='quick-note'] .writing-options > div:last-child {
+  border-top: var(--rule) solid var(--phone-rule);
+  margin-top: 4px;
+}
+:root[data-system='android'] dialog.sheet[data-kind='quick-note'] .quick-note .quick-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  justify-content: space-around;
+  max-width: 450px;
+  align-self: center;
+  gap: 0;
+  margin: auto auto 0;
+  padding: 4px 8px;
+  box-shadow: var(--lift-control);
+}
+:root[data-system='android'] dialog.sheet[data-kind='quick-note'] .quick-actions .quick-end {
+  margin-left: 0;
+}
+:root[data-system='android'] dialog.sheet[data-kind='quick-note'] .quick-actions .quick-end button {
+  width: 44px;
+}
+:root[data-system='android'] dialog.sheet[data-kind='quick-note'] .quick-actions .quick-draw {
+  flex: 0 0 auto;
+  margin-inline: 0;
+  padding-inline: 8px;
+}
+:root[data-system='android'] dialog.sheet[data-kind='quick-note'] .en-search {
+  background: var(--phone-paper);
+  border-bottom: var(--rule) solid var(--phone-rule);
+}
+:root[data-system='android']
+  dialog.sheet[data-kind='quick-note']
+  .quick-note
+  .en-search
+  ~ .writing
+  .writing-bar {
+  display: none;
+}
+:root[data-system='android'] .en-search > div + div {
+  border-top: var(--rule) solid var(--phone-rule);
+}
+:root[data-system='android'] .en-search > div > svg {
+  color: var(--shelf-secondary);
+  stroke-width: 1.7;
+  flex: none;
+}
+:root[data-system='android'] .en-search > div > button:disabled {
+  opacity: 0.32;
+}
+:root[data-system='android'] .en-search > div > button + button:last-child:not([aria-label]) {
+  margin-left: 7px;
+}
+:root[data-system='android'] .en-search > div svg {
+  stroke-width: 1.7;
+}
+:root[data-system='android'] dialog.sheet[data-kind='quick-note'] .quick-actions .en-organize:disabled {
+  color: var(--shelf-secondary);
+  opacity: 0.62;
+}
+:root[data-system='android'] .en-search > div {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+:root[data-system='android'] .en-search > div input {
+  min-width: 0;
+  flex: 1;
+  font: 400 16px/1.4 var(--ui);
+  color: var(--fg);
+  background: none;
+  padding: 0 6px;
+  height: 44px;
+  outline: none;
+  border: 0;
+}
+:root[data-system='android'] dialog.sheet[data-kind='quick-note'] .quick-note .en-search p.en-match {
+  display: block;
+  color: var(--shelf-secondary);
+  padding: 0;
+  margin: 3px 0 10px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  font: 400 15px/1.6 var(--ui);
+}
+:root[data-system='android'] .en-search .en-match mark {
+  background: var(--phone-fill);
+  color: var(--fg);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+:root[data-system='android'] dialog.sheet[data-kind='quick-note'] .quick-note .en-preview-title {
+  font: 700 clamp(26px, 7.6vw, 30px)/1.4 var(--ui);
+  margin: 0 0 12px;
+  overflow-wrap: anywhere;
+}
+:root[data-system='android'] .en-search small {
+  color: var(--shelf-secondary);
+  font-size: 13px;
+}
+:root[data-system='android'] .en-search > div button {
+  color: var(--fg);
+  display: grid;
+  place-items: center;
+  height: 44px;
+  min-width: clamp(40px, 12vw, 44px);
+  font-size: 15px;
+  padding-inline: 4px;
+}
+:root[data-system='android'] .en-search > div button svg {
+  width: 19px;
+  height: 19px;
+}
+:root[data-system='android'] .en-menu p {
+  color: var(--shelf-secondary);
+  margin: 0 0 10px;
+  font: 400 14px/1.5 var(--ui);
+}
+:root[data-system='android'] .en-menu button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  text-align: start;
+  position: relative;
+  min-height: 53px;
+  color: var(--fg);
+  font: 400 17px/1.4 var(--ui);
+}
+:root[data-system='android'] .en-menu button + button::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 35px;
+  border-top: var(--rule) solid var(--phone-rule);
+}
+:root[data-system='android'] .en-menu button + button.en-destructive::before {
+  left: 0;
+}
+:root[data-system='android'] .en-menu button svg {
+  width: 21px;
+  height: 21px;
+  stroke-width: 1.7;
+}
+:root[data-system='android'] .en-menu button.en-destructive {
+  color: var(--destructive);
+}
+:root[data-system='android'] .en-menu button:active {
+  opacity: 0.55;
+}
+@media (max-height: 500px) {
+  :root[data-system='android'] dialog.sheet[data-kind='quick-note'] .sheet-inside > .phone-head[data-editor] {
+    padding-block: 6px;
+    min-height: 56px;
+  }
+  :root[data-system='android'] dialog.sheet[data-kind='quick-note'] .quick-note > .en-heading {
+    margin-top: 2px;
+  }
+  :root[data-system='android'] dialog.sheet[data-kind='quick-note'] .sheet-body .quick-note > textarea.field {
+    min-height: 72px;
+    flex-basis: 88px;
+    padding-top: 0;
+  }
+  :root[data-system='android'] dialog.sheet[data-kind='quick-note'] .quick-note .quick-actions {
+    position: static;
+  }
+}
+@media (max-width: 350px) {
+  :root[data-system='android'] dialog.sheet[data-kind='quick-note'] .quick-actions .quick-draw {
+    font-size: 14px;
+    padding-inline: 3px;
+  }
+  :root[data-system='android']
+    dialog.sheet[data-kind='quick-note']
+    .quick-actions
+    :is(.note-helper button, .en-organize) {
+    font-size: 14px;
+    padding-inline: 2px;
+  }
+}

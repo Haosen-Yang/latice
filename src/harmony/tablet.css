@@ -1,0 +1,57 @@
+:is([data-system='harmony'],[data-system='apple']) .harmony-draw {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--pane);
+  margin-bottom: 10px;
+}
+.harmony-draw canvas {
+  width: 100%;
+  max-width: 490px;
+  max-height: 36dvh;
+  object-fit: contain;
+}
+.harmony-draw .inline {
+  font-size: 14px;
+  padding: 12px;
+  justify-content: center;
+}
+.pen-export {
+  font-size: 13px;
+  color: var(--muted);
+  margin-left: auto;
+}
+[data-system='harmony'] .reader-header .tools .icon {
+  width: 44px;
+  height: 44px;
+}
+[data-system='harmony'] .quick-note .field {
+  font-size: 18px;
+}
+[data-system='harmony'] .quick-note .quick-draw {
+  min-height: 40px;
+}
+[data-system='harmony'] .quick-note .quick-state {
+  min-height: 40px;
+}
+[data-system='harmony'] .sheet.short:has(.harmony-draw) {
+  width: min(670px, 94vw);
+}
+@media (min-width: 1040px) {
+  [data-system='harmony'] .reader .sheet.short:has(.harmony-draw) {
+    width: min(498px, 44vw);
+  }
+}
+@media (max-width: 600px) {
+  [data-system='harmony'] .reader-header .tools .icon {
+    width: 34px;
+    height: 40px;
+  }
+  [data-system='harmony'] .app .utilities .tablet-write {
+    display: none;
+  }
+}

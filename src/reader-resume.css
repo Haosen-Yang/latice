@@ -1,0 +1,37 @@
+.reader .reader-jump-back {
+  position: absolute;
+  bottom: calc(18px + var(--safe-bottom, 0px));
+  left: calc(14px + var(--safe-left, 0px));
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 16px 0 13px;
+  color: var(--reader-paper);
+  background: var(--reader-ink);
+  border: 0;
+  border-radius: 24px;
+  box-shadow: 0 2px 12px #0002;
+  font: 500 14px/1 var(--ui);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.reader .reader-jump-back:active {
+  opacity: 0.78;
+}
+.reader:has(.page-ink-bar, .flag-pull:not([hidden])) .reader-jump-back {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reader .reader-jump-back {
+    animation: jump-in 170ms ease-out;
+  }
+  @keyframes jump-in {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+  }
+}

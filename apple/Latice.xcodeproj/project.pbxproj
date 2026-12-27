@@ -1,0 +1,316 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A1C0D30F042A9170000000C8 /* LaticeApp.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = A1C0D30F042A917000000064 /* LaticeApp.swift */;
+		};
+		A1C0D30F042A9170000000C9 /* ReaderModel.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = A1C0D30F042A917000000065 /* ReaderModel.swift */;
+		};
+		A1C0D30F042A9170000000CA /* ReaderServer.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = A1C0D30F042A917000000066 /* ReaderServer.swift */;
+		};
+		A1C0D30F042A9170000000CB /* PencilSheet.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = A1C0D30F042A917000000067 /* PencilSheet.swift */;
+		};
+		A1C0D30F042A9170000000CC /* Assets.xcassets in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = A1C0D30F042A917000000068 /* Assets.xcassets */;
+		};
+		A1C0D30F042A9170000000CD /* www in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = A1C0D30F042A917000000069 /* www */;
+		};
+		A1C0D30F042A9170000000CE /* PrivacyInfo.xcprivacy in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = A1C0D30F042A91700000006A /* PrivacyInfo.xcprivacy */;
+		};
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		A1C0D30F042A917000000064 /* LaticeApp.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = LaticeApp.swift;
+			sourceTree = "<group>";
+		};
+		A1C0D30F042A917000000065 /* ReaderModel.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = ReaderModel.swift;
+			sourceTree = "<group>";
+		};
+		A1C0D30F042A917000000066 /* ReaderServer.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = ReaderServer.swift;
+			sourceTree = "<group>";
+		};
+		A1C0D30F042A917000000067 /* PencilSheet.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = PencilSheet.swift;
+			sourceTree = "<group>";
+		};
+		A1C0D30F042A917000000068 /* Assets.xcassets */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = folder.assetcatalog;
+			path = Assets.xcassets;
+			sourceTree = "<group>";
+		};
+		A1C0D30F042A917000000069 /* www */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = folder;
+			path = www;
+			sourceTree = "<group>";
+		};
+		A1C0D30F042A91700000006A /* PrivacyInfo.xcprivacy */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.xml;
+			path = PrivacyInfo.xcprivacy;
+			sourceTree = "<group>";
+		};
+		A1C0D30F042A91700000006B /* Info.plist */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = Info.plist;
+			sourceTree = "<group>";
+		};
+		A1C0D30F042A91700000006C /* Catalyst.entitlements */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.entitlements;
+			path = Catalyst.entitlements;
+			sourceTree = "<group>";
+		};
+		A1C0D30F042A917000000005 /* latice.app */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = latice.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A1C0D30F042A917000000008 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A1C0D30F042A917000000002 /* Main */ = {
+			isa = PBXGroup;
+			children = (
+				A1C0D30F042A917000000003 /* Latice */,
+				A1C0D30F042A917000000004 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A1C0D30F042A917000000003 /* Latice */ = {
+			isa = PBXGroup;
+			children = (
+				A1C0D30F042A917000000064 /* LaticeApp.swift */,
+				A1C0D30F042A917000000065 /* ReaderModel.swift */,
+				A1C0D30F042A917000000066 /* ReaderServer.swift */,
+				A1C0D30F042A917000000067 /* PencilSheet.swift */,
+				A1C0D30F042A917000000068 /* Assets.xcassets */,
+				A1C0D30F042A917000000069 /* www */,
+				A1C0D30F042A91700000006A /* PrivacyInfo.xcprivacy */,
+				A1C0D30F042A91700000006B /* Info.plist */,
+				A1C0D30F042A91700000006C /* Catalyst.entitlements */,
+			);
+			path = Latice;
+			sourceTree = "<group>";
+		};
+		A1C0D30F042A917000000004 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A1C0D30F042A917000000005 /* latice.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A1C0D30F042A917000000006 /* Latice */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A1C0D30F042A91700000001F /* Build configuration list for PBXNativeTarget "Latice" */;
+			buildPhases = (
+				A1C0D30F042A917000000007 /* Sources */,
+				A1C0D30F042A917000000008 /* Frameworks */,
+				A1C0D30F042A917000000009 /* Resources */,
+			);
+			buildRules = ();
+			dependencies = ();
+			name = Latice;
+			productName = latice;
+			productReference = A1C0D30F042A917000000005 /* latice.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A1C0D30F042A917000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = { A1C0D30F042A917000000006 = { CreatedOnToolsVersion = 16.0; ProvisioningStyle = Automatic; }; };
+			};
+			buildConfigurationList = A1C0D30F042A91700000001E /* Build configuration list for PBXProject "Latice" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = "zh-Hans";
+			hasScannedForEncodings = 0;
+			knownRegions = ("zh-Hans", Base, en,);
+			mainGroup = A1C0D30F042A917000000002 /* Main */;
+			productRefGroup = A1C0D30F042A917000000004 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A1C0D30F042A917000000006 /* Latice */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A1C0D30F042A917000000009 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A1C0D30F042A9170000000CC /* Assets.xcassets in Resources */,
+				A1C0D30F042A9170000000CD /* www in Resources */,
+				A1C0D30F042A9170000000CE /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A1C0D30F042A917000000007 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A1C0D30F042A9170000000C8 /* LaticeApp.swift in Sources */,
+				A1C0D30F042A9170000000C9 /* ReaderModel.swift in Sources */,
+				A1C0D30F042A9170000000CA /* ReaderServer.swift in Sources */,
+				A1C0D30F042A9170000000CB /* PencilSheet.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		A1C0D30F042A91700000000A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SDKROOT = iphoneos;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+			};
+			name = Debug;
+		};
+		A1C0D30F042A917000000014 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = Latice/Catalyst.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Latice/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "app.latice.reader$(DEVELOPMENT_TEAM)";
+				PRODUCT_NAME = latice;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A1C0D30F042A91700000000B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_TESTABILITY = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SDKROOT = iphoneos;
+				ONLY_ACTIVE_ARCH = NO;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		A1C0D30F042A917000000015 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = Latice/Catalyst.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Latice/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "app.latice.reader$(DEVELOPMENT_TEAM)";
+				PRODUCT_NAME = latice;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A1C0D30F042A91700000001E /* Build configuration list for PBXProject "Latice" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1C0D30F042A91700000000A /* Debug */,
+				A1C0D30F042A91700000000B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A1C0D30F042A91700000001F /* Build configuration list for PBXNativeTarget "Latice" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1C0D30F042A917000000014 /* Debug */,
+				A1C0D30F042A917000000015 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A1C0D30F042A917000000001 /* Project object */;
+}

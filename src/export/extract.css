@@ -1,0 +1,46 @@
+.extract-panel > strong {
+  display: block;
+  font-size: 18px;
+  font-weight: 600;
+}
+.extract-panel fieldset {
+  padding: 0;
+  border: 0;
+  margin: 0;
+  min-width: 0;
+}
+.sheet .extract-panel .choices button {
+  min-height: 42px;
+  padding-inline: 5px;
+  font-size: 14px;
+}
+.extract-panel .hint {
+  overflow-wrap: anywhere;
+}
+.extract-range,
+.extract-range label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.extract-range {
+  margin: 14px 0 0;
+}
+.extract-range label {
+  min-width: 0;
+  flex: 1;
+}
+.extract-range input.field {
+  margin: 0;
+  min-width: 0;
+  flex: 1;
+  text-align: center;
+  height: 44px;
+  font-variant-numeric: tabular-nums;
+}
+
+.extract-range input::-webkit-inner-spin-button,
+.extract-range input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}

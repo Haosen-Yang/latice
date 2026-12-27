@@ -1,0 +1,281 @@
+.ai-settings .ax-models button {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 58px;
+  border-block-end: 1px solid var(--ai-edge);
+  text-align: start;
+  padding: 6px 0;
+}
+.ai-settings .ax-models button > span {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+}
+.ai-settings .ax-models button b {
+  font: 500 16px/1.5 var(--ui);
+}
+.ai-settings .ax-models button svg {
+  color: var(--primary);
+}
+.ai-settings .ax-answer-settings > textarea,
+.ai-panel .reading-threads .ax-memo-edit textarea {
+  font: 400 16px/1.5 var(--ui);
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 14px;
+  background: var(--phone-fill, var(--ai-fill));
+  padding: 12px;
+  color: var(--fg);
+  border: 0;
+  resize: vertical;
+}
+.ai-settings .ax-answer-settings .ai-cells > button {
+  justify-content: flex-start;
+  gap: 8px;
+  text-align: start;
+}
+.ai-settings .ax-answer-settings .ai-cells > button small {
+  margin-inline-start: auto;
+}
+.ai-settings .ax-answer-settings .ai-cells > button svg {
+  margin-inline-start: 0;
+}
+.ai-settings .ax-answer-settings .ai-cells > button[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.ai-settings .ax-rate-box {
+  padding-block: 12px;
+}
+.ai-settings .ax-rate-box .ai-cells {
+  margin-top: 8px;
+}
+.ai-settings .ax-rate-box .ai-cells input:not([type='checkbox']) {
+  text-align: end;
+  max-width: 65%;
+  margin-left: auto;
+}
+.ai-settings .ax-models small,
+.ai-settings .ax-answer-settings small,
+.ai-panel .ax-check small,
+.ai-panel .ax-timeline small,
+.ai-panel .ax-grid small {
+  font: 400 13px/1.48 var(--ui);
+  color: var(--ai-tone);
+}
+.ai-panel .reading-threads > div > div.ax-memo-line {
+  flex-wrap: wrap;
+  gap: 0 10px;
+  border-bottom: 1px solid var(--ai-edge);
+}
+.ai-panel .reading-threads > div > div.ax-memo-line:last-child {
+  border-bottom: 0;
+}
+.ai-panel .reading-threads .ax-memo-line > label {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ai-panel .reading-threads .ax-memo-line > label small {
+  display: block;
+  margin-top: 3px;
+}
+.ai-panel .reading-threads .ax-memo-edit {
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+  gap: 4px 18px;
+  justify-content: flex-end;
+}
+.ai-panel .reading-threads .ax-memo-edit button:last-child {
+  color: var(--primary);
+}
+.ai-panel .ax-stream {
+  font: 400 17px/1.7 var(--ui);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.ai-panel .ax-stream:empty {
+  display: none;
+}
+.ai-panel .ax-stream::after {
+  content: '';
+  display: inline-block;
+  height: 0.95em;
+  width: 2px;
+  margin-inline-start: 3px;
+  background: var(--primary);
+  vertical-align: -0.08em;
+}
+.ai-panel .ax-check {
+  padding: 8px 0;
+  font: 400 14px/1.55 var(--ui);
+  color: var(--ai-tone);
+}
+.ai-panel .ax-check > span {
+  color: var(--fg);
+  font-weight: 500;
+}
+.ai-panel .ax-check p {
+  margin: 4px 0;
+}
+.ai-panel .ax-timeline {
+  margin: 18px 0;
+  padding-top: 4px;
+  border-top: 1px solid var(--ai-edge);
+  max-width: 100%;
+}
+.ai-panel .ax-line-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 49px;
+}
+.ai-panel .ax-line-title strong {
+  font: 600 18px/1.35 var(--ui);
+  min-width: 0;
+}
+.ai-panel .ax-line-title button,
+.ai-panel .ax-show-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 500 14px/1.5 var(--ui);
+  color: var(--primary);
+  background: none;
+  min-height: 42px;
+  flex: none;
+  padding: 0;
+}
+.ai-panel .ax-timeline ol {
+  list-style: none;
+  margin: 6px 0;
+  padding: 0;
+}
+.ai-panel .ax-timeline li {
+  margin: 0;
+  position: relative;
+  padding-left: 22px;
+}
+.ai-panel .ax-timeline li::before {
+  content: '';
+  width: 1px;
+  position: absolute;
+  left: 5px;
+  top: 20px;
+  bottom: -20px;
+  background: var(--ai-edge);
+}
+.ai-panel .ax-timeline li:last-child::before {
+  display: none;
+}
+.ai-panel .ax-timeline li::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  position: absolute;
+  left: 2px;
+  top: 17px;
+  border-radius: 100%;
+  background: var(--phone-sub, var(--ai-tone));
+}
+.ai-panel .ax-timeline li button {
+  display: flex;
+  text-align: start;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 11px 0;
+  background: none;
+}
+.ai-panel .ax-timeline li button b {
+  font: 500 16px/1.55 var(--ui);
+}
+.ai-panel .ax-timeline li button > span {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+  font: 400 15px/1.64 var(--ui);
+}
+.ai-panel .ax-timeline li button > span > span {
+  color: var(--ai-tone);
+}
+.ai-panel .ax-timeline li button svg {
+  color: var(--ai-tone);
+  flex: none;
+}
+.ai-panel .ax-grid {
+  max-width: 100%;
+  min-width: 0;
+}
+.ai-panel .ax-table-scroll {
+  max-width: 100%;
+  overflow: auto;
+  overscroll-behavior-inline: contain;
+}
+.ai-panel .ax-grid table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 400 15px/1.52 var(--ui);
+}
+.ai-panel .ax-grid :is(th, td) {
+  text-align: start;
+  padding: 8px;
+  vertical-align: top;
+  min-width: 100px;
+  max-width: 180px;
+  border-bottom: 1px solid var(--ai-edge);
+}
+.ai-panel .ax-grid :is(th, td):last-child {
+  min-width: 44px;
+  text-align: center;
+}
+.ai-panel .ax-grid td button {
+  padding: 0;
+  color: var(--primary);
+}
+.ai-panel .ax-grid th {
+  font-weight: 600;
+  background: var(--phone-fill, var(--ai-fill));
+}
+.ai-panel .ax-grid small {
+  display: block;
+  margin: 10px 0;
+}
+.ai-panel .ax-grid-edit label,
+.ai-panel .ax-grid-cell {
+  display: grid;
+  grid-template-columns: minmax(64px, 27%) minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  border-bottom: 1px solid var(--ai-edge);
+  font-size: 14px;
+  min-height: 48px;
+}
+.ai-panel .ax-grid-edit :is(input, select),
+:root[data-system='android'] dialog.sheet[data-kind='assistant'] .ai-panel .ax-grid-cell textarea {
+  font: 400 15px/1.5 var(--ui);
+  color: var(--fg);
+  background: none;
+  border: none;
+  padding: 7px 2px;
+  border-radius: 0;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+}
+.ai-panel .ax-grid-edit .ax-grid-cell input {
+  font-weight: 500;
+}
+.ai-panel .ax-grid-edit .ax-grid-cell textarea {
+  field-sizing: content;
+}
+.ai-panel .ax-grid-edit :is(input, textarea, select):focus {
+  outline: 0;
+  border-bottom: 1px solid var(--primary);
+}

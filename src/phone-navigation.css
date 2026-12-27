@@ -1,0 +1,170 @@
+@import './phone-theme.css';
+
+@media (max-width: 800px) {
+  :root[data-system='android'] .app .library-bar .tabs {
+    height: 56px;
+    bottom: max(9px, var(--safe-bottom));
+    max-width: 390px;
+    box-shadow:
+      0 1px 4px #0000000d,
+      0 4px 20px #00000014,
+      0 0 0 var(--rule) var(--phone-rule);
+  }
+  :root[data-system='android'] .app .library-bar .tabs button {
+    height: 48px;
+    gap: 2px;
+    line-height: 1.25;
+    font-size: 11px;
+    font-weight: 500;
+  }
+  :root[data-system='android'] .app .library-bar .tabs button[aria-current='page'] {
+    font-weight: 600;
+  }
+  :root[data-system='android'] .app .library-bar .tabs .glyph {
+    width: 22px;
+    height: 22px;
+  }
+  :root[data-system='android'] .app .library-bar .tabs .tab-selection {
+    background: var(--phone-fill);
+    border-radius: 24px;
+  }
+}
+:root[data-system='android'] .app .shelf-more {
+  grid-column: 1/-1;
+  text-align: center;
+  min-height: 48px;
+  color: var(--phone-sub);
+  font: 500 15px var(--ui);
+}
+:root[data-system='android'] .app .book-list .book:nth-child(n + 18) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 90px;
+}
+:root[data-system='android'] .app .book-grid .book:nth-child(n + 19) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 205px;
+}
+:root[data-system='android']
+  .app
+  :is(.personal-row, .personal-actions button, .book-body, .utilities button, .book-feature, .query-field) {
+  -webkit-tap-highlight-color: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-system='android']
+    .app
+    :is(.personal-actions button, .utilities button, .book-feature, .book-body) {
+    transition: opacity 0.15s ease-out;
+  }
+  :root[data-system='android']
+    .app
+    :is(.personal-actions button, .utilities button, .book-feature, .book-body):active {
+    opacity: 0.72;
+  }
+}
+:root[data-system='android'] .app :is(.personal-row, .personal-actions, .utilities) svg:not(.glyph) {
+  stroke-width: 1.75;
+}
+:root[data-system='android'] .app .library-bar .utilities button:is(.icon, .jot, [title]) {
+  box-shadow:
+    0 1px 3px #00000008,
+    0 2px 9px #00000009,
+    inset 0 0 0 var(--rule) var(--phone-rule);
+}
+:root[data-system='android'] .mk-list[data-journal='true'] .nt-empty > .note-paper-art {
+  display: block;
+  margin: 0 auto 16px;
+  width: 100px;
+  height: 100px;
+  color: var(--fg);
+  opacity: 1;
+}
+:root[data-system='android'] .mk-list[data-journal='true'] .nt-empty h3 {
+  font: 650 21px/1.38 var(--ui);
+  margin: 0 0 5px;
+}
+:root[data-system='android'] .mk-list[data-journal='true'] .nt-empty p {
+  color: var(--phone-sub);
+  font: 400 15px/1.6 var(--ui);
+}
+@media (max-height: 530px) {
+  :root[data-system='android'] .mk-list[data-journal='true'] .nt-empty > .note-paper-art {
+    display: none;
+  }
+}
+/* Android keeps one four-item dock, including while a search is active.
+   Its geometry is known without measuring the first frame from JavaScript. */
+:root[data-system='android'] .app .library-bar .tabs {
+  gap: 0;
+  padding: 4px;
+}
+:root[data-system='android'] .app .library-bar .tabs button {
+  min-width: 0;
+  padding-inline: 0;
+  flex: 1 1 0;
+}
+:root[data-system='android'] .app .tabs .tab-selection {
+  left: 4px;
+  width: calc(25% - 2px);
+  transform: translate3d(var(--tab-shift, 0%), 0, 0);
+}
+:root[data-system='android'] .app[data-current-tab='4'] {
+  --tab-shift: 100%;
+}
+:root[data-system='android'] .app[data-current-tab='3'] {
+  --tab-shift: 200%;
+}
+:root[data-system='android'] .app[data-current-tab='5'] {
+  --tab-shift: 300%;
+}
+:root[data-system='android'] .app .top-search {
+  display: flex;
+  align-items: center;
+  margin: 0 0 16px;
+}
+:root[data-system='android'] .app .query-field {
+  min-height: 42px;
+  border-radius: 15px;
+  padding-inline: 12px;
+}
+:root[data-system='android'] .app .query-field input {
+  height: 42px;
+  font-family: var(--ui);
+  line-height: normal;
+}
+:root[data-system='android'] .app .query-field svg {
+  flex-shrink: 0;
+  width: 19px;
+  height: 19px;
+  stroke-width: 2;
+}
+:root[data-system='android'] .app .query-field input::placeholder {
+  color: var(--shelf-secondary);
+  opacity: 1;
+}
+:root[data-system='android'] .app .shelf-search button.text-btn {
+  flex: none;
+}
+@media (min-width: 801px) {
+  :root[data-system='android'] .app .library-bar .tabs {
+    width: 358px;
+  }
+}
+
+/* Single opaque backing avoids re-blurring all the moving covers in the dock. */
+:root[data-system='android'] .app .library-bar .tabs {
+  background: var(--phone-paper);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+:root[data-system='android'] .app .utilities button[title='整理书库'] {
+  background: var(--floating);
+  box-shadow: var(--lift-control);
+  border-radius: 50%;
+}
+:root[data-system='android'] .app .utilities button[title='整理书库'] svg {
+  width: 21px;
+  height: 21px;
+}
+:root[data-system='android'] .app .library-bar .utilities[data-notes='false'] .jot {
+  display: none;
+}

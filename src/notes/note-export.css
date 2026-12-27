@@ -1,0 +1,52 @@
+.jn-export {
+  font: 400 16px/1.4 var(--ui);
+  color: var(--fg);
+}
+.jn-export button,
+.jn-export label {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  text-align: start;
+  gap: 14px;
+  min-height: 48px;
+  padding: 11px 2px;
+}
+.jn-export button[aria-pressed] {
+  border-bottom: var(--rule) solid var(--hair);
+}
+.jn-export button span {
+  flex: 1;
+}
+.jn-export button small,
+.jn-export p {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+  margin: 4px 0 0;
+}
+.jn-export button svg {
+  color: var(--muted);
+  width: 22px;
+  height: 22px;
+}
+.jn-export button[aria-pressed='true'] svg {
+  color: var(--action);
+}
+.jn-export button:disabled {
+  opacity: 0.65;
+}
+.jn-export label {
+  font-size: 15px;
+}
+.jn-export .jn-save {
+  justify-content: center;
+  min-height: 48px;
+  margin: 12px 0 0;
+  border-radius: 14px;
+  background: var(--soft-fill);
+  font-weight: 600;
+  color: var(--action);
+}

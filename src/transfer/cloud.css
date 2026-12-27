@@ -1,0 +1,65 @@
+.dav.vault .dav-row {
+  min-height: 64px;
+  text-align: start;
+  padding: 9px 0;
+  line-height: 1.4;
+}
+.dav.vault .book-scope {
+  margin-inline-start: 30px;
+}
+.dav.vault .book-scope .dav-row {
+  min-height: 50px;
+  gap: 10px;
+}
+.dav.vault .book-scope > button {
+  color: var(--action);
+  font-size: 15px;
+}
+.dav.vault .book-scope .scope-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.dav.vault .book-scope .scope-tools button {
+  font-size: 14px;
+  color: var(--action);
+  min-height: 44px;
+}
+.dav.vault .book-scope .filter-input {
+  margin: 6px 0 0;
+}
+.dav.vault .dav-row span {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.dav.vault small {
+  display: block;
+  font: 400 13px/1.45 var(--ui);
+  margin-top: 2px;
+  color: var(--shelf-secondary);
+}
+.dav.vault .dav-row svg {
+  flex-shrink: 0;
+  margin-left: 0;
+}
+.dav.vault .dav-row :first-child:is(svg) {
+  color: inherit;
+}
+.dav.vault .dav-row[aria-pressed='true'] > svg:last-child {
+  color: var(--action);
+}
+.dav.vault :is(.vault-back, .dav-split button:last-child) {
+  min-height: 44px;
+  color: var(--action);
+}
+.dav.vault .vault-status:not(:empty) {
+  margin: 8px 0 12px;
+  font: 500 14px/1.5 var(--ui);
+  overflow-wrap: anywhere;
+}
+.dav.vault .vault-total {
+  margin: 18px 0 2px;
+  font: 550 17px/1.45 var(--ui);
+}

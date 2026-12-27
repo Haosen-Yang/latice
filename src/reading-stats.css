@@ -1,0 +1,136 @@
+.time-log {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.today-time,
+.time-week,
+.time-title,
+.time-toggle,
+.time-clear {
+  display: flex;
+  align-items: center;
+}
+.today-time {
+  gap: 23px;
+  padding: 10px 0 24px;
+}
+.today-time svg {
+  width: 94px;
+  fill: none;
+  stroke-width: 9;
+}
+.today-time strong {
+  display: block;
+  font-size: clamp(22px, 5vw, 28px);
+  line-height: 1.45;
+  margin-bottom: 2px;
+}
+.today-time label,
+.today-time span,
+.time-title span + span,
+.time-milestones,
+.time-days button {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.time-milestones {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  text-align: center;
+  padding-block: 16px;
+  border-block: 1px solid var(--edge);
+  font-size: 13px;
+}
+.time-milestones strong {
+  display: block;
+  color: var(--fg);
+  font-size: 18px;
+  margin-bottom: 4px;
+}
+.time-milestones div + div {
+  border-left: 1px solid var(--edge);
+}
+.time-week {
+  justify-content: space-between;
+  margin-block: 12px;
+}
+.time-week button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.time-week svg {
+  width: 19px;
+}
+.time-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+}
+.time-days button {
+  display: grid;
+  gap: 5px;
+  grid-template-rows: 18px 94px 20px;
+  justify-items: center;
+  font-size: 13px;
+  padding: 7px 0;
+  border-radius: 13px;
+}
+.time-days i {
+  display: flex;
+  width: 60%;
+  max-width: 29px;
+  background: color-mix(in srgb, var(--fg) 6%, transparent);
+  border-radius: 7px;
+  align-items: end;
+  position: relative;
+  overflow: hidden;
+}
+.time-days b {
+  display: block;
+  width: 100%;
+  background: var(--primary);
+  border-radius: 7px;
+}
+.time-days svg {
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: white;
+}
+.time-days [aria-pressed='true'] {
+  background: var(--soft);
+  color: var(--primary);
+}
+.time-log h3 {
+  font-size: 16px;
+  margin: 20px 0 8px;
+}
+.time-title,
+.time-toggle {
+  min-height: 48px;
+  width: 100%;
+  gap: 8px;
+  border-bottom: 0.5px solid var(--edge);
+  text-align: left;
+}
+.time-title span:first-child {
+  flex: 1;
+}
+.time-title svg,
+.time-clear {
+  color: var(--muted);
+}
+.time-toggle {
+  justify-content: space-between;
+  margin-top: 22px;
+}
+
+.time-clear {
+  gap: 7px;
+  font-size: 14px;
+  min-height: 44px;
+}

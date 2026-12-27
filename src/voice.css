@@ -1,0 +1,322 @@
+.reader .folio-head.reader-header[data-speaking] {
+  grid-template-columns: 44px minmax(0, 1fr) 44px 44px;
+  gap: 0;
+}
+.reader .folio-head.reader-header[data-speaking='false'] .running-title {
+  margin-inline-start: 44px;
+  max-width: calc(100% - 44px);
+}
+.reader .folio-head.reader-header[data-speaking='true'] {
+  grid-template-columns: 44px 44px minmax(0, 1fr) 44px 44px;
+}
+.reader .folio-head.reader-header .icon[aria-label='朗读'] svg {
+  width: 21px;
+  height: 21px;
+}
+.reader .selection-bar button {
+  padding-inline: clamp(6px, 5vw - 8px, 15px);
+  gap: 6px;
+}
+.reader article::highlight(moyu-speaking),
+.reader article *::highlight(moyu-speaking) {
+  background-color: #e79b204d;
+}
+.voice-empty {
+  color: var(--muted);
+  line-height: 1.6;
+}
+.voice-panel {
+  font-size: 16px;
+}
+.voice-caption {
+  text-align: center;
+  margin: 4px auto 17px;
+}
+.voice-caption p {
+  font-size: 18px;
+  line-height: 1.5;
+  font-weight: 500;
+  margin: 6px auto 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.voice-panel small {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.voice-panel .row {
+  justify-content: space-between;
+  min-height: 50px;
+  border-top: 1px solid var(--line);
+}
+.voice-panel .row select {
+  -webkit-appearance: none;
+  appearance: none;
+  border: none;
+  border-radius: 8px;
+  padding-inline: 0 22px;
+  cursor: pointer;
+  height: 44px;
+  max-width: 66%;
+  min-width: 0;
+  font-size: 16px;
+  color: var(--action);
+  background: transparent
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2388878d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4-4 4 4M4 10l4 4 4-4'/%3E%3C/svg%3E")
+    right center / 14px 14px no-repeat;
+  text-overflow: ellipsis;
+  text-align: right;
+  text-align-last: right;
+}
+.voice-panel .row select option,
+.voice-panel .row optgroup {
+  background: var(--pane);
+  color: var(--fg);
+}
+.voice-panel > small {
+  margin: 0 0 10px;
+}
+.voice-transport,
+.voice-panel .voice-play,
+.voice-transport button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.voice-transport,
+.voice-panel > .voice-play {
+  margin: 0 auto 22px;
+}
+.voice-transport button,
+.voice-panel .voice-play {
+  border-radius: 100px;
+  height: 48px;
+  min-width: 48px;
+  color: var(--fg);
+}
+.voice-panel .voice-play {
+  background-color: var(--fg);
+  color: var(--pane);
+  font-weight: 600;
+}
+.voice-panel > .voice-play {
+  padding-inline: 32px;
+}
+.voice-panel button svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+.reader .voice-panel .voice-position input[type='range'] {
+  min-width: 0;
+  flex: 1;
+  width: 0;
+  max-width: none;
+  height: 32px;
+  margin: 0;
+  accent-color: var(--action);
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.reader .voice-panel .voice-clock {
+  font-variant-numeric: tabular-nums;
+}
+.reader .voice-panel .voice-resume {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 8px 0 -8px;
+  color: var(--action);
+  text-align: start;
+  font: 500 15px/1.45 var(--ui);
+}
+.reader .voice-panel .voice-resume span {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.reader .voice-panel .voice-resume svg,
+.reader .voice-panel .voice-dual svg {
+  fill: none;
+  flex: none;
+}
+.reader .voice-panel .voice-dual summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 15px;
+  color: var(--action);
+  cursor: pointer;
+  list-style: none;
+}
+.reader .voice-panel .voice-dual[open] summary svg {
+  transform: rotate(180deg);
+}
+.reader .voice-panel .voice-rate > div,
+.reader .voice-panel .voice-custom {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 16px;
+  min-width: 0;
+  margin-left: auto;
+}
+.reader .voice-panel .voice-custom {
+  padding: 0 0 10px;
+  gap: 10px;
+}
+.reader .voice-panel .voice-custom input {
+  min-width: 0;
+  width: 0;
+  flex: 1;
+  background: var(--reader-group);
+  color: var(--fg);
+  font: inherit;
+  border: 0;
+  border-radius: 12px;
+  padding: 9px 12px;
+  min-height: 44px;
+}
+.reader .sheet .voice-panel .voice-options .row.voice-rate > div > select {
+  text-align: center;
+  text-align-last: center;
+  margin: auto;
+  padding: 0;
+  flex: none;
+  width: 68px;
+  max-width: 68px;
+  background: none;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+}
+.reader .voice-panel .voice-custom button,
+.reader .voice-panel .voice-rate button {
+  display: grid;
+  place-content: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--action);
+}
+.reader .voice-panel .voice-rate button svg {
+  fill: none;
+}
+.reader .voice-panel .voice-rate button:active {
+  background: var(--reader-group);
+}
+.reader .voice-panel .voice-custom button:disabled,
+.reader .voice-panel .voice-rate button:disabled {
+  opacity: 0.4;
+}
+@media (max-width: 355px) {
+  .reader .voice-panel .voice-rate > div {
+    gap: 0;
+  }
+}
+
+.reader .reading-bars .voice-strip {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  min-height: 56px;
+  padding: 0 10px 2px 16px;
+  font-family: var(--ui);
+}
+.reader .reading-bars .voice-strip svg {
+  width: 19px;
+  height: 19px;
+  fill: currentColor;
+  stroke-width: 1.45;
+}
+.reader .reading-bars .voice-strip button.voice-strip-title {
+  display: grid;
+  justify-content: stretch;
+  align-content: center;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  text-align: start;
+  padding: 0 4px;
+  border-radius: 8px;
+  font: 500 15px/1.32 var(--ui);
+}
+.reader .reading-bars .voice-strip-title .cut {
+  min-width: 0;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.reader .reading-bars .voice-strip-title small {
+  font-size: 12px;
+  font-weight: 400;
+  opacity: 0.7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.reader .voice-panel .voice-position input[type='range'] {
+  appearance: none;
+  background: transparent;
+  --track: color-mix(in srgb, var(--fg) 14%, transparent);
+}
+.reader .voice-panel .voice-position input[type='range']::-webkit-slider-runnable-track {
+  background: linear-gradient(to right, var(--action) var(--voice-fill), var(--track) var(--voice-fill));
+  height: 4px;
+  border-radius: 20px;
+}
+.reader .voice-panel .voice-position input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
+  background: var(--action);
+  border-radius: 50%;
+}
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 580px) {
+  .reader .reading-bars .voice-strip {
+    padding-inline: 8px 0;
+  }
+  .reader .reading-bars .voice-strip button:not(.voice-strip-title) {
+    min-width: 38px;
+  }
+}
+
+.reader .voice-local {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-block: -4px 2px;
+}
+.reader .voice-local small {
+  font-size: 13px;
+  padding-block: 6px;
+}
+.reader .voice-local button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--action);
+  min-height: 40px;
+  font-size: 15px;
+  padding: 0 4px;
+}
+.reader .voice-local button svg {
+  width: 13px;
+  height: 13px;
+}

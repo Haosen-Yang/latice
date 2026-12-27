@@ -1,0 +1,528 @@
+.panel-wait {
+  position: fixed;
+  inset: auto 0 calc(80px + env(safe-area-inset-bottom));
+  margin: auto;
+  z-index: 300;
+  max-width: 88vw;
+  width: max-content;
+  color: var(--fg);
+  background: var(--pane);
+  box-shadow: 0 3px 26px #0002;
+  font: 500 15px/1.5 var(--ui);
+  padding: 12px 18px;
+  border-radius: 20px;
+}
+.ai-panel .answer-check {
+  font: 400 13px/1.6 var(--ui);
+  color: var(--ai-tone);
+  border-inline-start: 2px solid var(--ai-edge);
+  padding-inline-start: 12px;
+  margin: 10px 0 14px;
+}
+.ai-panel :is(.ai-web-suggest, .keep-question, .reading-threads button) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  font: 500 14px/1.45 var(--ui);
+  color: var(--ai-tone);
+}
+.ai-panel .keep-question {
+  margin: 0;
+}
+.ai-panel .keep-question[aria-pressed='true'],
+.ai-panel .ai-web-suggest {
+  color: var(--accent);
+}
+.ai-panel .reading-threads {
+  border-bottom: 1px solid var(--ai-edge);
+  margin-bottom: 12px;
+  padding-bottom: 4px;
+}
+.ai-panel .reading-threads > button {
+  width: 100%;
+  height: 46px;
+  color: var(--fg);
+}
+.ai-panel .reading-threads small {
+  font-size: 13px;
+  color: var(--ai-tone);
+  margin-left: auto;
+}
+.ai-panel .reading-threads > div > div {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  align-items: center;
+}
+.ai-panel .reading-threads label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  padding-block: 10px;
+}
+.ai-panel .reading-threads input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: var(--accent);
+}
+.ai-panel .reading-threads button {
+  flex: none;
+}
+.ai-panel .reading-threads [aria-expanded='true'] svg:last-child {
+  transform: rotate(180deg);
+}
+/* Selection controls follow the printed line, independently of page scroll. */
+:root[data-system='android'] .reading-workspace .reader .selection-bar.excerpt-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  position: fixed;
+  inset: auto;
+  bottom: auto;
+  transform: translateX(-50%);
+  margin: 0;
+  width: min(302px, calc(100vw - 16px));
+  max-width: none;
+  color: var(--fg);
+  background: var(--phone-paper);
+  border: 1px solid var(--phone-rule);
+  border-radius: 23px;
+  box-shadow: 0 3px 18px #0002;
+  z-index: 38;
+  padding: 1px 5px;
+  touch-action: none;
+  user-select: none;
+}
+:root[data-system='android'] .reader .selection-bar.excerpt-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 5px;
+  gap: 4px;
+  min-width: 38px;
+  height: 43px;
+  font: 500 14px/1.4 var(--ui);
+  border-radius: 22px;
+  color: inherit;
+}
+:root[data-system='android'] .reader .selection-bar.excerpt-actions button svg {
+  display: block;
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.7;
+}
+.excerpt-actions span {
+  font-size: 14px;
+}
+.excerpt-actions i {
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+}
+.excerpt-handle,
+.excerpt-drag,
+.excerpt-lens {
+  position: fixed;
+  z-index: 40;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  user-select: none;
+  touch-action: none;
+}
+.excerpt-handle {
+  width: 42px;
+  height: 42px;
+  background: none;
+  padding: 0;
+}
+.excerpt-handle i {
+  width: 15px;
+  height: 15px;
+  border-radius: 100%;
+  background: #287cec;
+  box-shadow: 0 0 0 1px #fff9;
+}
+.excerpt-lens,
+.excerpt-drag {
+  transform: translateX(-50%);
+  background: var(--phone-paper);
+  border: 1px solid var(--phone-rule);
+  box-shadow: 0 4px 24px #0003;
+  color: var(--fg);
+  border-radius: 34px;
+}
+.excerpt-lens {
+  width: 178px;
+  height: 60px;
+  font-size: 23px;
+  pointer-events: none;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.excerpt-lens b {
+  font-weight: inherit;
+  background: #4188ed4d;
+}
+.excerpt-lens span {
+  flex: 1;
+}
+.excerpt-lens span:first-child {
+  text-align: right;
+}
+.excerpt-drag {
+  font: 500 14px/1.35 var(--ui);
+  height: 40px;
+  padding: 0 14px;
+  gap: 4px;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+}
+.excerpt-drag[data-over='true'] {
+  background: var(--fg);
+  color: var(--phone-paper);
+}
+:root[data-system='android'] .reader .flow[data-extended] article p {
+  text-wrap: wrap;
+}
+:root[data-system='android'] .reader .flow:not(.slides) article :is(rt, rp, sup, sub) {
+  text-indent: 0;
+  letter-spacing: normal;
+  word-break: normal;
+  text-autospace: no-autospace;
+}
+.reader .flow:not([data-custom-layout]) article [data-epub-style~='verse'] {
+  white-space: pre-wrap;
+  text-align: start;
+  word-break: normal;
+  text-indent: 0;
+  overflow-wrap: break-word;
+  orphans: 2;
+  widows: 2;
+}
+.reader .flow:not([data-custom-layout]) article [data-epub-style~='verse'] p {
+  text-indent: 0;
+  margin-block-end: 0.35em;
+}
+.reader .flow article :is(figcaption, caption) {
+  text-wrap: balance;
+}
+.reader .flow article td p:last-child {
+  margin-block-end: 0;
+}
+.reader .flow article ruby rt {
+  line-height: 1.15;
+  letter-spacing: normal;
+  font-variant-east-asian: normal;
+}
+.reader .flow article sup:has(a),
+.reader .flow article sub:has(a) {
+  line-height: 0;
+}
+.reader .flow article a[data-footnote='true'] {
+  padding-inline: 0.12em;
+  text-decoration: none;
+}
+:root[data-system='android'] .reader .flow article a[data-footnote='true']:active {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  border-radius: 0.25em;
+}
+.reader .page-seam[data-paper='cover']::after {
+  width: 10px;
+  background: linear-gradient(
+    to right,
+    transparent 0%,
+    var(--reader-paper) 49%,
+    color-mix(in srgb, var(--reader-paper) 86%, #fff) 82%,
+    var(--reader-paper) 100%
+  );
+  box-shadow: inset -2px 0 4px #603d2d2b;
+}
+:root[data-mode='dark'] .reader .page-seam[data-paper='cover']::before {
+  background: #fff7e754;
+  box-shadow:
+    -6px 0 12px #fff1,
+    4px 0 16px #0009;
+}
+:root[data-system='android'] dialog.sheet.short[data-kind='footnote'][data-anchored] {
+  position: fixed;
+  margin: 0;
+  padding: 0;
+  inset: auto auto var(--ref-y) var(--ref-x);
+  width: min(calc(100vw - 24px), 410px);
+  height: auto;
+  max-height: var(--ref-space);
+  border-radius: 24px;
+  box-shadow: 0 10px 40px #0002;
+}
+:root[data-system='android'] dialog.sheet.short[data-kind='footnote'][data-anchored='below'] {
+  inset: var(--ref-y) auto auto var(--ref-x);
+}
+:root[data-system='android'] dialog.sheet[data-kind='footnote'][data-anchored]::backdrop {
+  background: #0002;
+}
+:root[data-system='android'] dialog.sheet[data-kind='footnote'][data-anchored] .sheet-inside {
+  max-height: var(--ref-space);
+}
+:root[data-system='android'] dialog.sheet[data-kind='footnote'][data-anchored] .phone-head {
+  min-height: 57px;
+  padding: 8px 14px 3px;
+}
+:root[data-system='android'] dialog.sheet[data-kind='footnote'][data-anchored] .phone-head h2 {
+  font-size: 17px;
+  letter-spacing: normal;
+}
+:root[data-system='android'] dialog.sheet[data-kind='footnote'][data-anchored] .sheet-body {
+  padding: 4px 20px 17px;
+}
+:root[data-system='android'] dialog.sheet[data-kind='footnote'][data-anchored] .phone-head::before {
+  display: none;
+}
+:root[data-system='android'] dialog.sheet[data-kind='footnote'] .footnote-content {
+  font: 400 16px/1.75 var(--ui);
+}
+.reader .flow article table {
+  cursor: zoom-in;
+}
+:root[data-system='android'] dialog.sheet[data-kind='reading-table'] .sheet-body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.matrix-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 0 0 9px;
+}
+.matrix-tools button {
+  border-radius: 22px;
+  min-height: 42px;
+  min-width: 38px;
+  font: 500 15px/1.4 var(--ui);
+}
+.matrix-tools svg {
+  width: 19px;
+  height: 19px;
+}
+.matrix-view {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y pinch-zoom;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.matrix-view table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  line-height: 1.6;
+}
+.matrix-view table :is(th, td) {
+  vertical-align: top;
+  border-bottom: 1px solid var(--phone-rule);
+  text-align: start;
+  padding: 0.65em;
+  max-width: min(65vw, 420px);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.matrix-view[data-fit='true'] table {
+  width: 100%;
+  table-layout: fixed;
+}
+.matrix-view th {
+  background: var(--phone-fill);
+  font-weight: 600;
+}
+.matrix-view thead {
+  position: sticky;
+  top: 0;
+  background: var(--phone-paper);
+  z-index: 1;
+}
+.matrix-view table tr:nth-child(even) td {
+  background: var(--phone-fill);
+}
+.matrix-view img {
+  max-width: 100%;
+  height: auto;
+}
+.matrix-view caption {
+  padding-block: 0.5em;
+  text-align: start;
+  color: var(--phone-sub);
+}
+.picture-viewer .pic-top button.image-width {
+  width: auto;
+  padding: 0 12px;
+  margin-inline-end: 6px;
+  font-size: 14px;
+}
+:root[data-system='android'] dialog.sheet[data-kind='assistant'] .ai-turn-actions:has(.keep-question) {
+  gap: 4px;
+  justify-content: space-between;
+  max-width: 390px;
+}
+:root[data-system='android']
+  dialog.sheet[data-kind='assistant']
+  .ai-turn-actions
+  button.keep-question[aria-pressed='true'] {
+  color: var(--primary);
+}
+:root[data-system='android'] dialog.sheet .reading-threads input[type='checkbox'] {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  border: 1px solid var(--phone-sub);
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+:root[data-system='android'] dialog.sheet .reading-threads input[type='checkbox']:checked {
+  background: var(--primary);
+  border-color: transparent;
+}
+:root[data-system='android'] dialog.sheet .reading-threads input[type='checkbox']:checked::after {
+  content: '';
+  width: 5px;
+  height: 9px;
+  margin-top: -2px;
+  border: solid var(--phone-paper);
+  border-width: 0 1.7px 1.7px 0;
+  transform: rotate(45deg);
+}
+:root[data-system='android'] .sheet .find-empty,
+:root[data-system='android'] .sheet .ai-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: clamp(16px, 6vh, 58px) 16px;
+  color: var(--phone-sub);
+  font: 400 14px/1.6 var(--ui);
+  gap: 7px;
+}
+:root[data-system='android'] :is(.mk-none, .find-empty, .ai-empty) > :is(h3, strong) {
+  font: 600 19px/1.36 var(--ui);
+  letter-spacing: normal;
+  color: var(--fg);
+  margin-top: 8px;
+}
+:root[data-system='android'] :is(.find-empty button, .mk-none .show-all-marks) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: 500 15px/1.4 var(--ui);
+  margin: 7px auto;
+  min-height: 44px;
+  padding-inline: 20px;
+  border-radius: 24px;
+  background: var(--phone-fill);
+  color: var(--fg);
+}
+:root[data-system='android']
+  dialog.sheet
+  :is(.passage-search, .ai-foot, .ai-settings, .ai-collection, .dav-sheet)
+  .error[role='alert'] {
+  font: 500 14px/1.5 var(--ui);
+  margin-block: 8px;
+  padding: 4px 0;
+  overflow-wrap: anywhere;
+}
+:root[data-system='android'] .sheet .passage-search > .hint {
+  margin: 10px 0 16px;
+  font: 400 14px/1.6 var(--ui);
+  color: var(--phone-sub);
+}
+:root[data-system='android'] dialog.sheet .passage-search form button {
+  min-width: 42px;
+  min-height: 44px;
+  font: 500 16px/1.4 var(--ui);
+}
+:root[data-system='android'] dialog.sheet .passage-matches .result small {
+  font: 500 13px/1.55 var(--ui);
+  color: var(--phone-sub);
+}
+:root[data-system='android'] dialog.sheet .passage-matches .result span {
+  font: 400 16px/1.65 var(--ui);
+  overflow-wrap: anywhere;
+}
+:root[data-system='android'] .passage-matches .result mark {
+  background: #e5a63740;
+  color: inherit;
+  border-radius: 4px;
+}
+:root[data-system='android'] .study-side .study-bar {
+  font-family: var(--ui);
+  color: var(--fg);
+}
+:root[data-system='android'] .study-side .study-bar button {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  padding: 0;
+}
+:root[data-system='android'] .study-side .study-bar button svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.65;
+}
+:root[data-system='android'] .study-side .pad-composer blockquote {
+  line-height: 1.65;
+  color: var(--phone-sub);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+:root[data-system='android'] .study-side .pad-composer textarea {
+  font: 400 17px/1.6 var(--ui);
+}
+:root[data-system='android'] .study-side .pad-entry {
+  overflow-wrap: anywhere;
+}
+:root[data-system='android'] .study-side .pad-actions button {
+  font-size: 15px;
+  min-height: 40px;
+}
+:root[data-mode='dark'] .excerpt-actions,
+:root[data-mode='dark'] .excerpt-lens {
+  box-shadow: 0 4px 24px #0007;
+}
+@media (max-width: 345px) {
+  :root[data-system='android']
+    dialog.sheet[data-kind='assistant']
+    .ai-turn-actions:has(.keep-question)
+    button {
+    gap: 4px;
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-system='android'] .excerpt-actions,
+  :root[data-system='android'] .matrix-tools,
+  :root[data-system='android'] .reading-threads > div,
+  :root[data-system='android'] .find-empty,
+  :root[data-system='android'] .footnote-content {
+    animation: reading-appear 145ms ease-out;
+  }
+  :root[data-system='android'] :is(.sheet, .study-side, .excerpt-actions) button:not(:disabled):active {
+    opacity: 0.64;
+  }
+  @keyframes reading-appear {
+    from {
+      opacity: 0.15;
+      translate: 0 3px;
+    }
+  }
+}

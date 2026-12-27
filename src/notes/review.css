@@ -1,0 +1,192 @@
+dialog.mk-review {
+  outline: none;
+  background: var(--pane);
+  font: 400 16px/1.5 var(--ui);
+  color: var(--fg);
+  border: 0;
+  border-radius: var(--sheet-radius);
+  corner-shape: var(--curve);
+  padding: 0;
+  box-shadow: 0 12px 60px #0002;
+  width: min(530px, 100vw - 28px);
+  max-width: none;
+  max-height: none;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+dialog.mk-review::backdrop {
+  background: #0b0d1233;
+}
+.mk-review .rv-panel {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 28px);
+  min-height: min(388px, 65dvh);
+}
+.mk-review .rv-toolbar {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  text-align: center;
+  padding: 10px 20px 6px 10px;
+}
+.mk-review .rv-toolbar strong {
+  font-weight: 600;
+}
+.mk-review .rv-toolbar .icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+.mk-review .rv-toolbar span {
+  font-size: 14px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.mk-review .rv-body {
+  flex: auto;
+  padding: 12px clamp(20px, 5vw, 32px) 24px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+.mk-review .rv-source {
+  font-size: 14px;
+  color: var(--muted);
+  text-align: center;
+}
+.mk-review .rv-source > button {
+  max-width: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+}
+.mk-review .rv-source > span {
+  display: inline-block;
+  padding: 10px 0;
+}
+.mk-review .rv-source > button:hover {
+  color: var(--note-action);
+}
+.mk-review p,
+.mk-review blockquote {
+  white-space: pre-wrap;
+  line-height: 1.68;
+  margin: 0;
+}
+.mk-review .rv-prompt {
+  text-align: center;
+  text-wrap: pretty;
+  font-size: clamp(19px, 5vw, 22px);
+  font-weight: 600;
+  padding-top: 10px;
+}
+.mk-review .rv-answer {
+  margin-top: 24px;
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+  font-size: 17px;
+}
+.mk-review .rv-answer .ink-thumb {
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  height: auto;
+  display: block;
+}
+.mk-review .rv-answer blockquote {
+  margin-top: 14px;
+  font-size: 15px;
+  color: var(--muted);
+}
+.mk-review .rv-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  padding: 12px clamp(14px, 4vw, 24px) 22px;
+}
+.mk-review .rv-actions button {
+  min-width: 0;
+  flex: 1;
+  gap: 6px;
+  border-radius: 28px;
+  min-height: 46px;
+  padding: 0 10px;
+  font-size: 16px;
+}
+.mk-review .rv-actions button.secondary {
+  background: var(--hover);
+  border: 0;
+  color: var(--fg);
+}
+.mk-review .rv-actions button.secondary:hover {
+  background: color-mix(in srgb, var(--fg) 11%, transparent);
+}
+.mk-review .rv-actions kbd {
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  font: 400 12px/18px var(--ui);
+  padding-inline: 5px;
+  opacity: 0.82;
+}
+@media (pointer: coarse), (max-width: 430px) {
+  .mk-review .rv-actions kbd {
+    display: none;
+  }
+}
+.mk-review .rv-finish {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+}
+.mk-review .rv-finish strong {
+  font-weight: 600;
+  font-size: 21px;
+}
+.mk-review .rv-finish svg {
+  color: var(--note-action);
+}
+.mk-review .rv-finish p,
+.mk-review [role='alert'] {
+  font-size: 14px;
+  color: var(--muted);
+  text-align: center;
+}
+@media (max-height: 430px) {
+  .mk-review .rv-toolbar {
+    padding-block: 0;
+  }
+  .mk-review .rv-body {
+    padding-block: 0 10px;
+  }
+  .mk-review .rv-actions {
+    padding-block: 8px;
+  }
+}
+.mk-review .rv-left {
+  display: flex;
+  align-items: center;
+}
+.mk-review .rv-next {
+  font: 400 14px/1.5 var(--ui);
+  color: var(--muted);
+  text-align: center;
+  flex: none;
+}
+@media (max-width: 355px) {
+  .mk-review .rv-toolbar {
+    padding-inline: 6px 12px;
+  }
+  .mk-review .rv-left button.icon {
+    width: 40px;
+  }
+}

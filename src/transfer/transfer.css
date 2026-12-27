@@ -1,0 +1,95 @@
+.enter-transfer,
+.transfer-item,
+.transfer-select,
+.transfer-footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  width: 100%;
+}
+.enter-transfer {
+  min-height: 70px;
+  border-bottom: 0.5px solid var(--edge);
+  margin: 0 0 16px;
+}
+.enter-transfer svg:first-child,
+.transfer-item[aria-pressed='true'] svg,
+.transfer-select button {
+  color: var(--action);
+}
+.transfer-item span,
+.enter-transfer span {
+  min-width: 0;
+  flex: 1;
+}
+.enter-transfer strong,
+.transfer-item strong {
+  font-size: 16px;
+  font-weight: 500;
+  display: block;
+}
+.enter-transfer small,
+.transfer-item small {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.enter-transfer svg:last-child,
+.transfer-item svg {
+  color: var(--muted);
+}
+.transfer-select {
+  justify-content: space-between;
+}
+.transfer-select button {
+  font-size: 14px;
+  min-height: 44px;
+}
+.transfer-item {
+  min-height: 62px;
+  padding: 9px 0;
+  border-top: 0.5px solid var(--edge);
+}
+.transfer-item svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.6;
+}
+.transfer-footer {
+  position: sticky;
+  bottom: 0;
+  padding: 10px 0 4px;
+  background: var(--pane);
+  border-top: 1px solid var(--edge);
+  flex-wrap: wrap;
+}
+.transfer-footer button {
+  flex: 1;
+  margin: 0;
+  min-height: 46px;
+}
+.transfer-footer [role] {
+  width: 100%;
+  margin: 0;
+}
+.book-transfer .transfer-more {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  color: var(--action);
+  border-top: 0.5px solid var(--edge);
+}
+.book-transfer .error {
+  overflow-wrap: anywhere;
+}
+.book-transfer .detail {
+  margin-block: 16px 12px;
+}
+.book-transfer .hint {
+  margin-block: 8px 17px;
+}
+.book-transfer .transfer-footer .detail {
+  margin: 0 0 4px;
+}

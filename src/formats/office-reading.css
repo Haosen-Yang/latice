@@ -1,0 +1,88 @@
+.flow .om-formula {
+  font-family: 'Cambria Math', 'STIX Two Math', 'Noto Serif', serif;
+  display: inline;
+  letter-spacing: normal;
+  text-indent: 0;
+}
+.flow .om-frac {
+  display: inline-grid;
+  grid-template-rows: auto auto;
+  vertical-align: middle;
+  text-align: center;
+  line-height: 1.25;
+  margin: 0.08em 0.12em;
+}
+.flow .om-frac > span {
+  padding: 0.1em 0.18em;
+}
+.flow .om-frac > span + span {
+  border-top: 1px solid;
+}
+.flow .om-radical {
+  display: inline-grid;
+  grid-template-columns: 0.72em auto;
+  align-items: stretch;
+  vertical-align: middle;
+}
+.flow .om-radical > span:first-child {
+  background: currentColor;
+  line-height: 0;
+  overflow: hidden;
+  clip-path: polygon(
+    0% 58%,
+    24% 48%,
+    49% 79%,
+    91% 0%,
+    100% 0%,
+    100% 4%,
+    96% 4%,
+    52% 97%,
+    44% 97%,
+    17% 57%,
+    3% 63%
+  );
+}
+.flow .om-root {
+  display: inline-block;
+  border-top: 0.05em solid;
+  padding: 0.03em 0.12em 0;
+}
+.flow .om-formula :is(sub, sup) {
+  font-size: 0.72em;
+}
+.flow .om-matrix {
+  display: inline-table;
+  vertical-align: middle;
+  line-height: 1.22;
+  text-align: center;
+}
+.flow .om-matrix > span {
+  display: table-row;
+}
+.flow .om-matrix > span > span {
+  display: table-cell;
+  padding: 0.16em 0.24em;
+}
+.flow .om-lines {
+  display: inline-grid;
+  max-width: none;
+  vertical-align: middle;
+  text-align: center;
+  line-height: 1.18;
+}
+.flow .om-lines > span {
+  display: block;
+  white-space: nowrap;
+}
+.flow .om-limit {
+  font-size: 0.7em;
+  letter-spacing: 0;
+}
+.flow .om-bottom {
+  display: inline-block;
+  border-bottom: 0.05em solid;
+}
+.flow .om-lines .om-accent {
+  font-size: 0.85em;
+  line-height: 0.7;
+}

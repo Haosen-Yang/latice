@@ -1,0 +1,29 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.command text eol=lf
+*.py text eol=lf
+*.epub binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.png binary
+*.jpg binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.wasm binary
+*.gz binary
+# Preserve byte-level checks for the bundled font, dictionary and book data.
+public/hanzi/** -text
+assets/han/** -text
+assets/fang/** -text
+# Keep upstream notices verbatim, including their line endings.
+assets/han/LICENSE.txt whitespace=-trailing-space
+assets/fang/*LICENSE.txt whitespace=-trailing-space
+public/hanzi/NOTICE.txt whitespace=-trailing-space
+# Generated unicode-range tables and dictionaries are reviewed via their source scripts.
+assets/han/*.css -diff linguist-generated
+assets/fang/*.css -diff linguist-generated
+public/hanzi/**/*.json linguist-generated
+public/hanzi/*.json linguist-generated

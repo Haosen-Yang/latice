@@ -1,0 +1,284 @@
+:root[data-system='android'] dialog.sheet[data-kind='cloud-progress'] .dav h3 {
+  margin: 24px 0 9px;
+  font: 700 22px/1.3 var(--ui);
+}
+:root[data-system='android'] dialog.sheet[data-kind='cloud-progress'] .dav .hint {
+  color: var(--shelf-secondary);
+  margin: 9px 0 16px;
+  overflow-wrap: anywhere;
+}
+.dav form label,
+.dav form .dav-dir,
+.dav .dav-row,
+.dav-account,
+.dav .dav-copy,
+.dav-split {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font: 400 16px/1.4 var(--ui);
+  min-height: 56px;
+  width: 100%;
+}
+.dav form label,
+.dav form .dav-dir,
+.dav .dav-row {
+  border-bottom: var(--rule) solid var(--shelf-fine);
+}
+.dav .dav-dir svg,
+.dav label svg,
+.dav .dav-row svg,
+.dav .dav-copy svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.7;
+}
+.dav form input,
+.dav input.dav-link {
+  background: transparent;
+  font: 400 16px/1.5 var(--ui);
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  flex: 1;
+  text-align: right;
+  outline: 0;
+  color: var(--fg);
+  height: 46px;
+}
+.dav form input[autocomplete='username'] {
+  font-size: clamp(14px, 4.4vw, 16px);
+  text-overflow: ellipsis;
+}
+.dav form :is(label, .dav-dir):focus-within {
+  border-color: var(--fg);
+}
+.dav .dav-row svg {
+  margin-left: auto;
+  color: var(--shelf-secondary);
+}
+.dav .dav-copy {
+  justify-content: center;
+  font-weight: 500;
+  min-height: 44px;
+}
+.dav-account > div {
+  min-width: 0;
+  flex: 1;
+}
+.dav-account > svg {
+  width: 37px;
+  height: 37px;
+  stroke-width: 1.35;
+}
+.dav-account strong,
+.dav-account span {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.dav-account strong {
+  font-size: 21px;
+}
+.dav-account span,
+.dav input.dav-link {
+  font-size: 14px;
+  color: var(--shelf-secondary);
+}
+.dav input.dav-link {
+  display: block;
+  width: 100%;
+  height: 30px;
+  text-align: left;
+  text-overflow: ellipsis;
+}
+.dav-code {
+  display: flex;
+  justify-content: center;
+}
+.dav-code svg {
+  border-radius: var(--inset-radius);
+  corner-shape: var(--curve);
+}
+.dav-split {
+  justify-content: space-between;
+}
+.dav-split button {
+  min-height: 44px;
+}
+.dav .dav-red,
+.dav [role='alert'] {
+  color: var(--destructive);
+}
+.dav [role='alert'] {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.dav .primary {
+  margin-block: 9px;
+}
+:root[data-system='android'] dialog.sheet .dav .hint.dav-policy {
+  margin-top: 21px;
+}
+
+:root[data-system='android'] dialog.sheet[data-kind='cloud-progress'] .dav form input:focus-visible {
+  outline: 0 !important;
+  box-shadow: none;
+}
+.dav form .dav-dir {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 5px 11px;
+  padding: 11px 0 8px;
+}
+.dav form .dav-dir :is(span:not(.dav-name), input) {
+  grid-column: 1/-1;
+  text-align: left;
+  font: 400 clamp(13px, 4vw, 16px)/1.45 var(--ui);
+  overflow-wrap: anywhere;
+  height: auto;
+  min-height: 28px;
+  width: 100%;
+  color: var(--shelf-secondary);
+}
+
+.dav input.dav-link[hidden] {
+  display: none;
+}
+.dav form .dav-paste {
+  position: relative;
+}
+.dav .dav-paste[data-ready='true'] input {
+  opacity: 0;
+}
+.dav .dav-paste span,
+.dav .dav-select span {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--shelf-secondary);
+  font-size: 15px;
+}
+.dav .dav-paste span {
+  position: absolute;
+  right: 0;
+  pointer-events: none;
+}
+.dav .dav-select svg:first-child {
+  color: inherit;
+  margin: 0;
+}
+.dav .dav-select svg:last-child {
+  margin: 0;
+  width: 15px;
+}
+.dav-dir .dav-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.dav .dav-name button {
+  font-size: 14px;
+  color: var(--shelf-secondary);
+  min-height: 44px;
+  margin: -10px 0;
+}
+:root[data-system='android'] dialog.sheet[data-kind='cloud-progress'] .dav .dav-copy {
+  font-size: 16px;
+  font-weight: 550;
+  gap: 8px;
+}
+:root[data-system='android'] dialog.sheet[data-kind='cloud-progress'] .dav .dav-account {
+  margin-top: 12px;
+}
+:root[data-system='android'] dialog.sheet[data-kind='cloud-progress'] .dav .dav-red {
+  color: var(--destructive);
+}
+:root[data-system='android'] dialog.sheet[data-kind='cloud-progress'] .dav .dav-policy {
+  font-size: 13px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dav-spinning {
+    animation: dav-turn 1.2s linear infinite;
+  }
+}
+@keyframes dav-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.dav form .dav-dir input:focus {
+  color: var(--fg);
+}
+.dav .dav-toggle svg,
+.dav-log div.dav-row svg {
+  margin: 0;
+  color: inherit;
+}
+.dav .dav-toggle i {
+  width: 48px;
+  height: 28px;
+  margin-left: auto;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--shelf-secondary) 32%, transparent);
+  padding: 2px;
+}
+.dav .dav-toggle i::before {
+  display: block;
+  content: '';
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 3px #0002;
+}
+.dav .dav-toggle[aria-checked='true'] i {
+  background: #34c759;
+}
+.dav .dav-toggle[aria-checked='true'] i::before {
+  transform: translateX(20px);
+}
+.dav .dav-trust bdi {
+  flex: 1;
+  word-break: break-all;
+  text-align: left;
+}
+.dav .dav-trust svg:last-child {
+  width: 22px;
+  height: 22px;
+}
+.dav-log .dav-row {
+  text-align: left;
+  padding: 12px 0;
+}
+.dav-log .dav-row span {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.dav-log small,
+.dav-log time {
+  display: block;
+  font: 400 13px/1.55 var(--ui);
+  color: var(--shelf-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.dav-log time {
+  align-self: flex-start;
+}
+.dav-log .dav-row[data-error='true'] svg {
+  color: var(--destructive);
+}
+.dav-code {
+  margin-top: 12px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dav .dav-toggle i {
+    transition: background-color 0.16s ease;
+  }
+  .dav .dav-toggle i::before {
+    transition: transform 0.16s ease;
+  }
+}

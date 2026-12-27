@@ -1,0 +1,212 @@
+.ax-wait,
+.ax-book-find {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--shelf-secondary);
+  font: 400 15px/1.45 var(--ui);
+}
+.ax-wait {
+  justify-content: space-between;
+}
+.ax-book-find {
+  position: sticky;
+  top: 0;
+  background: var(--phone-paper);
+  z-index: 1;
+  border-bottom: var(--rule) solid var(--phone-rule);
+}
+.ax-book-find input {
+  font: 400 16px/1.4 var(--ui);
+  min-width: 0;
+  flex: 1;
+  height: 44px;
+  outline: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--fg);
+}
+.ax-selected {
+  flex: none;
+  color: var(--shelf-secondary);
+  font-variant-numeric: tabular-nums;
+}
+:root[data-system='android'] dialog.sheet[data-kind='assistant'] .ai-panel .ai-options .ai-library {
+  max-height: min(28dvh, 207px);
+}
+:root[data-system='android'] dialog.sheet[data-kind='assistant'] .ai-start h3 {
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+/* Keep connection, follow-up and suggestions in the same flat list as the notebook. */
+:root[data-system='android'] .sheet[data-kind='assistant'] .ai-settings .ax-test {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding: 4px 0 2px;
+  color: var(--fg);
+}
+:root[data-system='android'] .sheet[data-kind='assistant'] .ai-settings .ax-test button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font: 500 16px/1.4 var(--ui);
+  padding: 0;
+}
+.ax-status {
+  position: absolute;
+  bottom: 104px;
+  max-width: 85%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 17px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-radius: 24px;
+  background: var(--fg);
+  color: var(--phone-paper);
+  pointer-events: none;
+  font: 500 15px/1.5 var(--ui);
+}
+.ax-test button svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 1.7;
+}
+.ax-test [role='status'] {
+  display: flex;
+  align-items: flex-start;
+  color: var(--shelf-secondary);
+  font: 400 14px/1.5 var(--ui);
+  overflow-wrap: anywhere;
+  gap: 6px;
+}
+.ax-test [role='status'] svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  margin-top: 2px;
+}
+.ax-test [data-state='ok'] svg {
+  color: var(--fg);
+}
+.ax-test [data-state='error'] {
+  color: var(--destructive);
+}
+:root[data-system='android'] .sheet[data-kind='assistant'] .ai-panel .ai-range .ax-follow {
+  min-height: 42px;
+  gap: 7px;
+  flex: none;
+}
+:root[data-system='android'] .sheet[data-kind='assistant'] .ai-settings .ax-test button:disabled {
+  opacity: 0.47;
+}
+:root[data-system='android'] .sheet[data-kind='note-rewrite'] .ax-rewrite {
+  color: var(--fg);
+}
+.ax-rewrite p {
+  font: 400 14px/1.5 var(--ui);
+  color: var(--shelf-secondary);
+  margin: 4px 0 10px;
+  overflow-wrap: anywhere;
+}
+.ax-rewrite .ax-origin {
+  font: 400 17px/1.6 var(--ui);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  color: var(--fg);
+}
+.ax-rewrite button {
+  color: var(--fg);
+  font: 500 16px/1.4 var(--ui);
+  min-height: 48px;
+}
+.ax-rewrite .ax-instruction {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: var(--rule) solid var(--phone-rule);
+}
+.ax-rewrite .ax-instruction input {
+  height: 47px;
+  background: none;
+  outline: none;
+  color: var(--fg);
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  font: 400 16px/1.4 var(--ui);
+}
+.ax-rewrite .ax-instruction button {
+  flex: none;
+  width: 44px;
+  color: var(--phone-paper);
+  display: grid;
+  place-items: center;
+}
+.ax-rewrite .ax-instruction button svg {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--fg);
+  padding: 7px;
+  stroke-width: 2.1;
+}
+.ax-rewrite button:disabled {
+  opacity: 0.38;
+}
+.ax-rewrite .ax-tasks button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  position: relative;
+  font: 400 17px/1.4 var(--ui);
+}
+.ax-rewrite .ax-tasks button::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 32px;
+  border-bottom: var(--rule) solid var(--phone-rule);
+}
+.ax-rewrite .ax-tasks button svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.7;
+}
+.ax-rewrite .ax-tasks button svg:last-child {
+  margin-left: auto;
+  color: var(--shelf-secondary);
+  width: 17px;
+}
+.ax-rewrite .ax-reply {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 400 17px/1.65 var(--ui);
+  margin: 20px 0;
+}
+.ax-rewrite .ax-adopt {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  border-top: var(--rule) solid var(--phone-rule);
+}
+.ax-rewrite .ax-adopt button:first-child {
+  font-weight: 600;
+  color: var(--fg);
+}

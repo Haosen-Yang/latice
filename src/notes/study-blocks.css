@@ -1,0 +1,202 @@
+.jn-expression {
+  display: inline-block;
+  white-space: pre;
+  font:
+    400 1.09em/1.38 'Cambria Math',
+    'Times New Roman',
+    serif;
+  vertical-align: baseline;
+}
+.jn-fraction,
+.jn-scripts {
+  display: inline-grid;
+  grid-auto-flow: row;
+  text-align: center;
+  vertical-align: middle;
+  line-height: 1.16;
+  margin-inline: 0.14em;
+}
+.jn-fraction > span {
+  padding: 0.12em 0.19em;
+}
+.jn-fraction > span + span {
+  border-block-start: 1px solid currentColor;
+}
+.jn-radical > span {
+  border-block-start: 1px solid currentColor;
+  padding-inline: 0.1em;
+}
+.jn-scripts {
+  margin-inline: 0 0.06em;
+  min-height: 1em;
+  text-align: start;
+  vertical-align: 0.45em;
+  font-size: 0.71em;
+}
+.jn-scripts:has(sub) {
+  vertical-align: middle;
+}
+.jn-scripts[data-low='true'] {
+  vertical-align: sub;
+}
+.jn-scripts > sup,
+.jn-scripts > sub {
+  font: inherit;
+  position: static;
+}
+.written .jn-figure {
+  display: block;
+  overflow: auto;
+  margin: 8px 0;
+  max-width: 100%;
+  padding: 0 1px 2px;
+  overscroll-behavior: contain;
+}
+.written .jn-equation,
+.jn-builder .jn-equation {
+  text-align: center;
+  display: block;
+  font-size: 20px;
+  padding: 10px 0;
+}
+.jn-table {
+  display: table;
+  width: 100%;
+  border-collapse: collapse;
+}
+.jn-table > [role='row'] {
+  display: table-row;
+}
+.jn-table > [role='row'] > span {
+  display: table-cell;
+  min-width: 74px;
+  padding: 8px 12px;
+  vertical-align: top;
+  border: var(--rule) solid var(--hair);
+  overflow-wrap: anywhere;
+}
+.jn-table [role='columnheader'],
+.jn-grid input[data-heading='true'] {
+  font-weight: 600;
+  background: var(--soft-fill);
+}
+.written .jn-figure > button {
+  position: sticky;
+  left: 0;
+  display: block;
+  color: var(--action);
+  min-height: 40px;
+  font: 500 14px/1.5 var(--ui);
+}
+.jn-builder {
+  font: 400 16px/1.42 var(--ui);
+  color: var(--fg);
+}
+.jn-builder .jn-equation {
+  overflow: auto;
+  min-height: 68px;
+  display: grid;
+  align-items: center;
+}
+.jn-builder .jn-equation > :not(.jn-expression) {
+  color: var(--muted);
+  font-size: 16px;
+}
+.jn-builder .jn-controls,
+.jn-builder label,
+.jn-builder button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.jn-builder .jn-controls > span {
+  flex: 1;
+}
+.jn-builder .jn-controls button {
+  justify-content: center;
+  color: var(--action);
+  border-radius: 10px;
+  min-height: 42px;
+  min-width: 38px;
+  gap: 1px;
+  padding: 0 5px;
+  font-weight: 500;
+}
+.jn-builder .jn-controls svg {
+  width: 17px;
+  height: 17px;
+}
+.jn-builder .jn-controls button[aria-pressed='true'] {
+  background: var(--soft-fill);
+}
+.jn-builder button:disabled {
+  opacity: 0.32;
+}
+.jn-builder .jn-samples {
+  overflow-x: auto;
+  padding: 7px 0;
+  gap: 9px;
+  scrollbar-width: none;
+}
+.jn-builder .jn-samples button {
+  min-width: 46px;
+  min-height: 54px;
+  font-size: 17px;
+}
+.jn-builder label {
+  min-height: 44px;
+  gap: 12px;
+}
+.jn-builder p,
+.jn-builder small {
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 8px 0;
+  color: var(--muted);
+}
+.jn-builder .jn-apply {
+  display: block;
+  width: 100%;
+  font-size: 16px;
+  font-weight: 600;
+  min-height: 46px;
+  border-radius: 14px;
+  color: var(--action);
+  background: var(--soft-fill);
+  margin: 12px 0 0;
+}
+.jn-builder .jn-source,
+.jn-grid input {
+  border: 0;
+  min-width: 0;
+  outline-offset: -2px;
+  font: 400 16px/1.44 var(--ui);
+  color: var(--fg);
+  width: 100%;
+  padding: 10px 9px;
+  background: transparent;
+}
+.jn-builder .jn-source {
+  background: var(--soft-fill);
+  border-radius: 10px;
+  padding-inline: 13px;
+}
+.jn-builder .jn-scroll {
+  overflow: auto;
+  max-height: 39dvh;
+  overscroll-behavior: contain;
+  margin: 5px 0;
+}
+.jn-grid {
+  display: grid;
+  border-inline-start: var(--rule) solid var(--hair);
+  border-block-start: var(--rule) solid var(--hair);
+}
+.jn-grid input {
+  border-radius: 0;
+  border-inline-end: var(--rule) solid var(--hair);
+  border-block-end: var(--rule) solid var(--hair);
+}
+.jn-grid input:focus {
+  outline: 1.5px solid var(--action);
+}

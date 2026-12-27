@@ -1,0 +1,207 @@
+/* These sheet-specific rules follow latice's shared drawer controls. */
+dialog.sheet:has(:is(.ai-panel, .ai-settings, .ai-collection)) {
+  width: min(498px, 100vw);
+}
+dialog.sheet .sheet-inside > .sheet-body:has(.ai-panel) {
+  flex: 1;
+  padding: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+dialog.sheet .sheet-body:has(.ai-settings) {
+  background: var(--grouped, var(--control));
+  flex: 1;
+}
+.sheet .sheet-body .ai-settings :is(.hint, .error) {
+  font-size: 13px;
+  line-height: 1.54;
+  margin: 7px 14px 0;
+}
+.sheet .sheet-body .ai-settings h3 {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ai-tone);
+  margin: 0;
+}
+.sheet .sheet-body .ai-start h3,
+.sheet .sheet-body .ai-detail h3 {
+  font: 600 24px/1.3 var(--ui);
+  letter-spacing: normal;
+  margin: 6px 0;
+}
+.sheet .sheet-body .ai-start blockquote {
+  padding: 0 0 0 12px;
+  border-left: 2px solid var(--action);
+  background: transparent;
+}
+.sheet .sheet-body .ai-scopes {
+  padding: 3px;
+  gap: 0;
+  background: var(--control);
+  border-radius: 14px;
+}
+.sheet .sheet-body .ai-scopes button {
+  font-size: 14px;
+  flex: 1 1 auto;
+  min-height: 38px;
+  border-radius: 11px;
+  padding: 4px 2px;
+  position: relative;
+}
+.sheet .sheet-body .ai-scopes button::after {
+  content: '';
+  position: absolute;
+  inset: -3px 0;
+}
+.sheet .sheet-body .ai-scopes button[aria-pressed='true'] {
+  font-weight: 600;
+}
+.sheet .sheet-body .ai-panel .answer {
+  font-size: 16px;
+  line-height: 1.68;
+  margin: 12px 0;
+}
+.sheet .sheet-body .ai-collection .hint {
+  margin: 4px 0;
+  font-size: 14px;
+  line-height: 1.54;
+}
+.sheet .sheet-body .ai-collection .row {
+  margin: 0;
+  min-height: 44px;
+}
+.sheet .sheet-body .ai-collection label:not(.ai-find) {
+  font-size: 14px;
+  color: var(--ai-tone);
+}
+.sheet .sheet-body :is(.ai-collection, .ai-panel) .field {
+  margin: 0;
+  padding: 12px 14px;
+  font-size: 16px;
+  background: var(--ai-fill);
+  border: 1px solid transparent;
+  color: var(--fg);
+}
+.sheet .sheet-body :is(.ai-collection, .ai-panel) .field:focus-visible {
+  border-color: var(--action);
+}
+.sheet .sheet-body .ai-collection .choices > button {
+  min-height: 40px;
+}
+.sheet .ai-session-menu :is(button, span) {
+  font-size: 15px;
+}
+@media (hover: hover) {
+  :is(
+    .ai-collection-row,
+    .ai-prompts button,
+    .ai-provider button,
+    .ai-range button,
+    .ai-turn-actions button,
+    .ai-prompts-key,
+    .ai-refs button,
+    .ai-from,
+    .ai-cells button
+  ):hover {
+    color: var(--action);
+  }
+}
+@media (max-width: 400px) {
+  .sheet .sheet-body .ai-scopes button {
+    font-size: 13px;
+  }
+  .sheet .ai-collection .row,
+  .sheet .ai-session-menu {
+    font-size: 15px;
+  }
+  .ai-tools {
+    margin-right: -8px;
+  }
+}
+@media (max-width: 355px) {
+  .sheet .sheet-body .ai-scopes:has(> button:nth-child(5)) button {
+    font-size: 12px;
+    padding-inline: 0;
+  }
+  .ai-collection .ai-session-menu .ai-delete span {
+    display: none;
+  }
+  .ai-tools {
+    gap: 0;
+    margin-right: -12px;
+  }
+  .sheet .sheet-inside > header.with-action:has(.ai-tools) h2 {
+    font-size: 16px;
+  }
+}
+@media (max-height: 525px) {
+  .sheet .sheet-body .ai-start {
+    padding-block: 0;
+  }
+  .ai-tools,
+  .ai-options {
+    padding-top: 0;
+  }
+  .ai-foot {
+    padding-top: 2px;
+  }
+}
+:root[data-keyboard] .ai-foot {
+  padding-bottom: 2px;
+}
+:root[data-keyboard] .ai-compose textarea {
+  max-height: max(44px, calc(var(--key-height) - 305px));
+}
+@media (prefers-contrast: more) {
+  .ai-panel,
+  .ai-settings,
+  .ai-collection {
+    --ai-tone: var(--fg);
+    --ai-edge: var(--muted);
+  }
+  .ai-compose,
+  .ai-cells {
+    outline: 1px solid var(--muted);
+  }
+}
+
+.sheet .sheet-inside > header.with-action:has(.ai-tools, .ai-apply) .dismiss {
+  width: 44px;
+  height: 44px;
+  margin-left: -5px;
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+  color: var(--fg);
+}
+.sheet .sheet-inside > header.with-action:has(.ai-tools, .ai-apply) .dismiss::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  width: auto;
+  height: auto;
+  background: var(--soft-fill);
+  border-radius: 50%;
+  z-index: -1;
+}
+.sheet .ai-provider small span {
+  display: block;
+  text-wrap: balance;
+}
+.sheet .ai-collection .primary,
+.sheet .ai-panel .primary {
+  background: var(--action);
+  min-height: 44px;
+  font-size: 15px;
+}
+.sheet .ai-panel .ai-turn-actions {
+  gap: 18px;
+}
+.sheet .ai-collection .ai-snapshot b {
+  font-weight: 600;
+}
+@media (max-width: 355px) {
+  .ai-provider button {
+    max-width: 42%;
+  }
+}

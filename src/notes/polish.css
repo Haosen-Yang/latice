@@ -1,0 +1,379 @@
+/* Notes use the same controls as the rest of the library. */
+.mk-list .mk-colors button span,
+.sheet .quick-palette .mk-colors button span {
+  width: 23px;
+  height: 23px;
+}
+:is(.sheet, .mk-list) .mk-colors button[aria-pressed='true'] span {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+/* The selected segment needs to stand out against a dark control well. */
+:root[data-mode='dark'] .mk-filters button[aria-pressed='true']::before {
+  background: color-mix(in srgb, var(--pane) 78%, white);
+}
+.mk-list button.primary:not(.danger),
+.mk-none button.primary,
+.mk-review .rv-actions button.primary {
+  background: var(--action);
+  color: var(--pane);
+}
+.mk-list button.primary:not(.danger):hover,
+.mk-none button.primary:hover,
+.mk-review .rv-actions button.primary:hover {
+  background: color-mix(in srgb, var(--action) 90%, var(--fg));
+}
+:is(.mk-list, .mk-none, .mk-review) button.primary:focus-visible {
+  outline-color: var(--fg);
+  outline-offset: 2px;
+}
+@media (min-width: 641px) {
+  :root[data-mode] dialog.sheet.short:not(.menu-popover):has(.quick-note) {
+    width: min(566px, calc(100vw - 36px));
+  }
+  :root[data-mode] dialog.sheet.short:not(.menu-popover):has(.quick-note .browser-ink) {
+    width: min(calc(100vw - 36px), clamp(610px, calc(158dvh - 590px), 938px));
+  }
+  .sheet.short:has(.quick-note .browser-ink) .browser-ink {
+    --paper-width: min(100%, max(490px, calc(158dvh - 650px)));
+  }
+}
+@media (min-width: 1040px) {
+  :root[data-mode] .reader dialog.sheet.short:not(.menu-popover):has(.quick-note) {
+    margin: auto max(16px, var(--safe-right)) auto auto;
+    height: calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom));
+    width: calc(min(498px, 44vw) - 16px);
+  }
+  :root[data-mode] .reader:has(.sheet.short .quick-note .browser-ink) {
+    padding-right: min(640px, 52vw);
+  }
+  :root[data-mode] .reader dialog.sheet.short:not(.menu-popover):has(.quick-note .browser-ink) {
+    width: calc(min(640px, 52vw) - 16px);
+  }
+  :root[data-mode] .reader dialog.sheet.short:has(.quick-note)::backdrop {
+    background: transparent;
+    backdrop-filter: none;
+  }
+  .reading-workspace[data-split='true'] .reader:has(.sheet.short .quick-note) {
+    padding-right: 0;
+  }
+}
+.mk-colors button:nth-child(3) svg {
+  color: #402808;
+}
+.mk-colors button span svg {
+  width: 14px;
+  height: 14px;
+}
+.mk-colors button:focus-visible {
+  outline-offset: -2px;
+}
+.mk-content canvas.ink-thumb {
+  width: min(100%, 180px);
+  border-radius: var(--inset-radius);
+  corner-shape: var(--curve);
+  border-color: var(--hair, var(--line));
+}
+.sheet .quick-note .quick-source {
+  margin: 0;
+  padding-bottom: 12px;
+  gap: 9px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--hair, var(--line));
+}
+.quick-note .quick-source > span:last-child {
+  font-variant-numeric: tabular-nums;
+}
+.sheet .quick-note blockquote {
+  margin-top: 16px;
+  line-height: 1.6;
+  font-size: 17px;
+}
+.sheet .quick-note textarea.field {
+  line-height: 1.65;
+  resize: none;
+  font-size: 17px;
+  caret-color: var(--action);
+}
+.sheet .quick-note textarea.field::placeholder {
+  color: var(--muted);
+}
+.sheet .quick-note .quick-actions {
+  margin-top: 6px;
+  border-top: 1px solid var(--hair, var(--line));
+  padding-top: 8px;
+  color: var(--fg);
+  gap: 4px;
+}
+.sheet .quick-note .quick-actions .quick-draw {
+  border: none;
+  background: none;
+}
+.sheet .quick-note .quick-actions .quick-next {
+  color: var(--action);
+}
+.sheet .quick-note .quick-actions button svg:not(.glyph) {
+  stroke-width: 1.7;
+}
+.sheet .quick-note .quick-color span {
+  width: 19px;
+  height: 19px;
+  box-shadow:
+    0 0 0 2px var(--pane),
+    0 0 0 3px var(--hair, var(--line));
+}
+.sheet .quick-note .quick-actions button:is(.quick-color, .quick-draw, [aria-expanded='true']) {
+  border-radius: 22px;
+  gap: 7px;
+  padding-inline: 8px;
+}
+.sheet .quick-note .quick-actions button:is([aria-expanded='true'], [aria-pressed='true']) {
+  color: var(--action);
+  background: color-mix(in srgb, var(--action) 10%, transparent);
+}
+.sheet .quick-note .quick-actions button {
+  font-size: 15px;
+  border-radius: 22px;
+}
+.sheet .quick-note .quick-actions .quick-end button {
+  width: 44px;
+  height: 44px;
+}
+.sheet .quick-note .quick-actions .quick-end svg {
+  width: 20px;
+  height: 20px;
+}
+.quick-note .quick-palette {
+  padding-block: 5px;
+}
+@media (max-width: 450px) {
+  .sheet .quick-note .quick-actions {
+    gap: 0;
+    justify-content: space-between;
+  }
+  .sheet .quick-note .quick-actions .quick-end {
+    margin-left: 0;
+  }
+  .sheet .quick-note .quick-actions button,
+  .sheet .quick-note .quick-actions button:is(.quick-color, .quick-draw, [aria-expanded='true']) {
+    padding-inline: 3px;
+    font-size: 14px;
+    gap: 4px;
+  }
+}
+@media (max-width: 375px) {
+  .sheet .quick-note .quick-actions .quick-draw,
+  .sheet .quick-note .quick-actions .quick-draw[aria-pressed] {
+    font-size: 0;
+    gap: 0;
+  }
+}
+.browser-ink .pen-tools {
+  background: var(--control);
+  border-radius: var(--inset-radius);
+  corner-shape: var(--curve);
+  padding: 5px;
+}
+.browser-ink .pen-kinds button[aria-pressed='true'] {
+  background: var(--cell, var(--pane));
+  box-shadow: 0 1px 3px #0002;
+}
+.browser-ink .pen-kinds button[aria-pressed='true']::after {
+  display: none;
+}
+.browser-ink .pen-colors button {
+  width: 44px;
+}
+.browser-ink .pen-colors span {
+  width: 23px;
+  height: 23px;
+}
+.browser-ink .pen-colors button[aria-pressed='true'] span {
+  outline-color: currentColor;
+}
+.browser-ink .pen-history button:enabled {
+  color: var(--fg);
+}
+.browser-ink .ink-meta .inline {
+  min-height: 44px;
+  font-size: 14px;
+}
+.browser-ink .ink-meta input {
+  height: 24px;
+  width: 40px;
+}
+.browser-ink .ink-meta input::before {
+  height: 18px;
+  width: 18px;
+}
+.browser-ink .ink-meta input:checked::before {
+  transform: translateX(16px);
+}
+.browser-ink .ink-meta button:enabled {
+  color: var(--action);
+}
+.browser-ink .pen-width input::-webkit-slider-thumb {
+  width: 22px;
+  height: 22px;
+  margin-top: -9px;
+  border: none;
+  background: #fff;
+  box-shadow:
+    0 1px 5px #0003,
+    0 0 0 0.5px #0001;
+}
+.browser-ink .pen-width input::-webkit-slider-runnable-track {
+  background: linear-gradient(
+    to right,
+    var(--action) var(--brush-fill),
+    color-mix(in srgb, var(--muted) 26%, transparent) var(--brush-fill)
+  );
+}
+@container (max-width:630px) {
+  .browser-ink .pen-tools {
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 0 5px;
+  }
+  .browser-ink .pen-history {
+    grid-area: 1/2;
+    justify-self: end;
+  }
+  .browser-ink .pen-width {
+    padding-inline: 5px;
+  }
+}
+@container (max-width:360px) {
+  .browser-ink .pen-tools {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0;
+  }
+  .browser-ink .pen-width,
+  .browser-ink .pen-colors {
+    grid-column: 1/-1;
+    justify-content: space-between;
+  }
+  .browser-ink .pen-width input[type='range'] {
+    max-width: none;
+  }
+  .browser-ink .pen-width span:first-child {
+    display: block;
+  }
+  .browser-ink .ink-meta .inline {
+    font-size: 13px;
+  }
+}
+dialog.mk-review {
+  width: min(546px, 100vw - 32px);
+  background: var(--cell, var(--pane));
+}
+dialog.mk-review::backdrop {
+  background: rgba(0, 0, 0, 0.24);
+}
+.mk-review .rv-toolbar {
+  padding: 12px 22px 10px 14px;
+  font-size: 17px;
+}
+.mk-review .rv-toolbar .icon {
+  background: color-mix(in srgb, var(--fg) 6%, transparent);
+}
+.mk-review .rv-progress {
+  appearance: none;
+  display: block;
+  flex: none;
+  width: calc(100% - 56px);
+  margin: auto;
+  height: 4px;
+  border: none;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--control);
+  accent-color: var(--action);
+}
+.rv-progress::-webkit-progress-bar {
+  background: var(--control);
+}
+.rv-progress::-webkit-progress-value {
+  background: var(--action);
+  border-radius: 4px;
+}
+.mk-review .rv-body:not(.rv-finish) {
+  padding: 24px 28px;
+}
+.mk-review .rv-source,
+.mk-review .rv-prompt {
+  text-align: start;
+}
+.mk-review .rv-source button {
+  color: var(--action);
+}
+.mk-review .rv-source svg {
+  width: 17px;
+  height: 17px;
+}
+.mk-review .rv-prompt {
+  font-size: clamp(22px, 5vw, 27px);
+  padding-top: 4px;
+  line-height: 1.45;
+  letter-spacing: normal;
+}
+.mk-review .rv-prompt[data-long='true'] {
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.6;
+}
+.mk-review .rv-answer {
+  border-color: var(--hair, var(--line));
+  font-size: 18px;
+  padding-top: 15px;
+  margin-top: 20px;
+}
+.mk-review .rv-answer strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.mk-review .rv-answer blockquote {
+  font-family: var(--bookface);
+  padding-inline-start: 12px;
+  border-left: 3px solid var(--hair, var(--line));
+}
+.mk-review .rv-actions {
+  padding: 16px 22px 22px;
+  gap: 12px;
+}
+.mk-review .rv-actions button {
+  min-height: 48px;
+}
+.mk-review .rv-actions button.secondary {
+  background: var(--control);
+}
+.mk-review .rv-finish svg {
+  width: 50px;
+  height: 50px;
+  stroke-width: 1.3;
+}
+@media (max-width: 560px) and (min-height: 440px) {
+  dialog.mk-review {
+    width: 100%;
+    margin: auto 0 0;
+    border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
+  }
+  .mk-review .rv-actions {
+    padding: 14px 20px calc(16px + var(--safe-bottom));
+  }
+  .mk-review .rv-body:not(.rv-finish) {
+    padding: 18px 22px;
+  }
+  .mk-review .rv-progress {
+    width: calc(100% - 44px);
+  }
+}
+@media (max-height: 440px) {
+  .mk-review .rv-toolbar,
+  .mk-review .rv-body:not(.rv-finish),
+  .mk-review .rv-actions {
+    padding-block: 4px;
+  }
+}

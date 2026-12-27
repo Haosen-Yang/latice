@@ -1,0 +1,61 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { columnRuns, prepareColumns } from '../src/column-runs'
+
+const long = Array.from(
+  { length: 5200 },
+  (_, i) => '<p>第' + (i + 1) + '段，淼、𠮷与<ruby>行<rt>háng</rt></ruby>。</p>',
+).join('')
+
+describe('long chapter pagination', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('keeps every codepoint and paragraph, including ruby and non-BMP characters', () => {
+    const groups = columnRuns(long)
+    expect(groups.match(/<section /g)!.length).toBeGreaterThan(5)
+    expect(groups.replace(/<section data-column-run="">|<\/section>/g, '')).toBe(long)
+    expect(groups).not.toContain('<section data-column-run=""></section>')
+  })
+
+  it('never breaks up short chapters, tables or publisher sections', () => {
+    for (const content of ['<p>山海经</p>', long + '<table></table>', '<div>' + long + '</div>'])
+      expect(columnRuns(content)).toBe(content)
+  })
+
+  it('can finish the pending layout once before a jump, without losing a page or leaving callbacks', () => {
+    class Element {
+      dataset: Record<string, string> = {}
+      children = [1, 2, 3].map((n) => ({
+        hasAttribute: (key: string) => key === 'data-column-run',
+        style: { marginRight: '' },
+        scrollWidth: n * 352 - 32,
+        hidden: false,
+      }))
+      firstElementChild = this.children[0]
+    }
+    vi.stubGlobal('HTMLElement', Element)
+    const listeners = new Set<string>()
+    vi.stubGlobal('window', {
+      addEventListener: (e: string) => listeners.add(e),
+      removeEventListener: (e: string) => listeners.delete(e),
+      setTimeout: () => 1234,
+    })
+    vi.stubGlobal('requestAnimationFrame', () => 1)
+    vi.stubGlobal('cancelAnimationFrame', vi.fn())
+    vi.stubGlobal('clearTimeout', vi.fn())
+    const article = new Element()
+    const flow = { firstElementChild: article, clientWidth: 320 } as unknown as HTMLElement
+    const update = vi.fn()
+    const runs = prepareColumns(flow, true, update, () => false)!
+    expect(runs.pending()).toBe(true)
+    expect(article.children.map((p) => p.hidden)).toEqual([false, true, true])
+    runs.finish()
+    runs.finish()
+    expect(runs.pending()).toBe(false)
+    expect(update).toHaveBeenCalledTimes(1)
+    expect(article.children.every((p) => !p.hidden)).toBe(true)
+    expect(article.children.map((p) => p.style.marginRight)).toEqual(['32px', '384px', '704px'])
+    expect(listeners.size).toBe(0)
+    runs.dispose()
+    expect(article.dataset.columnRuns).toBeUndefined()
+  })
+})

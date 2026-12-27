@@ -1,0 +1,416 @@
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --material: blur(24px) saturate(1.55);
+  --chrome: color-mix(in srgb, var(--pane) 87%, transparent);
+  --toolbar-shadow:
+    0 0 0 0.5px #0a132014, 0 2px 9px #1319270c, 0 5px 18px #13192708, inset 0 1px 1px #ffffffc2;
+  --floating-shadow:
+    0 0 0 0.5px #0a13200e, 0 3px 9px #0b14200c, 0 7px 24px #0b142018, inset 0 1px 2px #ffffffee;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+:root[data-system='apple'] {
+  --system-face:
+    -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', 'Inter', 'Noto Sans SC', system-ui,
+    sans-serif;
+  -webkit-font-smoothing: auto;
+}
+:root[data-mode='dark'] {
+  --chrome: color-mix(in srgb, var(--pane) 85%, transparent);
+  --toolbar-shadow: 0 0 0 0.5px #ffffff20, inset 0 1px 1px #ffffff18, 0 2px 12px #0002;
+  --floating-shadow: 0 0 0 0.5px #ffffff27, inset 0 1px 1px #ffffff1e, 0 6px 24px #0005;
+  --selected: color-mix(in srgb, var(--pane), white 16%);
+}
+:root[data-mode='dark']
+  :is(
+    .sheet .choices .chosen,
+    .mk-tabs button[aria-pressed='true'],
+    .sheet .ai-scopes [aria-pressed='true']
+  ) {
+  background: var(--selected);
+}
+button,
+.switch,
+.status-line,
+.filters,
+.tools,
+.library-bar {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+button,
+select,
+input,
+textarea {
+  font-family: inherit;
+}
+input,
+textarea {
+  caret-color: var(--action);
+}
+button:focus-visible {
+  outline-offset: -2px;
+}
+:root:has(dialog[open]) {
+  overflow: hidden;
+}
+dialog.sheet {
+  overscroll-behavior: contain;
+}
+.sheet .sheet-body {
+  overscroll-behavior: contain;
+}
+.reader:not(.focus) {
+  padding-top: var(--safe-top);
+}
+.reader {
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+}
+.reader .reader-header {
+  position: relative;
+  --bar-height: 72px;
+  height: var(--bar-height);
+}
+.reader[data-tools='bottom'] .reader-header {
+  height: calc(var(--bar-height) + var(--safe-bottom));
+}
+.reader .reader-header > .icon,
+.reader .reader-header .tools {
+  background: color-mix(in srgb, currentColor 3%, transparent);
+  border-radius: 28px;
+  box-shadow:
+    0 0 0 0.5px color-mix(in srgb, currentColor 8%, transparent),
+    0 2px 12px #12182608;
+}
+.reader .reader-header .icon {
+  width: 44px;
+  height: 44px;
+}
+.reader .reader-header .tools {
+  padding: 0 4px;
+  gap: 0;
+}
+.reader .reader-header b {
+  font-size: 16px;
+  font-weight: 500;
+}
+.reader .reader-header .icon:hover {
+  background-color: color-mix(in srgb, currentColor 8%, transparent);
+}
+.reader .reader-header > .icon svg {
+  stroke-width: 2.1;
+}
+.reader .reader-nav .icon,
+.reader .progress-btn {
+  height: 44px;
+}
+.reader .reader-nav input[type='range']::-webkit-slider-runnable-track {
+  height: 3px;
+}
+.reader .reader-nav input[type='range']::-webkit-slider-thumb {
+  width: 15px;
+  height: 15px;
+  margin-top: -6px;
+}
+.reader .reader-nav .progress-btn {
+  font-size: 14px;
+}
+.sheet.menu-popover {
+  right: max(var(--safe-right), var(--inset, var(--space)));
+}
+.sheet:not(.short) .sheet-inside {
+  padding-top: var(--safe-top);
+  padding-right: var(--safe-right);
+}
+.sheet .sheet-inside > header {
+  flex: none;
+}
+.sheet header .dismiss {
+  background: var(--control);
+}
+.sheet header .dismiss svg {
+  height: 18px;
+  width: 18px;
+  stroke-width: 2;
+}
+.sheet header .finish-action {
+  font-size: 16px;
+  font-weight: 500;
+}
+.sheet .sheet-body label.row {
+  font-size: 15px;
+}
+.sheet .sheet-body .ranges {
+  font-size: 15px;
+}
+.sheet .choices button {
+  padding-block: 7px;
+}
+.sheet .preview {
+  border-radius: 17px;
+}
+.sheet .sheet-inside h2 {
+  letter-spacing: -0.012em;
+}
+.sheet .sheet-inside h2:focus {
+  outline: none;
+}
+.sheet .sheet-body .hint {
+  line-height: 1.6;
+}
+.sheet .quick-note textarea.field {
+  background: none;
+}
+.sheet .quick-source {
+  margin: 0 0 6px;
+}
+.sheet .theme-grid {
+  gap: 4px 6px;
+}
+.sheet .theme-grid button {
+  min-height: 48px;
+  border-radius: 12px;
+}
+.sheet .theme-grid .pigment {
+  width: 28px;
+  height: 28px;
+}
+.sheet .theme-grid button[aria-pressed='true'] .pigment {
+  outline-width: 1.5px;
+}
+@media (max-width: 640px) and (hover: none) {
+  .sheet.menu-popover .library-tools small {
+    display: none;
+  }
+}
+@media (hover: none) {
+  .reader .reader-header .tools .icon:hover:not(:active) {
+    background-color: transparent;
+  }
+  .reader .reader-header > .icon:hover:not(:active) {
+    background-color: color-mix(in srgb, currentColor 3%, transparent);
+  }
+  .reader .reader-header .icon:active {
+    background-color: color-mix(in srgb, currentColor 11%, transparent);
+  }
+}
+@media (pointer: coarse) {
+  .sheet :is(input, textarea, select):not([type='range'], [type='checkbox'], [type='color']),
+  .find input,
+  .shelf-search input {
+    font-size: max(16px, 1em);
+  }
+  .sheet .sheet-body .row {
+    min-height: 44px;
+  }
+  .sheet .sheet-body {
+    font-size: 15px;
+  }
+  .sheet header .dismiss:after,
+  .book .more:after {
+    content: '';
+    position: absolute;
+    width: 44px;
+    height: 44px;
+  }
+  .sheet .library-tools button {
+    font-size: 16px;
+  }
+}
+@media (max-width: 640px) {
+  .reader .reader-header {
+    --bar-height: 64px;
+    gap: 9px;
+    padding-inline: 13px;
+  }
+  .reader .reader-header b {
+    font-size: 15px;
+  }
+  .reader .reader-header .icon {
+    width: clamp(38px, 10.8vw, 44px);
+    height: clamp(38px, 10.8vw, 44px);
+  }
+  .reader .reader-header .tools {
+    padding-inline: 2px;
+  }
+  .reader .reader-header .icon svg.glyph {
+    width: 21px;
+    height: 21px;
+  }
+  .reader .reader-nav .icon {
+    width: 40px;
+  }
+  .reader .reader-nav .progress-btn {
+    font-size: 13px;
+  }
+  .sheet:not(.menu-popover) {
+    margin: auto 0 0;
+    width: 100%;
+    max-width: 100%;
+    height: min(91dvh, calc(100dvh - var(--safe-top) - 10px));
+    max-height: min(94dvh, calc(100dvh - var(--safe-top) - 10px));
+    border-radius: 24px 24px 0 0;
+  }
+  .sheet.short:not(.menu-popover) {
+    height: fit-content;
+  }
+  .sheet:not(.short) .sheet-inside {
+    padding-top: 0;
+  }
+  .sheet:not(.menu-popover)[open] {
+    animation: slide-sheet 0.23s ease-out;
+  }
+  .sheet .sheet-inside > header:not(.with-action) h2 {
+    font-size: 18px;
+  }
+  .sheet .sheet-inside > header {
+    min-height: 65px;
+    padding-top: 10px;
+  }
+  .sheet:not(.menu-popover) .sheet-inside > header {
+    touch-action: none;
+    position: relative;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .sheet:not(.menu-popover) .sheet-inside > header::before {
+    content: '';
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 34px;
+    height: 4px;
+    background: currentColor;
+    opacity: 0.18;
+    border-radius: 4px;
+  }
+  .sheet .sheet-inside header.with-action h2 {
+    font-size: 17px;
+  }
+  .sheet .sheet-body {
+    padding-top: 16px;
+  }
+  .sheet .sheet-body h3 {
+    margin-top: 18px;
+  }
+  .sheet .sheet-body .choices button {
+    min-height: 37px;
+  }
+  .sheet .sheet-body .quick-actions button {
+    flex: 0 0 auto;
+    margin-left: auto;
+  }
+  .sheet .sheet-body .quick-note .quick-state {
+    min-height: 32px;
+  }
+}
+@media (max-width: 360px) {
+  .reader .reader-header .icon {
+    width: 35px;
+    height: 38px;
+  }
+  .reader .reader-header .tools .icon svg.glyph {
+    width: 19px;
+    height: 19px;
+  }
+  .reader .reader-header {
+    padding-inline: 9px;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  :root {
+    --toolbar: 64px;
+  }
+  .reader .reader-header {
+    height: 52px;
+  }
+  .reader .reader-nav {
+    min-height: 44px;
+  }
+  .reader .status-line {
+    min-height: 20px;
+    padding-block: 1px;
+  }
+  .reader .flow {
+    padding-top: 4px;
+  }
+  .reader .flow article > :is(h1, h2):first-child {
+    margin: 0 0 0.5em;
+  }
+  .sheet:not(.menu-popover) {
+    max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom));
+  }
+  .sheet.short:not(.menu-popover) {
+    max-width: calc(100vw - var(--safe-left) - var(--safe-right) - 24px);
+  }
+}
+@keyframes slide-sheet {
+  from {
+    transform: translateY(36px);
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root[data-mode] {
+    --material: none;
+    --chrome: var(--pane);
+    --muted: color-mix(in srgb, var(--fg) 79%, var(--pane));
+  }
+  .library-bar:before {
+    background: var(--bg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app button:active,
+  .app .book-body:hover .front,
+  .reader .reader-header .icon:active {
+    transform: none;
+  }
+}
+:root[data-keyboard] :is(.app, .reader) .sheet[open] {
+  top: var(--key-top);
+  bottom: auto;
+  height: var(--key-height);
+  max-height: var(--key-height);
+  margin-block: 0;
+  border-radius: 0;
+}
+:root[data-keyboard] .sheet .sheet-inside {
+  padding-top: 0;
+}
+:root[data-keyboard] .sheet .sheet-body {
+  padding-bottom: 10px;
+}
+:root[data-keyboard] .sheet .quick-note .field {
+  max-height: max(96px, calc(var(--key-height) - 255px));
+}
+:root[data-keyboard] .app .library-bar :is(.tabs, .open-search) {
+  visibility: hidden;
+}
+
+:root[data-keyboard] .sheet .quick-actions {
+  position: static;
+}
+@media (max-height: 500px) {
+  :root[data-keyboard] .sheet:has(.quick-note) .sheet-inside > header {
+    min-height: 46px;
+    padding-block: 0;
+  }
+  :root[data-keyboard] .sheet .sheet-inside > header::before {
+    display: none;
+  }
+  :root[data-keyboard] .sheet:has(.quick-note) .sheet-body {
+    padding-block: 4px;
+  }
+  :root[data-keyboard] .sheet .quick-note .field {
+    padding-block: 4px;
+    max-height: max(44px, calc(var(--key-height) - 92px));
+    margin-block: 0;
+  }
+}

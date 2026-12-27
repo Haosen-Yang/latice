@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>latice · 安装指南</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --ink: #1d1d1f;
+        --muted: #606066;
+        --blue: #0065c5;
+        --paper: #fff;
+        --soft: #f5f5f7;
+        --rule: #dedee3;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ink: #f3f3f6;
+          --muted: #bbbcc5;
+          --blue: #68b5ff;
+          --paper: #141416;
+          --soft: #222225;
+          --rule: #3b3b40;
+        }
+      }
+      body {
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          16px/1.7 -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          'PingFang SC',
+          'Microsoft YaHei UI',
+          sans-serif;
+        max-width: 800px;
+        padding: 0 clamp(18px, 6vw, 56px) 72px;
+        margin: auto;
+        overflow-wrap: anywhere;
+      }
+      header,
+      nav,
+      .brand,
+      .links {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      header {
+        height: 80px;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--rule);
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .brand {
+        color: var(--ink);
+        font-size: 23px;
+        font-weight: 650;
+        letter-spacing: -0.7px;
+        gap: 10px;
+      }
+      h1 {
+        font-size: clamp(32px, 5.5vw, 48px);
+        margin: 48px 0 16px;
+        line-height: 1.25;
+      }
+      h2 {
+        font-size: 25px;
+        font-weight: 620;
+        line-height: 1.4;
+        margin: 0 0 12px;
+      }
+      p {
+        margin: 8px 0;
+        color: var(--muted);
+      }
+      ol {
+        padding-inline-start: 24px;
+        margin-block: 16px;
+      }
+      li {
+        padding: 4px 0 4px 4px;
+      }
+      a {
+        color: var(--blue);
+        text-underline-offset: 4px;
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      nav {
+        gap: 10px 24px;
+        flex-wrap: wrap;
+        margin: 24px 0 18px;
+      }
+      nav a {
+        padding: 6px 0;
+      }
+      section {
+        padding: 30px 0;
+        border-top: 1px solid var(--rule);
+      }
+      aside {
+        background: var(--soft);
+        padding: 18px 22px;
+        border-radius: 18px;
+        margin: 24px 0 32px;
+      }
+      aside p {
+        margin: 0;
+      }
+      .links {
+        gap: 6px 22px;
+        flex-wrap: wrap;
+      }
+      .links a {
+        display: inline-flex;
+        min-height: 42px;
+        align-items: center;
+      }
+      .links a:first-child {
+        background: var(--blue);
+        padding: 0 18px;
+        color: var(--paper);
+        border-radius: 99px;
+        font-weight: 500;
+      }
+      footer {
+        font-size: 14px;
+        margin-top: 12px;
+        color: var(--muted);
+      }
+      code {
+        font-size: 0.92em;
+      }
+      @media (max-width: 520px) {
+        body {
+          font-size: 15px;
+        }
+        header {
+          height: 64px;
+        }
+        nav {
+          gap: 6px 16px;
+        }
+        h1 {
+          margin-top: 32px;
+        }
+        section {
+          padding-block: 24px;
+        }
+        .links a {
+          min-height: 44px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span class="brand"><img src="latice.png" width="35" height="35" alt="" />latice</span
+      >0.1.0　·　2026.12.25
+    </header>
+    <main>
+      <h1>选择你的设备</h1>
+      <p>鸿蒙 4 手机只需要一个 APK。请先解压合集，再打开对应设备的文件夹。</p>
+      <nav aria-label="设备">
+        <a href="#apk">鸿蒙 4 与安卓手机</a><a href="#win">Windows</a><a href="#mac">Mac</a
+        ><a href="#ios">iPhone 与 iPad</a><a href="#huawei">鸿蒙 5 及以上平板</a><a href="#test">验收记录</a>
+      </nav>
+      <aside>
+        <strong>已有书库时，先备份再升级</strong>
+        <p>
+          在旧版书架的「…」中打开笔记备份，选择「迁移书库」，同时勾选原书和随手记。保留导出的文件，确认新版能打开原书、图片和笔记再清理旧版。请勿先卸载或清除网站数据。
+        </p>
+      </aside>
+      <section id="apk">
+        <h2>鸿蒙 4 与安卓手机</h2>
+        <p>
+          适用于支持 APK 的华为手机和 Android 8.0 及以上设备，需要较新的系统
+          WebView。只需传一个文件，无须电脑端安装助手。
+        </p>
+        <ol>
+          <li>
+            把 <code>latice-Android.apk</code> 传到手机的 Download
+            文件夹。在手机「文件管理」里轻点它，核对来源后按提示安装。安装完成即可断开电脑。
+          </li>
+          <li>先打开示例书，试试翻页和随手记。需要迁移旧数据时，点书架「… → 导入和备份笔记 → 迁移书库」。</li>
+          <li>
+            此 APK 已用本机生成的 Android
+            密钥签名，未在应用市场上架。若手机限制安装，请核实来源及设备限制，保留系统安全防护。更新时请沿用相同签名。
+          </li>
+        </ol>
+        <div class="links">
+          <a href="Android-鸿蒙4/latice-Android.apk">latice 手机安装包</a>
+          <a href="Android-鸿蒙4/使用说明.md">手机使用说明</a>
+        </div>
+      </section>
+      <section id="win">
+        <h2>Windows</h2>
+        <p>适用于 x64 电脑。内置运行环境，安装范围为当前用户。</p>
+        <ol>
+          <li>
+            退出旧服务，双击
+            <code>latice-Windows-x64.msi</code>，按向导完成安装。也可以解压免安装包并运行里面的
+            <code>latice.exe</code>。
+          </li>
+          <li>
+            从开始菜单或桌面打开 latice。阅读器会打开默认浏览器，保留原来的
+            <code>http://localhost:4173/</code> 地址。请继续使用原来的浏览器和个人资料。
+          </li>
+          <li>
+            右键任务栏通知区域的 latice
+            图标，可以写随手记、开启局域网访问或退出。只关闭网页时阅读服务还会继续运行。
+          </li>
+        </ol>
+        <div class="links">
+          <a href="Windows/latice-Windows-x64.msi">Windows 安装程序</a
+          ><a href="Windows/latice-Windows-x64-免安装.zip">免安装版</a>
+        </div>
+        <p>安装程序没有发行者签名。若系统阻止运行，请勿关闭系统保护。</p>
+      </section>
+      <section id="mac">
+        <h2>Mac</h2>
+        <p>macOS 13.5 及以上，包含 Apple 芯片和 Intel 两种运行环境。</p>
+        <ol>
+          <li>
+            在 Mac 上解压安装版 ZIP，把 <code>latice.app</code> 拖到「应用程序」，保留同目录的局域网脚本。
+          </li>
+          <li>退出旧服务再启动 latice。浏览器打开书架，本机控制窗口提供退出按钮。</li>
+          <li>
+            安装版未使用 Developer ID 签名或公证，系统可能阻止打开。遇到限制可使用备用命令版，需本机有 Node.js
+            24.18 或更高版本。请勿关闭系统保护。
+          </li>
+        </ol>
+        <div class="links">
+          <a href="Mac/latice-macOS-安装版.zip">Mac 安装版</a><a href="Mac/latice-macOS.zip">备用命令版</a>
+        </div>
+      </section>
+      <section id="ios">
+        <h2>iPhone 与 iPad</h2>
+        <p>
+          苹果原生工程包含 SwiftUI 书架、系统文件选择和 PencilKit
+          手写板，阅读与笔记使用内置的共用内核。当前没有已签名的 IPA。
+        </p>
+        <ol>
+          <li>
+            <strong>只有 iPad</strong>　在 iPad 安装
+            <a href="https://apps.apple.com/cn/app/swift-playground/id908519492">Swift Playground</a
+            >。把下面的 iPad 工程 ZIP 传到「文件」，轻点解压，在 Swift Playground 打开
+            <code>latice.swiftpm</code>，点运行。每次从 Playground
+            启动。先用示例书检查保存和重开，重要数据请另存备份。
+          </li>
+          <li>
+            <strong>有 Mac</strong>　解压 Xcode 工程，双击「安装到设备.command」。首次按提示在 Xcode
+            中登录，选择 Team 和目标设备，按 ⌘R。普通个人团队的描述文件
+            <a href="https://developer.apple.com/help/account/basics/about-your-developer-account/"
+              >7 天后到期</a
+            >，请保留原工程与团队。正式分发还需开发者计划和相应发布手续。
+          </li>
+          <li>
+            <strong>只有 iPhone 和 Windows</strong>　可使用下面的 Safari 网页版。Swift Playground 工程仅供
+            iPad 或 Mac 打开，iPhone 无法安装这个 ZIP。
+          </li>
+        </ol>
+        <div class="links">
+          <a href="iPhone-iPad/latice-iPad-Swift-Playground.zip">iPad 试运行工程</a>
+          <a href="iPhone-iPad/latice-苹果原生版-Xcode工程.zip">Xcode 工程</a>
+          <a href="https://support.apple.com/zh-cn/guide/playgrounds-ipad/itc650868b1f/ipados"
+            >Apple 运行说明</a
+          >
+          <a href="iPhone-iPad/原生版说明.md">原生版说明</a>
+        </div>
+        <h3>Safari 网页版</h3>
+        <ol>
+          <li>
+            <strong>在家通过电脑访问</strong>　Windows 用托盘菜单开启局域网。Mac
+            先在控制窗口退出，再运行「局域网启动.command」并按提示确认。仅在可信的同一 Wi-Fi
+            下使用。重新打开电脑书架的「手机、平板与笔记备份」，用手机或平板扫描二维码。局域网 HTTP
+            需要电脑保持运行。
+          </li>
+          <li>
+            <strong>需要断网使用</strong>　把 PWA 包的内容部署到自己的独立 HTTPS 站点根目录，确保
+            <code>/index.html</code>、<code>/reader-sw.js</code> 和
+            <code>/manifest.webmanifest</code>
+            可直接访问。静态站点不提供阅读进度同步接口。不要把部署包当作手机安装程序直接打开。
+          </li>
+          <li>
+            在 Safari 中打开地址，轻点「共享」→「添加到主屏幕」，如有「作为网页 App
+            打开」请开启。从主屏幕首次联网打开，进入设备与备份面板，等看到「已启用离线缓存」。断网复开验证后再导入自己的书。可选字体和背景请先联网使用一次。
+          </li>
+        </ol>
+        <div class="links">
+          <a href="iPhone-iPad/latice-iPhone-iPad-PWA.zip">HTTPS 部署包</a
+          ><a href="https://support.apple.com/zh-cn/guide/iphone/iphea86e5236/ios">Apple 的 iPhone 说明</a
+          ><a href="https://support.apple.com/zh-hans/guide/ipad/ipad8f1f7a29/27/ipados/27">iPad 说明</a
+          ><a href="https://developer.mozilla.org/zh-CN/docs/Web/API/Service_Worker_API/Using_Service_Workers"
+            >离线缓存条件</a
+          >
+        </div>
+      </section>
+      <section id="huawei">
+        <h2>鸿蒙 5 及以上平板</h2>
+        <p>
+          适用于 HarmonyOS 5.0 及以上的华为平板。在 Windows 10 或 11 x64
+          电脑上双击安装助手，里面已带齐工程和阅读资源。Windows 可能提示未知发布者，使用前请核对来源。
+        </p>
+        <ol>
+          <li>
+            尚未安装 DevEco Studio 时，点「前往华为官网下载」，安装后点「刷新」。在平板上开启 USB
+            调试，用数据线连接电脑并确认授权。
+          </li>
+          <li>
+            点「打开 DevEco 工程」，在 File → Project Structure → Project → Signing Configs 勾选 Automatically
+            generate signature，按华为提示登录。选择平板和 entry 模块，点 Run
+            安装。签名成功后可以拔线使用，调试签名到期需重新部署。
+          </li>
+          <li>
+            已有签名 HAP 时，在助手中用「选择
+            HAP」加载，仅连接目标平板，检查后点「安装到平板…」并确认。工程内的未签名 HAP
+            仅供检查，无法直接安装。
+          </li>
+        </ol>
+        <div class="links">
+          <a href="华为平板/latice-华为平板安装助手.exe">Windows 安装助手</a>
+          <a href="华为平板/签名安装说明.md">签名安装说明</a>
+
+          <a href="华为平板/latice-鸿蒙平板-DevEco工程.zip">DevEco 工程</a
+          ><a href="华为平板/开发文件/latice-鸿蒙平板-未签名.hap">未签名 HAP</a
+          ><a href="https://developer.huawei.com/consumer/cn/doc/harmonyos-guides-v5/ide-signing-V5/"
+            >华为签名说明</a
+          >
+        </div>
+      </section>
+      <section id="test">
+        <h2>验收记录</h2>
+        <p>
+          Android
+          包核对签名、启动入口、文件对齐及离线资源。在模拟手机中检查阅读、系统返回、PDF、手写、备份和重开。尚未在鸿蒙
+          4 手机上实装。
+        </p>
+        <p>
+          Windows 安装镜像和免安装版均从解包文件启动验证。Mac 核验了双架构文件、执行权限和解包后的服务。iPhone
+          和 iPad 在 WebKit 模拟环境测试首笔、旋转、分屏、图片笔记、离线和旧版升级。鸿蒙对 HAP
+          内置资源及模拟原生接口做了冷启动、手写与键盘测试。
+        </p>
+        <p>
+          苹果原生工程已检查 Swift 语法、工程文件、内置资源及 WebKit 模拟通信。尚未用 Xcode 或 iPad Playground
+          编译，未在实体苹果设备或华为平板上安装。华为助手已检查工程解包、已有配置保留、模拟设备选择及未签名包拦截。鸿蒙沿用已核对的原生字节码，桌面图标仍有编译器缩放提示。以目标设备的系统签名、文件选择器、键盘和触控笔行为为准。
+        </p>
+        <p><a href="SHA256SUMS.txt">下载文件校验清单</a></p>
+        <footer>
+          书库、笔记与阅读进度按设备和浏览器分别保存。配对同步只传递阅读进度。迁移书库包包含明文原书和笔记，请妥善保管。
+        </footer>
+      </section>
+    </main>
+  </body>
+</html>

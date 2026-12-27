@@ -1,0 +1,347 @@
+/* The launch surface lives outside the app, including when previewed above a settings sheet. */
+.launch {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  max-width: none;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  z-index: 5000;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: #fff;
+  color: #171719;
+  overflow: hidden;
+  animation: latice-reveal 1720ms both;
+}
+dialog.launch {
+  pointer-events: auto;
+  outline: none;
+}
+dialog.launch::backdrop {
+  background: transparent;
+}
+:root[data-mode='dark'] .launch {
+  color: #f6f6fa;
+  background: #09090a;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode]) .launch {
+    color: #f6f6fa;
+    background: #09090a;
+  }
+}
+.latice-lockup {
+  width: clamp(106px, 20vmin, 138px);
+  display: grid;
+  justify-items: center;
+  gap: clamp(14px, 2.5vmin, 19px);
+  transform: translateY(-2.2vh);
+}
+.launch .latice-sign {
+  width: 84%;
+  display: block;
+  overflow: visible;
+  animation: latice-settle 1260ms cubic-bezier(0.2, 0.74, 0.22, 1) both;
+}
+.latice-sign rect {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: latice-assemble 690ms cubic-bezier(0.19, 0.84, 0.3, 1) both;
+  animation-delay: var(--delay);
+}
+.latice-sign g:first-child rect:nth-child(1) {
+  --x: 36px;
+  --y: 8px;
+  --delay: 290ms;
+}
+.latice-sign g:first-child rect:nth-child(2) {
+  --x: 11px;
+  --y: 8px;
+  --delay: 110ms;
+}
+.latice-sign g:first-child rect:nth-child(3) {
+  --x: 36px;
+  --y: -26px;
+  --delay: 180ms;
+}
+.latice-sign g:first-child rect:nth-child(4) {
+  --x: 11px;
+  --y: -26px;
+  --delay: 0ms;
+}
+.latice-sign g:last-child rect:nth-child(1) {
+  --x: -11px;
+  --y: 8px;
+  --delay: 190ms;
+}
+.latice-sign g:last-child rect:nth-child(2) {
+  --x: -36px;
+  --y: 8px;
+  --delay: 390ms;
+  animation-name: latice-prism;
+}
+.latice-sign g:last-child rect:nth-child(3) {
+  --x: -11px;
+  --y: -26px;
+  --delay: 65ms;
+}
+.latice-sign g:last-child rect:nth-child(4) {
+  --x: -36px;
+  --y: -26px;
+  --delay: 255ms;
+}
+.latice-name {
+  width: 100%;
+  overflow: hidden;
+}
+.latice-type {
+  display: block;
+  width: 100%;
+  animation: latice-letters 615ms 545ms cubic-bezier(0.21, 0.72, 0.16, 1) both;
+}
+.launch:not([data-playing]),
+.launch:not([data-playing]) * {
+  animation-play-state: paused;
+}
+@keyframes latice-assemble {
+  from {
+    opacity: 0.18;
+    transform: translate(var(--x), var(--y)) scale(0.13, 0.1);
+  }
+  38% {
+    opacity: 1;
+  }
+  72% {
+    opacity: 1;
+    transform: translateY(-1.4px) scale(1.015);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes latice-prism {
+  from {
+    transform: translate(var(--x), var(--y)) scale(0.16, 0.12);
+  }
+  55% {
+    transform: translate(1px, -11px) rotate(6deg) scale(0.98);
+  }
+  82% {
+    transform: translateY(0.75px);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes latice-settle {
+  0% {
+    transform: translateY(29px) scale(0.9);
+  }
+  27% {
+    transform: translateY(24px) scale(1.04);
+  }
+  85%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes latice-letters {
+  from {
+    opacity: 0;
+    transform: translateY(92%);
+  }
+  64% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes latice-reveal {
+  0%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* Two composited leaves share a hinge. The first frame is independent of the
+   reader bundle. Hold on the resting mark only if the shelf is still loading. */
+[data-system='android'] .launch {
+  animation: none;
+  pointer-events: auto;
+  contain: layout paint;
+  isolation: isolate;
+}
+[data-system='android'] .launch[data-reveal] {
+  animation: phone-reveal 168ms cubic-bezier(0.28, 0, 0.2, 1) both;
+}
+[data-system='android'] .launch .latice-lockup {
+  width: clamp(102px, 24vmin, 138px);
+  gap: 13px;
+  transform: translateY(-2vh);
+}
+[data-system='android'] .launch :is(.latice-sign, .latice-sign rect) {
+  animation: none;
+}
+.launch-book {
+  position: relative;
+  width: 82%;
+  aspect-ratio: 1.2;
+  display: flex;
+  perspective: 360px;
+}
+.launch-wing {
+  flex: 1;
+  overflow: hidden;
+  transform-origin: right center;
+  backface-visibility: hidden;
+}
+.launch-wing + .launch-wing {
+  transform-origin: left center;
+}
+[data-system='android'] .launch-wing .latice-sign {
+  width: 200%;
+  height: 100%;
+}
+.launch-wing + .launch-wing svg {
+  margin-left: -100%;
+}
+[data-system='android'] .launch .latice-type {
+  animation: none;
+}
+[data-system='android'] .launch:not([data-playing]) .latice-type {
+  opacity: 0;
+}
+/* Draw a folded mark even while waiting for the WebView's first frame. */
+[data-system='android'] .launch:not([data-playing]) .launch-wing {
+  opacity: 0.44;
+  transform: translate3d(0, 9px, 0) rotateY(var(--angle)) scale(0.95);
+}
+
+[data-system='android'] .launch[data-playing] .launch-wing {
+  animation: open-lattice 520ms var(--lag, 0ms) cubic-bezier(0.18, 0.68, 0.24, 1) both;
+}
+.launch-wing:first-child {
+  --angle: 74deg;
+}
+.launch-wing:last-child {
+  --angle: -74deg;
+  --lag: 36ms;
+}
+/* The translucent sheet shares the 0.32 slope and spine of the SVG mark. */
+.launch[data-playing] .launch-book::after {
+  content: '';
+  position: absolute;
+  top: 23%;
+  height: 71%;
+  width: 45%;
+  left: 50%;
+  transform-origin: left center;
+  border-radius: 2px 4px 4px 2px;
+  background: #fff6e6d4;
+  box-shadow:
+    inset -1px 0 #ffd5a3b8,
+    inset 2px 0 4px #7954311f;
+  animation: launch-leaf 420ms 118ms cubic-bezier(0.34, 0.03, 0.22, 1) both;
+}
+[data-mode='dark'] .launch-book::after {
+  background: #e8dac6db;
+}
+[data-system='android'] .launch[data-playing] .latice-type {
+  animation: phone-name 365ms 214ms cubic-bezier(0.2, 0.68, 0.24, 1) both;
+}
+
+@keyframes phone-reveal {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes open-lattice {
+  from {
+    opacity: 0.44;
+    transform: translate3d(0, 9px, 0) rotateY(var(--angle)) scale(0.95);
+  }
+  64% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes launch-leaf {
+  0% {
+    opacity: 0;
+    transform: rotateY(-30deg) skewY(-17.74deg);
+  }
+  26% {
+    opacity: 0.88;
+  }
+  58% {
+    opacity: 0.82;
+  }
+  100% {
+    opacity: 0;
+    transform: rotateY(-180deg) skewY(-17.74deg);
+  }
+}
+@keyframes phone-name {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 7px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+[data-system='android'] .busy[data-opening='true'] {
+  animation: phone-busy 110ms 340ms both;
+}
+@keyframes phone-busy {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.launch-setting {
+  margin: 20px 0 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.sheet .launch-setting h3 {
+  margin: 0;
+}
+.launch-setting button {
+  font-size: 15px;
+  color: var(--action);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding-inline: 6px;
+}
+.launch-setting svg {
+  width: 17px;
+  height: 17px;
+}
+
+:root[data-system='android'] .launch[data-native] {
+  background: transparent;
+  touch-action: none;
+}

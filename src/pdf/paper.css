@@ -1,0 +1,133 @@
+.moyu-pdf-sheet .pdf-doc-link {
+  position: absolute;
+  z-index: 2;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: inset 0 -1px #007aff58;
+}
+.moyu-pdf-sheet .pdf-doc-link:is(:active, :focus-visible) {
+  background: #007aff28;
+}
+.pdf-reflow .pdf-inline-pointer {
+  font: inherit;
+  display: inline;
+  min-height: 0;
+  padding: 0 1px;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.paper-index {
+  font: 400 16px/1.45 var(--ui);
+  color: var(--fg);
+}
+.paper-index label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 11px;
+  border-radius: 12px;
+  background: var(--phone-fill, #8881);
+  color: var(--shelf-secondary);
+}
+.paper-index input {
+  border: 0;
+  outline: none;
+  min-width: 0;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  flex: 1;
+}
+.paper-index nav {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: var(--rule, 1px) solid var(--phone-rule);
+}
+.paper-index button {
+  font: inherit;
+  min-height: 44px;
+  color: var(--primary);
+}
+.paper-index nav button {
+  position: relative;
+  white-space: nowrap;
+  width: auto;
+  flex: none;
+  border-radius: 0;
+  color: var(--shelf-secondary);
+  font-size: 15px;
+  padding: 0;
+  min-height: 49px;
+}
+.paper-index nav button[aria-pressed='true'] {
+  font-weight: 580;
+  color: var(--fg);
+}
+.paper-index nav button[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: currentColor;
+}
+.paper-index > div {
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+}
+.paper-index p,
+.paper-index small {
+  display: block;
+  color: var(--shelf-secondary);
+  font: 400 13px/1.55 var(--ui);
+}
+.paper-index p {
+  margin: 6px 0 14px;
+}
+.paper-entry {
+  border-bottom: var(--rule, 1px) solid var(--phone-rule);
+}
+.paper-entry button:first-child {
+  display: flex;
+  text-align: left;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  padding: 13px 0;
+  color: inherit;
+}
+.paper-entry button > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.paper-entry button > span > span {
+  display: block;
+  margin-top: 4px;
+}
+.paper-entry button:first-child svg {
+  color: var(--shelf-secondary);
+}
+.paper-entry button:nth-child(2) {
+  width: 40px;
+}
+.paper-more {
+  width: 100%;
+}

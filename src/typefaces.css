@@ -1,0 +1,117 @@
+.face-rows {
+  margin: 6px 0 14px;
+}
+.face-rows button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  width: 100%;
+  gap: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.face-rows button > span {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+.face-rows small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.face-rows b {
+  font-weight: 550;
+  margin-left: auto;
+  color: var(--accent);
+}
+.face-rows button[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.face-rows button:hover b {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.face-browser .find {
+  height: 36px;
+}
+.face-filters {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin: 4px 0 12px;
+}
+.face-filters button {
+  flex: auto;
+  font-size: 13px;
+  padding: 6px 4px;
+  border-radius: 6px;
+  color: var(--muted);
+}
+.face-filters button[aria-pressed='true'],
+.face-filters button:hover {
+  background: var(--soft);
+  color: var(--accent);
+}
+.face-options {
+  max-height: clamp(178px, 35dvh, 360px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  overflow: auto;
+  gap: 8px;
+  scrollbar-width: thin;
+  padding: 2px 4px 3px 1px;
+}
+.face-tile {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  min-height: 75px;
+  display: grid;
+  place-content: center;
+  gap: 3px;
+  position: relative;
+  content-visibility: auto;
+  contain-intrinsic-size: 75px;
+}
+.face-tile span {
+  font-size: 21px;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+}
+.face-tile small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.face-tile svg {
+  position: absolute;
+  right: 7px;
+  top: 7px;
+  color: var(--accent);
+}
+.face-tile:hover,
+.face-tile[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--soft);
+}
+.face-options .hint {
+  grid-column: 1/-1;
+}
+.face-browser .secondary {
+  height: 32px;
+  font-size: 13px;
+  padding: 0 12px;
+}
+.typefaces .local-fonts .full {
+  margin-top: 0;
+}
+.sheet .preview {
+  padding: 15px;
+  line-height: 1.55 !important;
+}
+.sheet .preview .latin-sample {
+  display: block;
+  font-size: 0.93em;
+  opacity: 0.82;
+  overflow-wrap: anywhere;
+}

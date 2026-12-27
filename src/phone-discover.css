@@ -1,0 +1,342 @@
+:root[data-system='android'] .sheet .find-input {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 9px;
+  min-height: 44px;
+  width: 100%;
+  background: var(--phone-fill);
+  border: 0;
+  box-shadow: none;
+  border-radius: var(--inset-radius);
+  corner-shape: var(--curve);
+  font: 400 16px/1.3 var(--ui);
+  color: var(--shelf-secondary);
+  padding: 0 13px;
+  margin: 5px 0 10px;
+}
+:root[data-system='android'] .find-input > svg {
+  stroke-width: 1.8;
+  width: 19px;
+  height: 19px;
+  flex: none;
+  margin: 0;
+}
+:root[data-system='android'] .sheet .find-input:focus-within {
+  box-shadow: inset 0 0 0 1px var(--phone-rule);
+}
+:root[data-system='android'] .sheet .find-input input {
+  width: 0;
+  min-width: 0;
+  flex: 1;
+  color: var(--fg);
+  font: 400 16px/1.35 var(--ui);
+  height: 44px;
+  background: none;
+  box-shadow: none;
+  outline: none !important;
+  border: none;
+  padding: 0;
+}
+.find-input input::-webkit-search-cancel-button {
+  display: none;
+}
+.find-input button {
+  min-width: 44px;
+  height: 44px;
+  margin-right: -12px;
+  display: grid;
+  place-items: center;
+}
+:root[data-system='android'] :is(.find-scope, .find-topics > nav) {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: 0;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: var(--rule) solid var(--shelf-fine);
+  margin-bottom: 4px;
+  min-height: 44px;
+}
+:root[data-system='android'] .app .find-scope {
+  margin: 0 0 15px;
+}
+:root[data-system='android'] :is(.find-scope, .find-topics > nav) > button {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 44px;
+  white-space: nowrap;
+  padding: 0;
+  background: none;
+  color: var(--shelf-secondary);
+  font: 400 15px/1.35 var(--ui);
+}
+:root[data-system='android'] .find-scope > button {
+  font-size: 16px;
+}
+:root[data-system='android'] :is(.find-scope, .find-topics > nav) button[aria-pressed='true'] {
+  font-weight: 650;
+  color: var(--fg);
+}
+:root[data-system='android'] :is(.find-scope, .find-topics > nav) button[aria-pressed='true']:after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: 26px;
+  height: 2.5px;
+  background: currentColor;
+  border-radius: 2px;
+}
+:root[data-system='android'] .find-topics {
+  min-height: 0;
+  padding: 0 0 18px;
+  font-family: var(--ui);
+}
+:root[data-system='android'] .find-items > button,
+:root[data-system='android'] .find-empty button,
+:root[data-system='android'] button.find-proposal {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  justify-content: start;
+  gap: 13px;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  border: none;
+  min-height: 54px;
+  background: none;
+  color: var(--fg);
+  font: 400 16px/1.35 var(--ui);
+  border-radius: 0;
+}
+:root[data-system='android'] :is(.find-items, .find-empty) button:active,
+:root[data-system='android'] button.find-proposal:active {
+  opacity: 0.56;
+}
+:root[data-system='android'] :is(.find-items, .find-empty) button > svg,
+:root[data-system='android'] button.find-proposal > svg {
+  width: 21px;
+  height: 21px;
+  stroke-width: 1.65;
+  flex: none;
+}
+:root[data-system='android'] :is(.find-items, .find-empty) button > svg:last-child,
+:root[data-system='android'] button.find-proposal > svg:last-child {
+  margin-left: auto;
+  color: var(--shelf-secondary);
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.9;
+}
+:root[data-system='android'] .find-items button {
+  position: relative;
+  padding: 15px 0;
+  gap: 12px;
+}
+:root[data-system='android'] .find-items button + button:before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 33px;
+  background: var(--shelf-fine);
+  height: var(--rule);
+}
+:root[data-system='android'] .find-items button span {
+  min-width: 0;
+  display: block;
+}
+:root[data-system='android'] .find-items button strong {
+  display: block;
+  font: 550 17px/1.32 var(--ui);
+  color: var(--fg);
+}
+:root[data-system='android'] .find-items button small {
+  display: block;
+  font: 400 14px/1.5 var(--ui);
+  margin-top: 4px;
+  color: var(--shelf-secondary);
+}
+:root[data-system='android'] .find-none {
+  text-align: center;
+  padding: 54px 0 26px;
+  line-height: 1.5;
+}
+.find-none > svg {
+  width: 35px;
+  height: 35px;
+  stroke-width: 1.4;
+  color: var(--shelf-secondary);
+}
+.find-none strong {
+  display: block;
+  font-size: 19px;
+  margin: 11px 0 6px;
+}
+.find-none p {
+  margin: 0;
+  color: var(--shelf-secondary);
+  font-size: 15px;
+}
+.find-none button {
+  min-height: 46px;
+  font-weight: 550;
+}
+:root[data-system='android'] .app .find-caption,
+:root[data-system='android'] .find-empty h2 {
+  font: 700 21px/1.4 var(--ui);
+  margin: 21px 0 13px;
+  text-align: left;
+}
+:root[data-system='android'] .app .find-caption small {
+  margin-left: 9px;
+  font: 400 14px/1.3 var(--ui);
+  color: var(--shelf-secondary);
+}
+:root[data-system='android'] button.find-proposal span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+:root[data-system='android'] .find-empty button,
+:root[data-system='android'] button.find-proposal {
+  border-bottom: var(--rule) solid var(--shelf-fine);
+}
+:root[data-system='android'] .app .shelf-search {
+  margin-bottom: 6px;
+}
+:root[data-system='android'] .sheet .look-reading {
+  display: flex;
+  padding-block: 4px 8px;
+  justify-content: space-around;
+  border-bottom: var(--rule) solid var(--shelf-fine);
+}
+:root[data-system='android'] .look-reading button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  flex: 1;
+  justify-content: center;
+  font: 500 15px/1.4 var(--ui);
+}
+.look-reading svg {
+  width: 15px;
+  height: 15px;
+  transform: rotate(-90deg);
+  color: var(--shelf-secondary);
+}
+:root[data-system='android'] dialog.sheet[data-kind='import'] .sheet-body .phone-file + .phone-file {
+  margin-top: 0;
+}
+:root[data-system='android'] .app .empty .text-btn {
+  color: var(--fg);
+  font-weight: 550;
+  min-height: 44px;
+}
+:root[data-system='android'] .app .empty .secondary {
+  background: none;
+  font-weight: 550;
+  min-height: 44px;
+  color: var(--fg);
+}
+:root[data-system='android'] .sheet-body .phone-file small {
+  line-height: 1.45;
+}
+:root[data-system='android'] .find-topics > nav {
+  margin: 0;
+}
+@media (max-width: 355px) {
+  :root[data-system='android'] .find-topics > nav button {
+    font-size: 14px;
+  }
+  :root[data-system='android'] .find-items button {
+    gap: 9px;
+  }
+  :root[data-system='android'] .find-items button small {
+    font-size: 13.5px;
+  }
+}
+
+:root[data-system='android'] .sheet .guide-books button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 50px;
+  padding: 10px 0;
+  border-bottom: var(--rule) solid var(--shelf-fine);
+  font: 500 16px/1.4 var(--ui);
+  text-align: left;
+}
+.guide-books button:active {
+  opacity: 0.55;
+}
+:root[data-system='android'] .sheet .guide-books button > .cover {
+  flex: none;
+  width: 39px;
+  height: 57px;
+  border-radius: 2px 5px 5px 2px;
+  overflow: hidden;
+}
+.guide-books button > span {
+  flex: 1;
+  min-width: 0;
+}
+.guide-books strong,
+.guide-books small {
+  display: block;
+}
+.guide-books small {
+  color: var(--shelf-secondary);
+  margin-top: 3px;
+  font-size: 14px;
+}
+.guide-books button > svg:last-child {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-left: auto;
+  color: var(--shelf-secondary);
+}
+.guide-books .find-none button {
+  justify-content: center;
+}
+:root[data-system='android'] .sheet .organize .bulk-reset {
+  min-height: 44px;
+  display: block;
+  font: 500 16px var(--ui);
+}
+:root[data-system='android'] .sheet .look-reset {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+:root[data-system='android'] .sheet .look-reset button {
+  min-height: 44px;
+  font: 500 16px var(--ui);
+  color: var(--fg);
+}
+:root[data-system='android'] .sheet .look-reset button.warn {
+  color: var(--destructive);
+}
+:root[data-system='android'] .app .find-proposal span {
+  font-weight: 500;
+}
+:root[data-system='android'] .sheet .find-input input:focus-visible {
+  outline: 0 !important;
+}
+:root[data-system='android'] dialog.sheet[data-kind='feature-guide'] .find-input {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: linear-gradient(var(--phone-fill), var(--phone-fill)), var(--phone-paper);
+  box-shadow:
+    0 -9px 0 9px var(--phone-paper),
+    0 0 0 6px var(--phone-paper);
+}

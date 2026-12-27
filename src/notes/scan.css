@@ -1,0 +1,85 @@
+.scan-page {
+  display: grid;
+  gap: 14px;
+  color: var(--fg);
+  text-align: left;
+}
+.scan-page p {
+  font: 400 14px/1.5 var(--ui);
+  color: var(--phone-sub);
+  margin: 0;
+}
+.scan-page canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 25vh;
+  margin: auto;
+  border-radius: 6px;
+}
+.scan-page textarea,
+.scan-page select {
+  background: var(--phone-fill);
+  color: inherit;
+  width: 100%;
+  font: 400 16px/1.55 var(--ui);
+  padding: 12px;
+  border-radius: 15px;
+  min-height: 46px;
+  border: 0;
+}
+.scan-page .pdf-scan-mode {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 400 16px/1.5 var(--ui);
+}
+.scan-page .pdf-scan-mode span {
+  flex: none;
+}
+.scan-page .pdf-scan-mode select {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  text-align: end;
+  padding: 0;
+  background: none;
+}
+.scan-page .pdf-scan-tools,
+.scan-page .pdf-scan-tools button,
+.scan-page .pdf-scan-tools label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 42px;
+  font: 400 15px/1.4 var(--ui);
+}
+.scan-page .pdf-scan-tools {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-block: -10px -5px;
+}
+.scan-page .pdf-scan-tools button {
+  color: var(--primary);
+}
+.scan-page .pdf-scan-tools label {
+  margin: 0;
+  justify-content: flex-end;
+}
+.scan-page .pdf-undo-scan {
+  color: var(--primary);
+  font: 400 15px/1.4 var(--ui);
+  min-height: 44px;
+}
+.scan-page > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: flex-end;
+}
+.scan-page > div button {
+  min-height: 44px;
+  white-space: nowrap;
+  flex: 1;
+  padding: 0 10px;
+  font-size: 16px;
+}

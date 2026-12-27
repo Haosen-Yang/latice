@@ -1,0 +1,24 @@
+《山海经》简体横排本
+底本由中文维基文库贡献者整理，原著属公有领域。
+https://zh.wikisource.org/wiki/山海經
+latice 保留正文，去除注文、异文提示和网页导航，以 OpenCC 转为简体。篇序沿用应用旧版。
+本书整理及改编内容以知识共享署名—相同方式共享 4.0 国际许可协议（CC BY-SA 4.0）发布。
+https://creativecommons.org/licenses/by-sa/4.0/
+南山經　https://zh.wikisource.org/w/index.php?title=山海經/南山經&oldid=2650929
+西山經　https://zh.wikisource.org/w/index.php?title=山海經/西山經&oldid=2650930
+北山經　https://zh.wikisource.org/w/index.php?title=山海經/北山經&oldid=442532
+東山經　https://zh.wikisource.org/w/index.php?title=山海經/東山經&oldid=310474
+中山經　https://zh.wikisource.org/w/index.php?title=山海經/中山經&oldid=8736800
+海外南經　https://zh.wikisource.org/w/index.php?title=山海經/海外南經&oldid=310700
+海外西經　https://zh.wikisource.org/w/index.php?title=山海經/海外西經&oldid=427605
+海外北經　https://zh.wikisource.org/w/index.php?title=山海經/海外北經&oldid=442531
+海外東經　https://zh.wikisource.org/w/index.php?title=山海經/海外東經&oldid=427604
+海內南經　https://zh.wikisource.org/w/index.php?title=山海經/海內南經&oldid=311574
+大荒南經　https://zh.wikisource.org/w/index.php?title=山海經/大荒南經&oldid=313874
+海內西經　https://zh.wikisource.org/w/index.php?title=山海經/海內西經&oldid=311596
+海內北經　https://zh.wikisource.org/w/index.php?title=山海經/海內北經&oldid=1161063
+海內東經　https://zh.wikisource.org/w/index.php?title=山海經/海內東經&oldid=12386685
+大荒東經　https://zh.wikisource.org/w/index.php?title=山海經/大荒東經&oldid=331930
+大荒西經　https://zh.wikisource.org/w/index.php?title=山海經/大荒西經&oldid=313887
+大荒北經　https://zh.wikisource.org/w/index.php?title=山海經/大荒北經&oldid=316477
+海內經　https://zh.wikisource.org/w/index.php?title=山海經/海內經&oldid=2642240

@@ -1,0 +1,95 @@
+.jn-search {
+  font: 400 16px/1.45 var(--ui);
+  color: var(--fg);
+}
+.jn-search label,
+.jn-search button,
+.jn-search-row,
+.jn-scan-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.jn-search label,
+.jn-search textarea {
+  background: var(--soft-fill);
+  color: var(--fg);
+  padding: 8px 12px;
+  border-radius: 13px;
+}
+.jn-search input,
+.jn-search textarea {
+  width: 100%;
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  font: 400 16px/1.5 var(--ui);
+  color: var(--fg);
+}
+.jn-search input {
+  background: transparent;
+}
+.jn-search textarea {
+  resize: vertical;
+  display: block;
+}
+.jn-search button {
+  min-height: 44px;
+  font-size: 15px;
+  color: var(--action);
+}
+.jn-search h3 {
+  font-size: 17px;
+  font-weight: 600;
+  margin: 16px 0 9px;
+}
+.jn-search .jn-scan-buttons {
+  justify-content: space-between;
+}
+.jn-search p,
+.jn-search small {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.5;
+  margin: 0;
+}
+.jn-search .jn-search-row {
+  padding: 7px 0;
+  border-bottom: var(--rule) solid var(--hair);
+}
+.jn-search button:disabled {
+  opacity: 0.4;
+}
+.jn-search-row button:first-child {
+  min-width: 0;
+  flex: 1;
+  text-align: start;
+  color: var(--fg);
+  font-size: 16px;
+}
+.jn-search-row button:last-child {
+  width: 42px;
+  justify-content: center;
+}
+.jn-search-row span {
+  flex: 1;
+  min-width: 0;
+}
+.jn-search-row small {
+  display: block;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.jn-search .jn-forget {
+  margin: 12px auto;
+  color: var(--muted);
+}
+.scan-page .jn-learn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  font-size: 15px;
+}

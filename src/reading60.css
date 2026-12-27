@@ -1,0 +1,470 @@
+.han-sheet {
+  --han-face: 'Noto Serif SC', 'Latice Han Serif', 'Latice Han Extended', serif;
+  padding-block: 0 12px;
+  font: 400 16px/1.6 var(--ui);
+  color: var(--fg);
+  overflow-wrap: anywhere;
+}
+.han-sheet small,
+.han-sheet details,
+.han-translation {
+  color: var(--phone-sub);
+}
+.han-strip,
+.han-line,
+.han-forms,
+.han-versions,
+.han-examples > button {
+  display: flex;
+  align-items: center;
+}
+.han-strip {
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  gap: 4px;
+  padding-bottom: 10px;
+}
+.han-sheet button {
+  padding: 0;
+  min-height: 44px;
+}
+.han-strip button,
+.han-forms button {
+  font: 400 21px/1 var(--han-face);
+  border-radius: 50%;
+  width: 44px;
+  flex: none;
+}
+.han-strip button[aria-pressed='true'] {
+  color: var(--phone-paper);
+  background: var(--fg);
+}
+.han-line {
+  min-height: 80px;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+.han-line strong {
+  font: 400 58px/1.2 var(--han-face);
+  flex: none;
+  align-self: flex-start;
+}
+.han-line b {
+  font: 500 20px/1.4 var(--ui);
+  display: block;
+}
+.han-line small {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.han-word {
+  padding-block: 6px 14px;
+  margin-block-end: 16px;
+  border-bottom: 1px solid var(--phone-rule);
+}
+.word-heading {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.word-heading strong {
+  display: block;
+  font: 400 30px/1.38 var(--han-face);
+}
+.word-heading > div > div {
+  font: 500 17px/1.45 var(--ui);
+}
+.han-senses > small {
+  display: block;
+  font: 400 12px/1.65 var(--ui);
+  margin: 3px 0 9px;
+}
+.han-senses > details summary {
+  color: var(--accent, var(--fg));
+  font-size: 15px;
+}
+.han-senses > details p {
+  color: var(--fg);
+}
+.han-line button,
+.word-heading button {
+  display: grid;
+  place-items: center;
+  margin-left: auto;
+  flex: none;
+  width: 44px;
+  border-radius: 50%;
+  background: var(--phone-fill);
+}
+.han-sheet :is(p, blockquote) {
+  user-select: text;
+  -webkit-user-select: text;
+  white-space: pre-line;
+  margin: 0 0 10px;
+}
+.han-sheet p.han-old {
+  font: 400 17px/1.7 var(--han-face);
+}
+.han-translation {
+  font-size: 15px;
+}
+.han-forms {
+  flex-wrap: wrap;
+  margin: 8px auto;
+}
+.han-forms small {
+  margin-right: 8px;
+}
+.han-versions {
+  border-top: 1px solid var(--phone-rule);
+  padding: 4px 0;
+  gap: 6px;
+  margin-top: 16px;
+  color: var(--phone-sub);
+}
+.han-versions > button,
+.han-examples > button {
+  display: inline-flex;
+  align-items: center;
+  font-size: 15px;
+  min-width: 46px;
+  justify-content: center;
+}
+.han-versions > button[aria-pressed='true'] {
+  font-weight: 600;
+  color: var(--fg);
+}
+.han-versions > button:last-child {
+  margin-left: auto;
+}
+.han-sheet blockquote {
+  max-height: 9.5em;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--fg);
+  font: 400 18px/1.8 var(--han-face);
+  padding: 0;
+  border: none;
+}
+.han-examples {
+  border-top: 1px solid var(--phone-rule);
+}
+.han-examples > button {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 9px;
+  text-align: left;
+  min-height: 51px;
+}
+.han-examples > button svg:last-child {
+  margin-left: auto;
+  color: var(--phone-sub);
+}
+.han-examples > button[aria-expanded='true'] svg:last-child {
+  transform: rotate(90deg);
+}
+.han-examples .han-hit {
+  display: block;
+  border-bottom: 1px solid var(--phone-rule);
+  padding: 10px 0;
+  line-height: 1.7;
+}
+.han-hit small {
+  display: block;
+}
+.han-hit mark {
+  color: inherit;
+  background: #eca5484f;
+}
+.han-sheet summary {
+  font: 400 13px/44px var(--ui);
+  cursor: pointer;
+}
+.han-sheet details p {
+  font: 400 13px/1.55 var(--ui);
+}
+.han-sheet > span[role='status']:not(:empty) {
+  position: sticky;
+  display: block;
+  bottom: 0;
+  padding: 8px 12px;
+  margin: auto;
+  width: max-content;
+  background: var(--fg);
+  color: var(--phone-paper);
+  border-radius: 20px;
+  font-size: 13px;
+}
+:root[data-system='android'] .reader .selection-bar.excerpt-actions:has(button:nth-child(6)) button {
+  min-width: 36px;
+  padding-inline: 3px;
+  font-size: 14px;
+}
+@media (max-width: 345px) {
+  :root[data-system='android'] .reader .selection-bar.excerpt-actions:has(button:nth-child(6)) button {
+    font-size: 13px;
+    min-width: 32px;
+    gap: 3px;
+  }
+}
+.reader .read-area[data-stylus] {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.reader .read-ink-sheet,
+.reader .read-ink-preview {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.reader .read-ink-sheet {
+  z-index: 4;
+}
+.reader .read-ink-sheet[data-manual='true'] {
+  touch-action: none;
+  pointer-events: auto;
+  user-select: none;
+}
+.reader .read-ink-tools {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  bottom: calc(18px + var(--safe-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  max-width: calc(100% - 16px);
+  border-radius: 30px;
+  font: 500 15px/1 var(--ui);
+  color: var(--fg);
+  background: var(--phone-paper);
+  box-shadow:
+    0 3px 24px #0002,
+    0 0 0 1px #8882;
+  touch-action: none;
+}
+.reader .read-ink-tools button {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  height: 43px;
+  width: 43px;
+  aspect-ratio: 1;
+  padding: 0;
+  color: inherit;
+  border-radius: 50%;
+}
+.reader .read-ink-tools i {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #8885;
+}
+.reader .read-ink-tools svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.7;
+}
+.reader .read-ink-tools button[aria-pressed='true'] {
+  background: var(--phone-fill);
+}
+.reader .read-ink-tools button[aria-label='保存原页手写'] {
+  color: var(--phone-paper);
+  background: var(--fg);
+}
+.reader .read-ink-tools button:disabled {
+  opacity: 0.35;
+}
+.reader .read-ink-tools[aria-busy='true'] button {
+  pointer-events: none;
+}
+.study-pad .pad-composer .pad-citations {
+  display: block;
+  overflow: auto;
+  max-height: clamp(64px, 14vh, 206px);
+  overscroll-behavior: contain;
+}
+.study-pad .pad-composer .pad-citations blockquote {
+  position: relative;
+  display: flex;
+  gap: 6px;
+  align-items: start;
+  justify-content: space-between;
+  padding: 0 0 0 10px;
+  margin: 6px 0;
+  max-height: none;
+}
+.study-pad .pad-composer .pad-citations .pad-open-source {
+  position: static;
+  display: block;
+  flex: 1;
+  text-align: start;
+  background: none;
+  border-radius: 0;
+  min-width: 0;
+  width: auto;
+  min-height: 40px;
+  height: auto;
+  color: inherit;
+  line-height: 1.5;
+  padding: 3px 0;
+  font: inherit;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.study-pad .pad-composer .pad-citations .pad-open-source small {
+  font: 500 12px/1.6 var(--ui);
+  display: block;
+}
+.study-pad .pad-composer .pad-citations .pad-open-source span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.study-pad .pad-composer .pad-citations .pad-open-source + button {
+  position: static;
+  align-self: center;
+  flex: none;
+  height: 40px;
+  width: 38px;
+  transform: none;
+}
+.study-pad .pad-composer .pad-citations button:active {
+  opacity: 0.55;
+}
+.study-tools > button .study-description {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  align-items: start;
+  justify-content: center;
+  gap: 3px;
+  padding-block: 11px;
+}
+.study-tools > button .study-description small {
+  margin: 0;
+  max-width: none;
+  color: var(--phone-sub);
+  font: 400 13px/1.42 var(--ui);
+  white-space: normal;
+}
+:root[data-system='android'] .reader .reading-bars .rbar-title strong {
+  font: 600 16px/1.3 var(--ui);
+  letter-spacing: 0;
+  text-shadow: none;
+}
+:root[data-system='android'] .reader .reading-bars .rbar-sub {
+  font: 400 12px/1.45 var(--ui);
+  font-variant-numeric: tabular-nums;
+}
+.reader .read-ink-tools button:active {
+  background: var(--phone-fill);
+}
+.reader .read-ink-tools {
+  bottom: max(16px, calc(8px + env(safe-area-inset-bottom)), calc(8px + var(--safe-bottom, 0px)));
+}
+@media (max-height: 450px) {
+  .reader .read-ink-tools {
+    bottom: 8px;
+  }
+}
+@media (max-width: 340px) {
+  :root[data-system='android'] .reader .pick-sentence span {
+    font-size: 13px;
+    margin-inline: 4px;
+    padding-right: 6px;
+  }
+  :root[data-system='android'] .reader .pick-sentence button {
+    font-size: 14px;
+    min-width: 0;
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 310px) {
+  .reader .read-ink-tools button {
+    width: calc((100vw - 34px) / 7);
+    height: 40px;
+  }
+}
+.reader .read-ink-tools[data-top='true'] {
+  bottom: auto;
+  top: max(12px, calc(8px + env(safe-area-inset-top)), calc(8px + var(--safe-top, 0px)));
+}
+.reader .read-ink-tools > button {
+  width: min(44px, calc((100vw - 36px) / 7));
+  height: min(44px, calc((100vw - 36px) / 7));
+  transition: background-color 0.14s ease;
+}
+.reader .read-ink-tools button[aria-expanded='true'] {
+  background: var(--phone-fill);
+}
+.reader .ink-options {
+  position: absolute;
+  bottom: calc(100% + 9px);
+  width: min(288px, calc(100vw - 24px));
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 10px;
+  border-radius: 24px;
+  background: var(--phone-paper);
+  box-shadow:
+    0 6px 30px #0002,
+    0 0 0 1px #8882;
+}
+.reader .read-ink-tools[data-top='true'] .ink-options {
+  bottom: auto;
+  top: calc(100% + 9px);
+}
+.reader .ink-options.ink-erase-range {
+  display: flex;
+  width: auto;
+  gap: 2px;
+  padding: 4px;
+}
+.reader .ink-erase-range button {
+  width: auto;
+  min-width: 96px;
+  aspect-ratio: auto;
+  border-radius: 20px;
+  font-size: 14px;
+}
+.reader .ink-options button:not([aria-pressed]) {
+  aspect-ratio: auto;
+}
+.reader .ink-options > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.reader .ink-options > div + div {
+  margin-block: 3px 2px;
+  padding-top: 6px;
+  border-top: 1px solid var(--phone-rule);
+}
+.reader .ink-options button[aria-pressed='true'] i {
+  outline: 1.5px solid var(--fg);
+  outline-offset: 3px;
+}
+.reader .ink-options button span {
+  background: currentColor;
+  width: 23px;
+  border-radius: 8px;
+}
+.reader .ink-options button:not([aria-pressed]) {
+  width: auto;
+  padding-inline: 9px;
+  margin-left: auto;
+  font: 500 14px/1 var(--ui);
+  color: var(--accent, var(--fg));
+  border-radius: 15px;
+}

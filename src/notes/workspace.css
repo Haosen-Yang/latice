@@ -1,0 +1,358 @@
+/* Notebook lists share the segmented filter above the feed on small screens. */
+.nb-side {
+  display: none;
+}
+.nb-browse,
+.nb-current button,
+.nb-batch,
+.nb-batch button,
+.nb-meta,
+.nb-create,
+.nb-rows button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.nb-browse,
+.nb-current button,
+.nb-batch button {
+  min-height: 44px;
+  max-width: 100%;
+  color: var(--action);
+  font-size: 15px;
+}
+.nb-browse {
+  margin-inline: 3px;
+  max-width: calc(100% - 6px);
+}
+.nb-browse svg,
+.nb-batch svg,
+.nb-rows svg,
+.nb-create svg,
+.nb-meta svg {
+  flex: none;
+  stroke-width: 1.75;
+}
+.nb-side,
+.nb-rows {
+  min-width: 0;
+}
+.nb-side {
+  margin-top: 14px;
+  border-top: 1px solid var(--hair);
+  padding-top: 14px;
+}
+.nb-rows {
+  display: grid;
+  gap: 3px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.nb-side h4,
+dialog[data-kind='note-folders'] h4 {
+  color: var(--muted);
+  margin: 22px 13px 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.nb-rows button {
+  position: relative;
+  min-height: 44px;
+  gap: 12px;
+  font-size: 16px;
+  border-radius: var(--inset-radius);
+  corner-shape: var(--curve);
+  padding-inline: 13px;
+  text-align: left;
+  line-height: 1.35;
+  color: var(--fg);
+}
+.nb-rows button small,
+.nb-rows button span + svg {
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+}
+.nb-rows small {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.nb-rows button svg {
+  width: 20px;
+  height: 20px;
+  color: var(--action);
+}
+.nb-current button {
+  padding: 0 5px;
+}
+.nb-current button svg {
+  flex: none;
+}
+.nb-caption {
+  margin: 12px 13px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.nb-create {
+  background: var(--control);
+  color: var(--action);
+  padding-inline: 14px 4px;
+  border-radius: var(--inset-radius);
+  corner-shape: var(--curve);
+  margin-bottom: 20px;
+}
+.nb-create input {
+  color: var(--fg);
+  background: none;
+  border: 0;
+  min-width: 0;
+  flex: 1;
+  padding: 0;
+  font-size: 16px;
+  min-height: 44px;
+}
+.nb-create button {
+  min-height: 48px;
+  min-width: 56px;
+  font-size: 16px;
+  font-weight: 550;
+}
+.sheet[data-kind='note-folders'] .nb-rows {
+  border-radius: var(--menu-radius);
+  corner-shape: var(--curve);
+  background: var(--cell, var(--pane));
+  overflow: hidden;
+  gap: 0;
+  margin-block: 8px 12px;
+}
+.sheet[data-kind='note-folders'] .nb-rows button {
+  border-radius: 0;
+  min-height: 50px;
+  outline-offset: -3px;
+}
+.sheet[data-kind='note-folders'] .nb-rows button[aria-pressed='true'] {
+  color: var(--action);
+  font-weight: 600;
+  background: var(--control);
+}
+.sheet[data-kind='note-folders'] .nb-rows button + button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  inset-inline: 45px 0;
+  height: 1px;
+  background: var(--hair);
+}
+.nb-batch {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  padding: 4px 10px;
+  background: var(--cell, var(--pane));
+  border-radius: var(--menu-radius);
+  corner-shape: var(--curve);
+  margin-bottom: 8px;
+}
+.nb-batch > span {
+  margin-inline-end: auto;
+  color: var(--muted);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.nb-batch button {
+  gap: 5px;
+  justify-content: center;
+  padding-inline: 3px;
+}
+.nb-batch svg {
+  width: 18px;
+  height: 18px;
+}
+.nb-batch button.nb-warning,
+.nb-rows button.nb-warning,
+.nb-warning svg {
+  color: light-dark(#c12d26, #ff716a);
+}
+.nb-meta {
+  grid-column: 2;
+  color: var(--muted);
+  font-size: 13px;
+  gap: 14px;
+}
+.nb-meta svg {
+  vertical-align: -2px;
+}
+.nb-meta small {
+  white-space: nowrap;
+  font-size: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.nb-photos {
+  margin: -4px 16px 0 54px;
+  padding-bottom: 12px;
+}
+.mk-content[data-clickable='true'] {
+  cursor: pointer;
+}
+.mk-content .mk-heading {
+  text-align: start;
+  font-weight: 600;
+}
+.mk-content .mk-heading:disabled {
+  opacity: 1;
+  color: inherit;
+  cursor: default;
+}
+.mk-content[data-selected='true'] .mk-symbol {
+  fill: var(--action);
+  stroke: var(--cell, var(--pane));
+  border-radius: 50%;
+  outline: 1.5px solid var(--action);
+  outline-offset: -2px;
+}
+.mk-content[data-selected='false'] .mk-symbol {
+  color: var(--muted);
+}
+.mk-entry[data-selected] .mk-content .mk-info {
+  margin-inline-end: 0;
+}
+.mk-entry[data-editing='true'] .mk-content .mk-info {
+  margin-inline-end: 0;
+}
+.mk-editor-tools button.nb-pin {
+  height: 44px;
+  width: 44px;
+  color: var(--muted);
+}
+.mk-editor-tools button.nb-pin[aria-pressed='true'] {
+  color: var(--action);
+}
+.mk-entry > p.error {
+  padding: 8px 16px;
+}
+.mk-list .mk-entry:has(.nl-relations) .mk-more,
+.mk-list .mk-entry:has(.nb-photos) .mk-more {
+  margin-top: 0;
+}
+.mk-list .mk-entry .writing {
+  margin-bottom: 8px;
+}
+@media (hover: hover) {
+  .nb-rows button:hover {
+    background: var(--hover);
+  }
+  .mk-content[data-clickable='true']:hover .mk-heading {
+    color: var(--action);
+  }
+}
+@container notes (min-width:800px) {
+  .nb-side {
+    display: block;
+  }
+  .nb-browse {
+    display: none;
+  }
+  .nb-side .nb-caption {
+    display: none;
+  }
+}
+@container notes (width < 800px) {
+  .mk-organisation {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 12px;
+  }
+  .mk-filters {
+    grid-column: 1/-1;
+  }
+  .nb-browse {
+    max-width: 42cqw;
+    gap: 6px;
+    font-size: 14px;
+  }
+  .mk-tags {
+    margin-top: 0;
+    gap: 12px;
+  }
+  .nb-current {
+    display: none;
+  }
+  .mk-organisation:has(.nb-browse:first-child) {
+    display: block;
+  }
+}
+@container notes (max-width:590px) {
+  .nb-photos {
+    margin-inline: 42px 12px;
+  }
+  .mk-editor-tools {
+    gap: 6px;
+  }
+  .nb-batch {
+    gap: 0 7px;
+  }
+  .nb-batch button {
+    font-size: 14px;
+  }
+}
+@container notes (max-width:380px) {
+  .nb-batch button svg {
+    display: none;
+  }
+  .nb-batch {
+    padding-inline: 5px;
+  }
+  .nb-browse {
+    max-width: 46cqw;
+  }
+  .nb-browse > svg:first-child {
+    display: none;
+  }
+  .mk-editor-tools {
+    gap: 1px;
+  }
+  .mk-list .mk-actions .mk-colors {
+    justify-content: space-between;
+  }
+}
+
+.nb-destination {
+  margin-block: 0 10px;
+  gap: 6px;
+}
+.nb-smart button:first-child[aria-pressed='true'],
+.nb-side .nb-smart button:first-child {
+  display: none;
+}
+.mk-tags button:first-child[aria-pressed='true'] {
+  display: none;
+}
+.nb-side .nb-rows button[aria-pressed='true'] {
+  color: var(--action);
+  background: color-mix(in srgb, var(--action) 8%, transparent);
+}
+.nb-rows button:disabled {
+  opacity: 0.48;
+}
+
+/* A landscape phone can have only a few text lines above the software keyboard. */
+@media (max-height: 500px) {
+  :root[data-keyboard] .sheet .quick-note {
+    display: flex;
+    flex-direction: column;
+  }
+  :root[data-keyboard] .sheet .quick-note > textarea.field {
+    order: -1;
+    flex: none;
+    max-height: max(44px, calc(var(--key-height) - 84px));
+    min-height: 44px;
+  }
+}
+
+.quick-note .nb-switch {
+  min-height: 44px;
+  color: var(--action);
+  font-size: 15px;
+}

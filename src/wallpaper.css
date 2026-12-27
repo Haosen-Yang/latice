@@ -1,0 +1,200 @@
+:root[data-system='android'] .app[data-library-view] {
+  isolation: isolate;
+}
+.shelf-wallpaper {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: -2;
+  user-select: none;
+  contain: strict;
+}
+:is(.shelf-wallpaper, .wallpaper-preview) > img {
+  display: block;
+  position: absolute;
+  inset: calc(var(--wallpaper-blur) * -2);
+  width: calc(100% + var(--wallpaper-blur) * 4);
+  height: calc(100% + var(--wallpaper-blur) * 4);
+  object-fit: cover;
+  object-position: var(--wallpaper-position) var(--wallpaper-position);
+  opacity: var(--wallpaper-alpha);
+  filter: blur(var(--wallpaper-blur));
+  pointer-events: none;
+}
+:root[data-mode='dark'] :is(.shelf-wallpaper, .wallpaper-preview) > img {
+  opacity: calc(var(--wallpaper-alpha) * 0.77);
+}
+:root[data-system='android'] .app:has(> .shelf-wallpaper) {
+  --muted: color-mix(in srgb, var(--fg) 81%, var(--bg));
+  --phone-sub: var(--muted);
+}
+:root[data-system='android'] .sheet .wallpaper-settings {
+  margin: 0;
+  border-top: var(--rule) solid var(--phone-rule);
+}
+:root[data-system='android'] .wallpaper-settings .wallpaper-row {
+  display: flex;
+  width: 100%;
+  text-align: left;
+  gap: 8px;
+  min-height: 56px;
+  align-items: center;
+  font: 600 18px/1.4 var(--ui);
+  color: var(--fg);
+  padding: 0;
+}
+.wallpaper-row svg:first-child {
+  height: 21px;
+  width: 21px;
+  stroke-width: 1.7;
+}
+.wallpaper-row svg:last-child {
+  height: 17px;
+  width: 17px;
+  color: var(--phone-sub);
+}
+.wallpaper-row span {
+  margin-left: auto;
+  font: 400 16px/1.4 var(--ui);
+  color: var(--phone-sub);
+}
+.wallpaper-preview {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 134px;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  cursor: grab;
+  padding: 13px 18px;
+  margin: 4px 0 8px;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 var(--rule) var(--phone-rule);
+  border-radius: 19px;
+  corner-shape: var(--curve);
+}
+.wallpaper-preview > img {
+  z-index: -1;
+}
+.wallpaper-preview > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  white-space: nowrap;
+  margin-right: auto;
+}
+.wallpaper-preview strong {
+  font: 700 22px/1.4 var(--ui);
+}
+.wallpaper-preview > div span {
+  color: var(--phone-sub);
+  font: 400 14px/1.5 var(--ui);
+}
+:root[data-system='android'] .wallpaper-preview .cover {
+  width: clamp(48px, 16vw, 64px);
+  aspect-ratio: 2/3;
+  height: auto;
+  flex: none;
+  box-shadow: 0 2px 6px #0002;
+  overflow: hidden;
+}
+:root[data-system='android'] .wallpaper-preview .cover .binding b {
+  font-size: 10px;
+}
+.wallpaper-range {
+  display: grid;
+  grid-template-columns: 4em minmax(0, 1fr) 46px;
+  align-items: center;
+  min-height: 49px;
+  gap: 12px;
+  font: 400 16px/1.4 var(--ui);
+}
+.wallpaper-range input[type='range'] {
+  min-width: 0;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  appearance: none;
+  color: var(--fg);
+  background: none;
+}
+.wallpaper-range input[type='range']::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(
+    to right,
+    var(--fg) var(--wallpaper-progress),
+    var(--phone-rule) var(--wallpaper-progress)
+  );
+}
+.wallpaper-range input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  height: 23px;
+  width: 23px;
+  border-radius: 50%;
+  margin-top: -9.5px;
+  background: white;
+  box-shadow:
+    0 1px 5px #0608182a,
+    0 0 0 0.5px #11131d0e;
+}
+.wallpaper-range input[type='range']:focus-visible {
+  outline: none;
+}
+.wallpaper-range input[type='range']:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--action);
+  outline-offset: 1px;
+}
+.wallpaper-range output {
+  min-width: 46px;
+  text-align: right;
+  color: var(--phone-sub);
+  font: 500 14px/1.5 var(--ui);
+  font-variant-numeric: tabular-nums;
+}
+.wallpaper-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: var(--rule) solid var(--phone-rule);
+  margin-top: 6px;
+}
+.wallpaper-actions button {
+  padding: 0;
+  color: var(--fg);
+}
+:root[data-system='android'] .sheet .wallpaper-settings .hint {
+  margin: 6px 0 12px;
+  font: 400 14px/1.5 var(--ui);
+  color: var(--phone-sub);
+}
+.wallpaper-preview > * {
+  pointer-events: none;
+}
+.wallpaper-preview:active {
+  cursor: grabbing;
+}
+.wallpaper-actions .wallpaper-remove {
+  color: var(--destructive);
+}
+.wallpaper-actions button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 45px;
+  font: 400 16px/1.4 var(--ui);
+}
+.wallpaper-actions svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.7;
+}
+:root[data-system='android'] .sheet .wallpaper-settings [role='alert'] {
+  font-size: 15px;
+  color: var(--destructive);
+}

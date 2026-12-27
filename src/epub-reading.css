@@ -1,0 +1,467 @@
+.flow:where(:not([data-custom-layout])) [data-epub-style~='center'] {
+  text-align: center;
+}
+.flow:where(:not([data-custom-layout])) [data-epub-style~='right'] {
+  text-align: right;
+}
+.flow:where(:not([data-custom-layout])) [data-epub-style~='end'] {
+  text-align: end;
+}
+.flow.indent:where(:not([data-custom-layout]))
+  article
+  p:is(
+    [data-epub-style~='flush'],
+    [data-epub-style~='center'],
+    [data-epub-style~='right'],
+    [data-epub-style~='end']
+  ),
+.flow.indent:where(:not([data-custom-layout]))
+  article
+  :is([data-epub-style~='center'], [data-epub-style~='right'], [data-epub-style~='end'], figcaption)
+  p {
+  text-indent: 0;
+}
+.flow:where(:not([data-custom-layout])) [data-epub-style~='bold'] {
+  font-weight: 600;
+}
+.flow:where(:not([data-custom-layout])) [data-epub-style~='italic'] {
+  font-style: italic;
+}
+.flow:where(:not([data-custom-layout])) [data-epub-style~='underline'] {
+  text-decoration: underline;
+}
+.flow:where(:not([data-custom-layout])) :is([data-epub-style~='super'], [data-epub-style~='sub']) {
+  font-size: 0.76em;
+  vertical-align: super;
+  line-height: 0;
+}
+.flow:where(:not([data-custom-layout])) [data-epub-style~='sub'] {
+  vertical-align: sub;
+}
+.flow:where(:not([data-custom-layout])) img[data-epub-style~='inline-icon'] {
+  display: inline-block;
+  height: 1.1em;
+  width: auto;
+  margin: 0 0.05em;
+  vertical-align: -0.12em;
+}
+.flow:where(:not([data-custom-layout])) article figcaption {
+  margin: 0.5em 0 1em;
+  font-size: 0.88em;
+  line-height: 1.55;
+  text-align: center;
+  opacity: 0.78;
+}
+.flow:where(:not([data-custom-layout])) a[data-footnote='true'] {
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+.flow:where(:not([data-custom-layout]))
+  a[data-footnote='true']:not(
+    :has(sup, img),
+    sup a,
+    [data-epub-style~='super'],
+    [data-epub-style~='super'] a
+  ) {
+  vertical-align: super;
+  font-size: 0.76em;
+  line-height: 0;
+}
+.flow:where(:not([data-custom-layout])) [data-epub-style~='verse'] {
+  white-space: pre-line;
+  text-indent: 0;
+  text-align: start;
+}
+.flow:where(:not([data-custom-layout])) [data-epub-style~='left'],
+.flow:where(:not([data-custom-layout])) [data-epub-style~='start'] {
+  text-align: start;
+}
+.flow:where(:not([data-custom-layout])) [data-epub-style~='small'] {
+  font-size: 0.88em;
+}
+.flow:where(:not([data-custom-layout])) [data-epub-style~='large'] {
+  font-size: 1.18em;
+}
+.flow article :is(p, li, blockquote) {
+  orphans: 2;
+  widows: 2;
+}
+.flow article :is(h1, h2, h3, h4, h5, h6) {
+  break-inside: avoid;
+  break-after: avoid;
+  text-wrap: balance;
+}
+.flow:not([data-vertical]) article :is(p, li, blockquote) {
+  line-break: strict;
+  text-spacing-trim: trim-start;
+}
+.flow article rp {
+  display: none;
+}
+.flow article ruby {
+  ruby-position: over;
+  ruby-align: center;
+}
+.flow article rt {
+  font-size: 0.58em;
+}
+.flow article :is(figure, tr) {
+  break-inside: avoid;
+}
+.flow article p:has(> img:only-child) {
+  text-align: center;
+  text-indent: 0;
+}
+.flow article figure {
+  max-width: 100%;
+  margin-inline: 0;
+}
+.flow article figure img {
+  margin-block: 0.4em;
+}
+.flow article table {
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y pinch-zoom;
+}
+.flow article table :is(th, td) {
+  vertical-align: top;
+  overflow-wrap: break-word;
+}
+.flow article aside[role='doc-footnote'] {
+  font-size: 0.88em;
+}
+@supports (text-wrap: pretty) {
+  .flow article p {
+    text-wrap: pretty;
+  }
+}
+.flow:not([data-custom-layout]) [data-epub-style~='justify'] {
+  text-align: justify;
+}
+.flow:not([data-custom-layout]) [data-epub-style~='regular'] {
+  font-weight: 400;
+}
+.flow:not([data-custom-layout]) [data-epub-style~='roman'] {
+  font-style: normal;
+}
+.flow:not([data-custom-layout]) [data-epub-style~='line-through'] {
+  text-decoration: line-through;
+}
+.flow:not([data-custom-layout]) [data-epub-style~='overline'] {
+  text-decoration: overline;
+}
+.flow:not([data-custom-layout]) [data-epub-style~='emphasis'] {
+  text-emphasis: filled dot;
+  text-emphasis-position: under right;
+}
+.flow:not([data-custom-layout]) [data-epub-style~='ruby-under'] {
+  ruby-position: under;
+}
+.flow:not([data-custom-layout]) [data-epub-style~='combine'] {
+  text-combine-upright: all;
+}
+.flow:not([data-custom-layout]) [data-epub-style~='upright'] {
+  text-orientation: upright;
+}
+.flow article[data-epub-original] [data-epub-style~='break-before'] {
+  break-before: column;
+}
+.flow article[data-epub-original] [data-epub-style~='keep'] {
+  break-inside: avoid;
+}
+.flow:not([data-vertical]) article[data-epub-original] :is(figure, img)[data-epub-style~='float-left'] {
+  float: left;
+  margin: 0.2em 0.8em 0.4em 0;
+  max-width: 48%;
+}
+.flow:not([data-vertical]) article[data-epub-original] :is(figure, img)[data-epub-style~='float-right'] {
+  float: right;
+  margin: 0.2em 0 0.4em 0.8em;
+  max-width: 48%;
+}
+.flow:not([data-vertical]):not([data-epub-direction='horizontal'])
+  article[data-epub-original]
+  :is([data-epub-style~='vertical-rl'], [data-epub-style~='vertical-lr']) {
+  display: inline-block;
+  writing-mode: vertical-rl;
+  max-width: 100%;
+  max-height: 65vh;
+  overflow: auto;
+  vertical-align: top;
+}
+.flow:not([data-vertical]):not([data-epub-direction='horizontal'])
+  article[data-epub-original]
+  [data-epub-style~='vertical-lr'] {
+  writing-mode: vertical-lr;
+}
+.flow article[data-epub-original] tr {
+  break-inside: avoid;
+}
+.flow article[data-epub-original] table :is(td, th) {
+  border-width: 1px;
+  border-color: color-mix(in srgb, currentColor 40%, transparent);
+  padding: 0.44em 0.58em;
+}
+.flow article[data-epub-original] table caption {
+  font-size: 0.94em;
+  line-height: 1.45;
+  margin-bottom: 0.5em;
+}
+.flow article[data-epub-original] th {
+  font-weight: 600;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}
+.flow article[data-epub-original] table tr:nth-child(even) td {
+  background: color-mix(in srgb, currentColor 3%, transparent);
+}
+
+/* A vertical chapter still uses real browser columns. They advance down the
+   inline axis, preserving native text selection, ruby and bookmark offsets. */
+.reader .flow[data-vertical] {
+  height: 100%;
+  box-sizing: border-box;
+  width: 100%;
+}
+.reader .flow[data-pages='true'][data-vertical] {
+  height: calc(100% - 2 * var(--page-inset, 0px));
+  margin-block: var(--page-inset, 0px);
+  padding-block: 0 !important;
+}
+.reader .flow[data-vertical] > article {
+  writing-mode: vertical-rl;
+  direction: ltr;
+  width: 100%;
+  height: 100%;
+  column-count: 1;
+  column-gap: 32px;
+  column-fill: auto;
+  text-orientation: mixed;
+  hanging-punctuation: allow-end;
+  line-break: strict;
+  overflow-wrap: anywhere;
+}
+.reader .flow[data-vertical='vertical-lr'] > article {
+  writing-mode: vertical-lr;
+}
+.reader .flow[data-vertical] article :is(p, li) {
+  margin: 0;
+  margin-block-end: var(--para, 0.65em);
+}
+.reader .flow[data-vertical] article :is(h1, h2, h3, h4, h5, h6) {
+  margin: 0;
+  margin-block-end: 0.85em;
+  text-indent: 0;
+  text-align: start;
+}
+.reader .flow[data-vertical] article ruby:not([data-epub-style~='ruby-under']) {
+  ruby-position: over;
+}
+.reader .flow[data-vertical] article rt {
+  font-size: 0.52em;
+  text-align: center;
+}
+.reader .flow[data-vertical] article :is(blockquote, figure) {
+  margin: 0.75em 0;
+  padding: 0;
+  border: 0;
+}
+.reader .flow[data-vertical] article :is(img, table, pre) {
+  max-height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+  overflow: auto;
+  break-inside: avoid;
+}
+.reader .flow[data-vertical] article :is(table, pre, [data-epub-style~='horizontal-tb']) {
+  writing-mode: horizontal-tb;
+}
+.flow:not([data-custom-layout]) [data-epub-style~='no-autospace'] {
+  text-autospace: no-autospace;
+}
+.flow:not([data-custom-layout]) [data-epub-style~='ruby-start'] {
+  ruby-align: start;
+}
+.flow:not([data-custom-layout]) [data-epub-style~='ruby-space-around'] {
+  ruby-align: space-around;
+}
+.flow:not([data-custom-layout]) [data-epub-style~='ruby-space-between'] {
+  ruby-align: space-between;
+}
+
+/* Keep a short two-line gloss on one leaf, including in vertical text.
+   Longer commentary and non-CJK prose may flow across line and page breaks. */
+.flow:not([data-custom-layout]) article [data-epub-style~='gloss'] {
+  font-size: 0.74em;
+  letter-spacing: 0;
+  font-style: normal;
+  text-indent: 0;
+  white-space: normal;
+}
+.flow:not([data-custom-layout]) article [data-epub-style*='gloss-'] {
+  display: inline-block;
+  text-align: center;
+  text-wrap: balance;
+  line-height: 1.14 !important;
+  font-size: max(11px, 0.59em) !important;
+  letter-spacing: 0 !important;
+  max-inline-size: 96%;
+  vertical-align: middle;
+  text-autospace: no-autospace;
+  break-inside: avoid;
+}
+.flow:not([data-custom-layout]) [data-epub-style~='gloss-2'] {
+  inline-size: 2.16em;
+}
+.flow:not([data-custom-layout]) [data-epub-style~='gloss-3'] {
+  inline-size: 3.16em;
+}
+.flow:not([data-custom-layout]) [data-epub-style~='gloss-4'] {
+  inline-size: 4.16em;
+}
+.flow:not([data-custom-layout]) [data-epub-style~='gloss-5'] {
+  inline-size: 5.16em;
+}
+.flow:not([data-custom-layout]) [data-epub-style~='gloss-6'] {
+  inline-size: 6.16em;
+}
+.flow:not([data-custom-layout]) [data-epub-style~='gloss-7'] {
+  inline-size: 7.16em;
+}
+.flow:not([data-custom-layout]) [data-epub-style~='gloss-8'] {
+  inline-size: 8.16em;
+}
+.flow:not([data-custom-layout]) [data-epub-style~='gloss-9'] {
+  inline-size: 9.16em;
+}
+.flow:not([data-custom-layout]) [data-epub-style~='gloss-10'] {
+  inline-size: 10.16em;
+}
+.flow:not([data-custom-layout]) [data-epub-style~='gloss-11'] {
+  inline-size: 11.16em;
+}
+.flow:not([data-custom-layout]) [data-epub-style~='gloss-12'] {
+  inline-size: 12.16em;
+}
+/* Interlinear notes and two-tier ruby use logical axes. The actual text
+   remains in publisher order for search, spoken text and saved selections. */
+.reader .flow article [data-epub-style~='ruby-grid'] {
+  display: inline-grid;
+  grid-auto-flow: column dense;
+  grid-auto-columns: max-content;
+  grid-template-rows: auto auto auto;
+  line-height: 1.04;
+  letter-spacing: 0;
+  text-indent: 0;
+  text-align: center;
+  text-autospace: no-autospace;
+  vertical-align: middle;
+  white-space: nowrap;
+  break-inside: avoid;
+}
+.flow article [data-epub-style~='ruby-tier'] {
+  display: contents;
+}
+.flow article [data-epub-style~='ruby-fallback'] {
+  display: none;
+}
+.flow article [data-epub-style~='ruby-base'] {
+  grid-row: 2;
+  padding-inline: 0.04em;
+}
+.flow article :is([data-epub-style~='ruby-first'], [data-epub-style~='ruby-second']) {
+  font-size: max(9px, 0.5em);
+  font-weight: normal;
+  line-height: 1.15;
+  text-align: center;
+  padding-inline: 0.08em;
+}
+.flow article [data-epub-style~='ruby-first'],
+.flow article [data-epub-style~='ruby-under'] [data-epub-style~='ruby-second'] {
+  grid-row: 1;
+}
+.flow article [data-epub-style~='ruby-second'],
+.flow article [data-epub-style~='ruby-under'] [data-epub-style~='ruby-first'] {
+  grid-row: 3;
+}
+.flow [data-epub-style~='ruby-span-2'] {
+  grid-column: span 2;
+}
+.flow [data-epub-style~='ruby-span-3'] {
+  grid-column: span 3;
+}
+.flow [data-epub-style~='ruby-span-4'] {
+  grid-column: span 4;
+}
+.flow [data-epub-style~='ruby-span-5'] {
+  grid-column: span 5;
+}
+.flow [data-epub-style~='ruby-span-6'] {
+  grid-column: span 6;
+}
+.flow [data-epub-style~='ruby-span-7'] {
+  grid-column: span 7;
+}
+.flow [data-epub-style~='ruby-span-8'] {
+  grid-column: span 8;
+}
+.flow [data-epub-style~='ruby-span-9'] {
+  grid-column: span 9;
+}
+.flow [data-epub-style~='ruby-span-10'] {
+  grid-column: span 10;
+}
+.flow [data-epub-style~='ruby-span-11'] {
+  grid-column: span 11;
+}
+.flow [data-epub-style~='ruby-span-12'] {
+  grid-column: span 12;
+}
+@supports (ruby-position: inter-character) {
+  .flow:not([data-custom-layout]) [data-epub-style~='ruby-inter'] {
+    ruby-position: inter-character;
+  }
+}
+.flow:not([data-custom-layout]) article [data-epub-style~='gloss-lines'] {
+  text-wrap: nowrap;
+  white-space: nowrap;
+}
+.flow article[data-epub-original] [data-epub-style~='keep-previous'] {
+  break-before: avoid;
+}
+.flow article[data-epub-original] [data-epub-style~='keep-next'] {
+  break-after: avoid;
+}
+.flow article[data-epub-original] [data-epub-style~='break-after']:not(:last-child) {
+  break-after: column;
+}
+.reader .flow:not(.slides) article :is(p, li, dd, blockquote, figcaption, h1, h2, h3, h4, h5, h6) {
+  line-break: strict;
+  word-break: normal;
+}
+.reader .flow[data-pages='true'] article :is(p, li, blockquote) {
+  widows: 2;
+  orphans: 2;
+}
+.reader .flow article :is(:lang(zh), :lang(ja)) rt {
+  letter-spacing: normal;
+  text-autospace: no-autospace;
+}
+.reader
+  .flow[data-vertical]:not([data-custom-layout])
+  article
+  :is(h1, h2, h3, h4, h5, h6)[data-epub-style~='center'] {
+  text-align: center;
+}
+.reader .flow[data-vertical]:not([data-custom-layout]) article :is(p, li)[data-epub-style~='flush'] {
+  text-indent: 0;
+}
+.reader .flow:not(.slides) article > :is(div, section):first-child > :is(h1, h2, h3):first-child {
+  margin-block-start: 0;
+}
+.reader .flow:not([data-custom-layout]) article [data-epub-style~='compact-run'] {
+  white-space: nowrap;
+}
+.reader .flow article[data-epub-original] [data-epub-style~='distribute'] {
+  text-align: justify;
+  text-align-last: justify;
+}

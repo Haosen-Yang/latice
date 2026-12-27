@@ -1,0 +1,272 @@
+/* Use real, hinted font weights for app chrome. Book text has its own type controls. */
+:root {
+  --curve: round;
+  --art-radius: 24px;
+  --volume-radius: 16px;
+  --menu-radius: 24px;
+  --sheet-radius: 27px;
+  --inset-radius: 13px;
+  --ui-divider: color-mix(in srgb, var(--fg) 13%, transparent);
+}
+@supports (corner-shape: superellipse(1.6)) {
+  :root {
+    --curve: superellipse(1.6);
+    --art-radius: 34px;
+    --volume-radius: 23px;
+    --menu-radius: 33px;
+    --sheet-radius: 38px;
+    --inset-radius: 18px;
+  }
+}
+:root:not([data-ui-font='kai']) :is(.opening-volume, .app, .reader-header, .reader-footer, .sheet, .toast) {
+  font-synthesis-weight: none;
+  text-rendering: auto;
+  -webkit-font-smoothing: auto;
+}
+:root .app .library-bar h1,
+:root .app .container :is(.continue, .feature-title, .home-library) h2,
+:root .app .sidebar-title strong,
+.sheet .sheet-inside h2,
+:is(.app .book-pick, .opening-volume) .feature-name strong {
+  letter-spacing: normal;
+  text-shadow: none;
+}
+.app .library-bar h1 {
+  font-size: calc(var(--title-size) - var(--title-shrink, 0px));
+  line-height: 1.22;
+}
+.app .library-bar .tabs {
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  width: max-content;
+  transform: none;
+}
+.app .library-bar .tabs button {
+  font-weight: 500;
+}
+.app .library-bar .tabs button[aria-current] {
+  font-weight: 600;
+}
+.app .sidebar-title strong,
+.app .feature-title h2,
+.app .continue h2 {
+  font-weight: 700;
+}
+.app .current-volume .resume-info strong {
+  font-weight: 600;
+  line-height: 21px;
+}
+.app .current-volume .resume-info > span {
+  color: white;
+  opacity: 1;
+  line-height: 20px;
+}
+.app .current-volume .resume-info > span:last-child {
+  font-size: 13px;
+  margin-top: 0;
+}
+.app .current-volume {
+  border-radius: var(--volume-radius);
+  corner-shape: var(--curve);
+  background: linear-gradient(116deg, color-mix(in srgb, var(--jacket) 91%, var(--tint)), var(--jacket));
+  box-shadow:
+    0 3px 8px -4px #110f0e24,
+    0 6px 18px -10px #18181821;
+}
+.app .current-volume .reading-desk {
+  border-radius: inherit;
+  corner-shape: inherit;
+}
+.app .book-pick .book-feature,
+.opening-volume > .open-excerpt {
+  border-radius: var(--art-radius);
+  corner-shape: var(--curve);
+}
+:is(.app .book-pick, .opening-volume) .feature-name strong {
+  font-weight: 600;
+  line-height: 26px;
+}
+:is(.app .book-pick, .opening-volume) .feature-name > span {
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 21px;
+}
+.app .book-pick .book-feature:not([data-paper-card='true']) .feature-name > span,
+.opening-volume .feature-name > span {
+  color: white;
+}
+.app .book-pick .title-excerpt,
+.app .book-pick .book-feature[data-excerpt] .feature-name,
+.opening-volume .title-excerpt {
+  text-shadow: none;
+  letter-spacing: 0;
+  font-weight: 600;
+}
+.app .book-pick .title-excerpt,
+.opening-volume .title-excerpt {
+  font-size: 26px;
+  line-height: 1.45;
+}
+:is(.app .book-pick, .opening-volume) .feature-name {
+  padding-block: 10px 18px;
+}
+.app .book-pick .book-feature[data-excerpt] .cover::after,
+.phone-opening .opening-volume > .cover.open-excerpt::after,
+.opening-volume .open-excerpt::after {
+  background:
+    linear-gradient(145deg, #05142981, transparent 58%), linear-gradient(0deg, #000b18a3 0%, transparent 47%);
+}
+/* Keep a 2:3 book's printed art undistorted when it spans a landscape feature. */
+.app .book-feature[data-excerpt] .feature-stage .cover,
+.opening-volume > .open-excerpt {
+  container-type: size;
+}
+.app .book-feature[data-excerpt] .feature-stage .painting,
+.opening-volume > .open-excerpt .painting {
+  top: auto;
+  bottom: 0;
+  left: 50%;
+  width: max(100cqw, 98cqh);
+  height: auto;
+  aspect-ratio: 2/3;
+  transform: translateX(-50%);
+}
+@container (aspect-ratio > 1/1) {
+  .app .book-feature[data-excerpt] .feature-stage .painting,
+  .opening-volume > .open-excerpt .painting {
+    bottom: auto;
+    top: 50%;
+    transform: translate(-50%, -56%);
+  }
+}
+@media (min-width: 981px) {
+  .app .book-pick[data-art='true']:first-child .title-excerpt {
+    font-size: 32px;
+  }
+  .app .library-bar h1 {
+    font-size: 38px;
+  }
+}
+@media (min-width: 801px) and (max-width: 980px) {
+  .app .library-bar h1 {
+    font-size: 34px;
+  }
+}
+@media (max-width: 800px) {
+  .app .library-bar .tabs {
+    width: var(--dock-size);
+    height: 64px;
+  }
+  .app .library-bar .tabs button,
+  .app .library-bar .tabs button.open-search {
+    font-size: 12px;
+    line-height: 15px;
+    gap: 2px;
+  }
+  .app .current-volume .resume-info strong {
+    font-size: 16px;
+  }
+  :is(.app .book-pick, .opening-volume) .feature-name strong {
+    font-size: 18px;
+    line-height: 24px;
+  }
+  :is(.app .book-pick, .opening-volume) .feature-name > span {
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .app .book-pick .title-excerpt {
+    font-size: 24px;
+  }
+}
+@media (max-width: 365px) {
+  .app .book-pick .title-excerpt {
+    font-size: 21px;
+  }
+  :is(.app .book-pick, .opening-volume) .feature-name strong {
+    font-size: 17px;
+  }
+  .app .current-volume .resume-info strong {
+    font-size: 15px;
+  }
+}
+.app .book-grid .caption h3 {
+  font-weight: 500;
+}
+.app .book-grid .metadata,
+.app .book-list .metadata {
+  opacity: 1;
+  color: var(--muted);
+}
+.app .sidebar {
+  border-radius: var(--art-radius);
+  corner-shape: var(--curve);
+}
+.app .sidebar :is(.open-search, nav button) {
+  border-radius: var(--inset-radius);
+  corner-shape: var(--curve);
+}
+.app .sidebar nav button {
+  font-weight: 400;
+}
+.app .sidebar nav button[aria-current] {
+  font-weight: 600;
+}
+.app .sheet.menu-popover {
+  corner-shape: var(--curve);
+  border-radius: var(--menu-radius);
+  box-shadow:
+    0 0 0 0.5px var(--edge),
+    0 8px 32px #0c0a161f;
+}
+.app .sheet.menu-popover nav button,
+.sheet .theme-grid button,
+.sheet .preview,
+.sheet :is(.field, .face-tile, .settings-group, .dropzone, .ink-panel canvas) {
+  corner-shape: var(--curve);
+  border-radius: var(--inset-radius);
+}
+.sheet .quick-note .field {
+  border-radius: 0;
+}
+.app .sheet.menu-popover nav button {
+  font-weight: 400;
+  font-size: 16px;
+}
+.sheet .sheet-inside > header h2,
+.sheet .sheet-inside > header.with-action h2 {
+  font-weight: 600;
+}
+.sheet .sheet-body :is(.choices, .mk-tabs) {
+  padding: 4px;
+  border-radius: var(--inset-radius);
+  corner-shape: var(--curve);
+}
+.sheet .sheet-body :is(.choices, .mk-tabs) button {
+  border-radius: calc(var(--inset-radius) - 5px);
+  corner-shape: var(--curve);
+  font-weight: 500;
+}
+.sheet .sheet-body .choices .chosen {
+  font-weight: 600;
+}
+@media (max-width: 640px) {
+  :is(.reader, .app) dialog.sheet:not(.menu-popover) {
+    border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
+    corner-shape: var(--curve);
+  }
+}
+@media (min-width: 641px) {
+  .app dialog.sheet.short:not(.menu-popover) {
+    border-radius: var(--sheet-radius);
+    corner-shape: var(--curve);
+  }
+}
+:root[data-keyboard] :is(.reader, .app) dialog.sheet:not(.menu-popover) {
+  border-radius: 0;
+}
+@media (prefers-contrast: more) {
+  :root .app {
+    --muted: color-mix(in srgb, var(--fg) 83%, var(--bg));
+  }
+}

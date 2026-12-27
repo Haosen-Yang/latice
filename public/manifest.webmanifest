@@ -1,0 +1,48 @@
+{
+  "name": "latice",
+  "short_name": "latice",
+  "id": "/",
+  "lang": "zh-CN",
+  "scope": "/",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#ffffff",
+  "background_color": "#ffffff",
+  "description": "读文档、随手记和手写批注",
+  "icons": [
+    {
+      "src": "/latice-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/latice-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/latice-mask.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "随手记",
+      "url": "/?quick=note"
+    },
+    {
+      "name": "手写",
+      "url": "/?quick=ink"
+    },
+    {
+      "name": "书签笔记",
+      "url": "/?quick=marks"
+    },
+    {
+      "name": "AI 阅读助手",
+      "url": "/?quick=ai"
+    }
+  ]
+}

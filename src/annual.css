@@ -1,0 +1,99 @@
+.annual {
+  font-variant-numeric: tabular-nums;
+}
+.annual-heading,
+.annual-chart button,
+.annual-target form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.annual-heading {
+  justify-content: space-between;
+  margin-top: 12px;
+}
+.annual-heading strong {
+  font: 650 21px/1.3 var(--ui);
+}
+.annual-heading small {
+  font-size: 16px;
+  color: var(--shelf-secondary);
+}
+.annual-heading button,
+.annual-target form button,
+.annual-more,
+.annual details summary {
+  color: var(--primary);
+  font: 500 15px/1.45 var(--ui);
+  min-height: 44px;
+}
+.annual details summary {
+  line-height: 44px;
+  cursor: pointer;
+}
+.annual-target form {
+  margin-top: 12px;
+}
+.annual-target input {
+  min-width: 0;
+  flex: 1;
+  height: 42px;
+  line-height: 42px;
+  border: 0;
+  background: var(--phone-fill);
+  border-radius: 11px;
+  color: var(--fg);
+  font: 400 16px var(--ui);
+  padding-inline: 10px;
+}
+.annual .annual-caption,
+.annual .annual-achieved {
+  font: 400 14px/1.5 var(--ui);
+  margin: 6px 0;
+  color: var(--shelf-secondary);
+}
+.annual .annual-achieved {
+  color: var(--goal);
+}
+.annual-track {
+  display: block;
+  overflow: hidden;
+  background: var(--phone-fill);
+  border-radius: 4px;
+  height: 7px;
+  flex: 1;
+}
+.annual-track span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--goal);
+}
+.annual-chart {
+  margin-bottom: 18px;
+}
+.annual-chart button {
+  width: 100%;
+  font: 400 15px/1.4 var(--ui);
+  color: var(--fg);
+}
+.annual-chart button > span:first-child {
+  width: 38px;
+  text-align: left;
+}
+.annual-chart button small {
+  font-size: 14px;
+}
+.annual-chart button svg {
+  color: var(--shelf-secondary);
+}
+.annual-target .annual-track {
+  margin: 4px 0 8px;
+}
+.annual-target .annual-heading button {
+  flex: none;
+}
+.annual .annual-more {
+  width: 100%;
+}

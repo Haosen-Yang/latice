@@ -1,0 +1,231 @@
+.moyu-pdf {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+.moyu-pdf[data-facing] > .pdf-layout-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+}
+.pdf-neighbour {
+  pointer-events: none;
+  user-select: none;
+  min-width: 0;
+}
+.pdf-strip {
+  position: relative;
+}
+.pdf-leaf {
+  padding-bottom: 10px;
+}
+.pdf-leaf:last-child {
+  min-height: calc(100vh - 20px);
+  min-height: calc(100dvh - 20px);
+  padding-bottom: 0;
+}
+.pdf-leaf .pdf-window:not([style]) {
+  aspect-ratio: 1 / 1.414;
+  background: white;
+}
+:root[data-system='android'] .pdf-window {
+  overflow: hidden;
+  margin-inline: auto;
+  box-shadow: 0 1px 5px #0001;
+}
+.pdf-part {
+  display: block;
+  margin-block: 10px;
+  text-align: center;
+  color: var(--read-label);
+  font: 400 13px/1.4 var(--ui);
+}
+:root[data-system='android'] .mobile-menu .pdf-menu-views {
+  display: flex;
+  align-items: center;
+  margin-block: 4px 2px;
+  border-bottom: var(--rule, 1px) solid var(--phone-rule);
+}
+:root[data-system='android'] .mobile-menu .pdf-menu-views button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 50%;
+  min-height: 44px;
+  font: 500 15px/1.4 var(--ui);
+}
+:root[data-system='android'] .mobile-menu .pdf-menu-views svg,
+.pdf-options button svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.75;
+  flex: none;
+}
+:root[data-system='android'] .pdf-options button {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  min-height: 52px;
+  padding-block: 12px;
+  border-bottom: var(--rule, 1px) solid var(--phone-rule);
+  text-align: left;
+  width: 100%;
+  font: 500 17px/1.3 var(--ui);
+  color: var(--fg);
+}
+.pdf-options button span {
+  flex: 1;
+}
+.pdf-options button small,
+.pdf-options p {
+  display: block;
+  color: var(--shelf-secondary);
+  font: 400 14px/1.5 var(--ui);
+  margin-top: 4px;
+}
+.pdf-options p {
+  margin-top: 16px;
+}
+.pdf-options button[aria-pressed='true'] svg:last-child {
+  stroke-width: 2.35;
+}
+
+.moyu-pdf-sheet {
+  position: relative;
+  margin-inline: auto;
+  background: white;
+  overflow: hidden;
+  box-shadow: 0 1px 6px #281a100e;
+}
+
+.moyu-pdf-sheet canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.moyu-pdf-status {
+  position: absolute;
+  z-index: 1;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 92%;
+  padding: 0.45rem 0.85rem;
+  border-radius: 6px;
+  font-size: 14px;
+  color: #fff;
+  background: #38362fe0;
+  pointer-events: none;
+}
+
+/* PDF.js sets the text metrics as CSS variables on individual spans. */
+.moyu-pdf-text {
+  --min-font-size: 1;
+  --scale-round-x: 1px;
+  --scale-round-y: 1px;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  line-height: 1;
+  text-align: initial;
+  letter-spacing: normal;
+  font-weight: normal;
+  transform-origin: 0 0;
+  forced-color-adjust: none;
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.moyu-pdf-text[data-main-rotation='90'] {
+  transform: rotate(90deg) translateY(-100%);
+}
+.moyu-pdf-text[data-main-rotation='180'] {
+  transform: rotate(180deg) translate(-100%, -100%);
+}
+.moyu-pdf-text[data-main-rotation='270'] {
+  transform: rotate(270deg) translateX(-100%);
+}
+
+.moyu-pdf-text :is(span, br) {
+  position: absolute;
+  color: transparent;
+  cursor: text;
+  white-space: pre;
+  font-size: calc(var(--total-scale-factor) * var(--min-font-size) * var(--font-height, 0px));
+  transform-origin: 0 0;
+  transform: rotate(var(--rotate, 0deg)) scaleX(var(--scale-x, 1)) scale(calc(1 / var(--min-font-size)));
+}
+
+.moyu-pdf-text ::selection {
+  color: transparent;
+  background: #629deb60;
+}
+.moyu-pdf-text br::selection {
+  background: transparent;
+}
+.pdf-reflow .pdf-order {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 clamp(10px, 3vw, 32px);
+  font: 400 14px/1.4 var(--ui);
+  color: inherit;
+  background: none;
+}
+.pdf-reflow .pdf-order span {
+  color: var(--primary, var(--accent));
+}
+.pdf-reflow .moyu-pdf-text {
+  position: static;
+  line-height: 1.78;
+  padding: 0.65em clamp(10px, 3vw, 32px);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.pdf-reflow .moyu-pdf-text p {
+  margin: 0 auto 0.82em;
+  max-width: 38em;
+}
+.pdf-reflow .moyu-pdf-text ::selection {
+  color: inherit;
+}
+.pdf-reflow-empty {
+  padding-block: 16vh;
+  text-align: center;
+  font: 400 16px/1.5 var(--ui);
+}
+.pdf-reflow-empty button {
+  display: block;
+  margin: auto;
+  min-height: 48px;
+  color: var(--accent);
+}
+.sheet .pdf-options .pdf-adjust {
+  width: 100%;
+  margin: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+  font: 400 16px/1.4 var(--ui);
+  border-bottom: var(--rule, 1px) solid var(--phone-rule);
+}
+.pdf-adjust input {
+  flex: 1;
+  min-width: 0;
+}
+.pdf-adjust output {
+  min-width: 3em;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}

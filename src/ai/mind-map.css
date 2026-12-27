@@ -1,0 +1,96 @@
+.ai-map {
+  --twig: var(--edge);
+  --indent: clamp(15px, 4vw, 26px);
+  min-width: 0;
+  padding: 10px 0 0;
+}
+@supports (color: color-mix(in srgb, black 22%, transparent)) {
+  .ai-map {
+    --twig: color-mix(in srgb, var(--fg) 22%, transparent);
+  }
+}
+.ai-map .map-root,
+.ai-map .map-topic {
+  display: flex;
+  text-align: start;
+  align-items: center;
+  gap: 7px;
+  line-height: 1.42;
+  font-size: 15px;
+  font-weight: 560;
+}
+.ai-map .map-root {
+  background: var(--fg);
+  color: var(--bg);
+  padding: 9px 15px;
+  border-radius: 18px;
+  max-width: 100%;
+}
+.ai-map ul {
+  margin: 0 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+.ai-map li {
+  position: relative;
+  padding: 0 0 0 var(--indent);
+  list-style: none;
+}
+.ai-map li:before,
+.ai-map li:not(:last-child):after {
+  position: absolute;
+  content: '';
+  left: 0;
+  width: var(--indent);
+  border-color: var(--twig);
+  border-style: solid;
+}
+.ai-map li:before {
+  top: 0;
+  height: 22px;
+  border-width: 0 0 1.25px 1.25px;
+  border-bottom-left-radius: 10px;
+}
+.ai-map li:not(:last-child):after {
+  top: 9px;
+  bottom: 0;
+  border-width: 0 0 0 1.25px;
+}
+.ai-map .map-topic {
+  width: 100%;
+  font-size: 15px;
+  padding: 6px 0 6px 8px;
+}
+.ai-map .map-topic span {
+  flex: 1;
+  min-width: 0;
+}
+.ai-map .map-topic small,
+.ai-map .map-topic svg {
+  color: var(--ai-tone);
+}
+.ai-map .map-topic[aria-expanded='true'] svg {
+  color: var(--action);
+}
+.ai-map svg {
+  flex-shrink: 0;
+}
+.ai-map .map-caption {
+  padding-inline-start: 8px;
+}
+.ai-map .map-caption p {
+  font-size: 14px;
+  margin: 1px 0 2px;
+  line-height: 1.55;
+}
+.ai-map .map-all {
+  font-size: 14px;
+  color: var(--action);
+  padding: 0 0 0 8px;
+}
+.ai-map button {
+  -webkit-tap-highlight-color: transparent;
+}
+.ai-map button:active {
+  opacity: 0.55;
+}

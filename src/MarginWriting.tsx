@@ -1,0 +1,700 @@
+import { Check, Highlighter, PenLine, Undo2, Redo2, Eraser, X } from 'lucide-react'
+import { eraseAt } from './notes/ink-edit'
+import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import type { Book, Mark, Position } from './library'
+import { nextMarkId } from './notes/id'
+import { saveBook, errorMessage } from './library'
+import { paint, type Stroke, type Point } from './notes/ink'
+import { calibrated, stylusForce, type PressureRange } from './notes/ink-dynamics'
+import { attachPen, findInkBase, inkRecord, markerAxis, markSpan, type InkBase } from './margin-anchor'
+import type { PagePin } from './highlights'
+import { none, savedTargets, eraseSaved, applyEraser, type Erased } from './margin-erase'
+
+const palette = ['#2465bc', '#be4646', '#148160', '#8055b1', '#38373a', '#f4dfa0']
+function bitmap(canvas: HTMLCanvasElement, w: number, h: number) {
+  const density = Math.min(2, devicePixelRatio, Math.sqrt(3200000 / Math.max(1, w * h)))
+  const width = Math.max(1, Math.round(w * density)),
+    height = Math.max(1, Math.round(h * density))
+  const resized = width !== canvas.width || height !== canvas.height
+  if (resized) {
+    canvas.width = width
+    canvas.height = height
+  }
+  const ctx = canvas.getContext('2d')!
+  if (!resized) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    ctx.clearRect(0, 0, width, height)
+  }
+  ctx.setTransform(density, 0, 0, density, 0, 0)
+  return ctx
+}
+export function MarginPreview({ pins, dark, erased }: { pins: PagePin[]; dark: boolean; erased: Erased }) {
+  const ref = useRef<HTMLCanvasElement>(null)
+  useLayoutEffect(() => {
+    const canvas = ref.current!
+    const box = canvas.parentElement!.getBoundingClientRect()
+    const ctx = bitmap(canvas, box.width, box.height)
+    for (const { mark, rects, inkRects } of pins) {
+      const shape = mark.marginInk
+      if (
+        !shape ||
+        !mark.ink?.length ||
+        !(shape.scale > 0 && shape.scale <= 5) ||
+        !Number.isFinite(shape.dx + shape.dy)
+      )
+        continue
+      for (const [i, ink] of mark.ink.entries()) {
+        if (ink.sheet || erased.get(mark)?.has(i)) continue
+        const anchor = inkRects?.[i]
+        const bounds = anchor ?? rects
+        if (!bounds.length) continue
+        const at = anchor && ink.margin ? ink.margin : shape
+        const tone = dark && ink.color === '#38373a' ? '#e9e6db' : ink.color
+        ctx.save()
+        if (anchor && ink.margin?.span && ink.marker) {
+          // A single highlighter sweep becomes several bands after reflow.
+          // Paint only this viewport's fragments, never the next page.
+          ctx.fillStyle = tone
+          ctx.globalAlpha = 0.32
+          const width = Math.max(2, ink.width * shape.scale * 4)
+          for (const b of anchor) {
+            const vertical =
+              b.height > b.width * 1.35 ||
+              (b.height >= b.width * 0.86 &&
+                !!canvas.closest('.reader')?.querySelector('.flow[data-vertical]'))
+            const w = vertical ? width : b.width
+            const h = vertical ? b.height : width
+            ctx.fillRect(b.left - box.left + (b.width - w) / 2, b.top - box.top + (b.height - h) / 2, w, h)
+          }
+        } else {
+          ctx.translate(bounds[0].left - box.left + at.dx, bounds[0].top - box.top + at.dy)
+          ctx.scale(shape.scale, shape.scale)
+          paint(ctx, tone === ink.color ? ink : { ...ink, color: tone })
+        }
+        ctx.restore()
+      }
+    }
+  }, [pins, dark, erased])
+  return <canvas ref={ref} className="read-ink-preview" aria-label="原页墨迹" />
+}
+
+type Props = {
+  book: Book
+  root: RefObject<HTMLDivElement | null>
+  current: RefObject<Position>
+  enabled: boolean
+  manual: boolean
+  pins: PagePin[]
+  hideStrokes: (erased: Erased) => void
+  label: string
+  chapter: number
+  dark: boolean
+  close: () => void
+  stop: () => void
+  update: (book: Book) => void
+  notify: (msg: string) => void
+}
+type Pending = { base: InkBase; lines: Stroke[]; stamp: number }
+export function MarginWriting(props: Props) {
+  const live = useRef(props)
+  live.current = props
+  const paper = useRef<HTMLCanvasElement>(null)
+  const [visible, show] = useState(false)
+  const [n, count] = useState(0)
+  const [canUndo, permitUndo] = useState(false)
+  const [canRedo, permitRedo] = useState(false)
+  const [color, choose] = useState(() => {
+    const saved = Number(localStorage.getItem('latice-margin-ink') ?? -1)
+    return Number.isInteger(saved) && palette[saved] ? saved : props.dark ? 5 : 0
+  })
+  const [weight, resize] = useState(() => {
+    const index = Number(localStorage.getItem('latice-margin-width') ?? 1)
+    return [0, 1, 2].includes(index) ? index : 1
+  })
+  const [options, expand] = useState(false)
+  const [atTop, flip] = useState(false)
+  const [includeSaved, setScope] = useState(false)
+  const canErase = props.pins.some((p) => p.mark.marginInk && p.mark.ink?.length)
+  const [tool, set] = useState<'pen' | 'marker' | 'rubber'>('pen')
+  const [saving, busy] = useState(false)
+  const actions = useRef({ done: () => {}, undo: () => {}, redo: () => {}, cancel: () => {} })
+  const tools = useRef({ tool, color, weight, options, includeSaved })
+  tools.current = { tool, color, weight, options, includeSaved }
+  const key = 'latice-margin-' + props.book.id
+  useLayoutEffect(() => {
+    const layer = paper.current!
+    const owner = layer.parentElement!
+    const area = live.current.root.current!.parentElement!
+    let pending: Pending | undefined
+    let active:
+      | {
+          id: number
+          pen: boolean
+          stroke: Stroke
+          erase: boolean
+          origin: DOMRect
+          undo: Stroke[]
+          original: Erased
+          targets: ReturnType<typeof savedTargets>
+          painted: number
+        }
+      | undefined
+    let pressure = true,
+      buttonErase = true,
+      sensitivity = 50,
+      calibration: PressureRange | undefined,
+      dirty = false
+    type Snapshot = { lines: Stroke[]; erased: Erased }
+    const past: Snapshot[] = []
+    const future: Snapshot[] = []
+    let erased: Erased = none
+    let paintedMask = none
+    function refreshMask() {
+      if (paintedMask === erased || leaving) return
+      live.current.hideStrokes(erased)
+      paintedMask = erased
+    }
+    let timer = 0,
+      penTime = -1000,
+      frame = 0,
+      writing = false,
+      leaving = false
+    let ctx: CanvasRenderingContext2D | undefined
+    let snapshot = ''
+    function reset() {
+      // Explicitly finishing a mark hands the very next tap back to the book.
+      penTime = -1000
+      clearTimeout(timer)
+      cancelAnimationFrame(frame)
+      frame = 0
+      dirty = false
+      ctx = undefined
+      layer.width = layer.height = 1
+      delete area.dataset.stylus
+      pending = undefined
+      erased = none
+      refreshMask()
+      past.length = 0
+      future.length = 0
+      active = undefined
+      if (!leaving) {
+        show(false)
+        count(0)
+        permitUndo(false)
+        permitRedo(false)
+        expand(false)
+        flip(false)
+        setScope(false)
+        if (tools.current.tool === 'rubber') set('pen')
+      }
+    }
+    function clearDraft() {
+      try {
+        if (snapshot && localStorage.getItem(key) === snapshot) localStorage.removeItem(key)
+      } catch {}
+    }
+    function draw() {
+      frame = 0
+      refreshMask()
+      if (!ctx) return
+      // The sheet is persistent between strokes. Only replay finished ink
+      // for undo, erasure, and the translucent marker's single alpha pass.
+      if (dirty || active?.stroke.marker) {
+        dirty = false
+        ctx.save()
+        ctx.setTransform(1, 0, 0, 1, 0, 0)
+        ctx.clearRect(0, 0, layer.width, layer.height)
+        ctx.restore()
+        for (const line of pending?.lines || []) paint(ctx, line)
+        if (active) active.painted = 0
+      }
+      if (active && !active.erase && active.stroke.points.length > active.painted) {
+        paint(ctx, active.stroke, active.painted)
+        active.painted = active.stroke.points.length
+      }
+    }
+    function redraw() {
+      if (!frame) frame = requestAnimationFrame(draw)
+    }
+    function change() {
+      if (!pending) return
+      if (!leaving) {
+        count(pending.lines.length + erased.size)
+        permitUndo(!!past.length)
+        permitRedo(!!future.length)
+      }
+      try {
+        if (!pending.lines.length) clearDraft()
+        else {
+          const saved = JSON.stringify(inkRecord(pending.base, pending.lines, pending.stamp))
+          localStorage.setItem(key, saved)
+          snapshot = saved
+        }
+      } catch {
+        live.current.notify('本机暂存空间不足，请点完成保存')
+      }
+      clearTimeout(timer)
+      if (!live.current.manual) timer = window.setTimeout(() => void finish(), 1450)
+    }
+    async function commit(record?: Mark) {
+      if (writing) return
+      writing = true
+      if (!leaving) busy(true)
+      try {
+        const result = await saveBook(
+          live.current.book.id,
+          (latest) => {
+            const current = applyEraser(latest, erased, Date.now())
+            if (!record) return current
+            if (
+              current.marks?.some(
+                (m) =>
+                  m.id === record.id &&
+                  m.marginInk &&
+                  m.modifiedAt === record.modifiedAt &&
+                  m.offset === record.offset,
+              )
+            )
+              return current
+            return {
+              ...current,
+              marks: [{ ...record, id: nextMarkId(current, record.id) }, ...(current.marks || [])],
+            }
+          },
+          erased.size ? Array.from(erased.keys()) : undefined,
+        )
+        clearDraft()
+        live.current.update(result)
+        reset()
+        if (!leaving && live.current.manual) live.current.close()
+      } catch (e) {
+        live.current.notify('手写未保存，' + errorMessage(e))
+      } finally {
+        writing = false
+        if (!leaving) busy(false)
+      }
+    }
+    function finish() {
+      if (writing || active) return
+      clearTimeout(timer)
+      if (!pending?.lines.length) {
+        if (erased.size) return commit()
+        clearDraft()
+        reset()
+        if (live.current.manual && !leaving) live.current.close()
+        return
+      }
+      return commit(inkRecord(pending.base, pending.lines, pending.stamp))
+    }
+    function history(forward = false) {
+      const from = forward ? future : past
+      if (!pending || writing || active || !from.length) return
+      const to = forward ? past : future
+      to.push({ lines: pending.lines, erased })
+      const state = from.pop()!
+      pending.lines = state.lines
+      erased = state.erased
+      dirty = true
+      redraw()
+      change()
+    }
+    actions.current = {
+      done: () => void finish(),
+      undo: () => history(),
+      redo: () => history(true),
+      cancel: () => {
+        if (writing || active) return
+        clearDraft()
+        reset()
+        if (live.current.manual) live.current.close()
+      },
+    }
+    function sample(e: PointerEvent) {
+      if (!active || active.id !== e.pointerId || !pending) return
+      const { stroke, origin } = active
+      const inputs = e.getCoalescedEvents?.()
+      for (const event of inputs?.length ? inputs : [e]) {
+        const x = event.clientX - origin.left,
+          y = event.clientY - origin.top
+        const last = stroke.points.at(-1)
+        if (last && Math.hypot(x - last[0], y - last[1]) < 0.55) continue
+        const force =
+          pressure && event.pointerType === 'pen' && event.pressure > 0
+            ? stylusForce(
+                calibrated(event.pressure, calibration),
+                sensitivity,
+                'pen',
+                event.tiltX,
+                event.tiltY,
+              )
+            : (last?.[2] ?? 1)
+        const pt: Point = [x, y, last ? last[2] * 0.35 + force * 0.65 : force]
+        stroke.points.push(pt)
+        if (active.erase) {
+          const previous = pending.lines
+          pending.lines = eraseAt(previous, pt, 12, true)
+          if (previous.length !== pending.lines.length) dirty = true
+          if (active.targets.length)
+            erased = eraseSaved(erased, active.targets, [event.clientX, event.clientY, 1])
+        }
+      }
+      redraw()
+    }
+    function anchor(x: number, y: number) {
+      const p = live.current
+      const root = p.root.current
+      if (!root) return
+      if (p.manual) layer.style.pointerEvents = 'none'
+      const hit = findInkBase(root, x, y, p.current.current, p.label)
+      if (p.manual) layer.style.removeProperty('pointer-events')
+      return hit
+    }
+    function retractTouch() {
+      if (!active || !pending) return
+      pending.lines = active.undo
+      erased = active.original
+      active = undefined
+      dirty = true
+      redraw()
+    }
+    function start(e: PointerEvent) {
+      const p = live.current
+      const target = e.target as Element
+      if (!p.enabled || target.closest('button,a,dialog,.read-ink-tools') || !p.root.current) return
+      const pen = e.pointerType === 'pen'
+      if (pen) penTime = performance.now()
+      if (!pen && !p.manual) {
+        if (active || performance.now() - penTime < 360) {
+          e.preventDefault()
+          e.stopImmediatePropagation()
+          return
+        }
+        if (pending) void finish()
+        return
+      }
+      if (!p.manual && !area.contains(target)) return
+      if (p.manual && target !== layer) return
+      if (!pen && (e.button !== 0 || !e.isPrimary || performance.now() - penTime < 460)) return
+      e.preventDefault()
+      e.stopImmediatePropagation()
+      if (pen && active && !active.pen) retractTouch()
+      if (writing || active) return
+      if (tools.current.options) expand(false)
+      p.stop()
+      const box = owner.getBoundingClientRect()
+      const base = anchor(e.clientX, e.clientY)
+      if (!pending) {
+        if (!base) {
+          p.notify('请从文字附近开始落笔')
+          return
+        }
+        pending = { base, lines: [], stamp: Date.now() }
+        ctx = bitmap(layer, box.width, box.height)
+        try {
+          const prefs = JSON.parse(localStorage.getItem('latice-brushes') || '{}')
+          pressure = prefs.pressure !== false
+          buttonErase = prefs.buttonErase !== false
+          sensitivity = Number.isFinite(prefs.sensitivity) ? prefs.sensitivity : 50
+          calibration = prefs.calibration
+        } catch {
+          pressure = true
+          buttonErase = true
+          sensitivity = 50
+          calibration = undefined
+        }
+        show(true)
+      }
+      clearTimeout(timer)
+      const { tool, color, weight } = tools.current
+      const erase =
+        tool === 'rubber' ||
+        (pen && (e.button === 5 || !!(e.buttons & 32) || (buttonErase && !!(e.buttons & 2))))
+      const stroke: Stroke = {
+        points: [],
+        color: palette[color],
+        width: (tool === 'marker' ? [2.6, 3.8, 5.5] : [1.3, 2.1, 3.4])[weight],
+        marker: tool === 'marker',
+      }
+      if (!erase)
+        stroke.margin = attachPen(
+          base ?? pending.base,
+          tool === 'pen' ? pending.lines.at(-1) : undefined,
+          e.clientX - box.left,
+          e.clientY - box.top,
+        )
+      const targets = erase && tools.current.includeSaved ? savedTargets(p.pins) : []
+      active = {
+        id: e.pointerId,
+        pen,
+        origin: box,
+        stroke,
+        erase,
+        undo: pending.lines,
+        original: erased,
+        targets,
+        painted: 0,
+      }
+      if (pen) area.dataset.stylus = '1'
+      ;(p.manual ? layer : area).setPointerCapture(e.pointerId)
+      sample(e)
+    }
+    function move(e: PointerEvent) {
+      if (!active || e.pointerId !== active.id) return
+      e.preventDefault()
+      e.stopImmediatePropagation()
+      sample(e)
+    }
+    function end(e: PointerEvent) {
+      if (!active || active.id !== e.pointerId || !pending) return
+      if (e.type === 'pointercancel' && !active.pen) {
+        retractTouch()
+        change()
+        return
+      }
+      if (e.type === 'pointerup') sample(e)
+      const axis = markerAxis(active.stroke)
+      const root = live.current.root.current
+      if (axis && !active.erase && root && (axis === 'y') === !!root.dataset.vertical) {
+        const to = anchor(e.clientX, e.clientY)
+        const article = root.querySelector('article')
+        if (to && article) markSpan(active.stroke, to, article)
+      }
+      if (e.pointerType === 'pen') penTime = performance.now()
+      // The last segment may still be queued when a stroke finishes between two frames.
+      if (frame) {
+        cancelAnimationFrame(frame)
+        draw()
+      }
+      e.stopImmediatePropagation()
+      if (!active.erase || pending.lines.length !== active.undo.length || erased !== active.original) {
+        future.length = 0
+        past.push({ lines: active.undo, erased: active.original })
+        if (past.length > 60) past.shift()
+      }
+      if (!active.erase && active.stroke.points.length) pending.lines = [...pending.lines, active.stroke]
+      active = undefined
+      delete area.dataset.stylus
+      change()
+    }
+    function suppress(e: TouchEvent | MouseEvent) {
+      if (!area.contains(e.target as Element)) return
+      if (active || performance.now() - penTime < 350) {
+        if (e.cancelable) e.preventDefault()
+        e.stopImmediatePropagation()
+      }
+    }
+    function back(e: KeyboardEvent) {
+      if (!live.current.manual && !pending) return
+      if (e.key === 'Escape' && tools.current.options) {
+        e.preventDefault()
+        e.stopImmediatePropagation()
+        expand(false)
+        return
+      }
+      if (e.key === 'Escape' || (e.key === 'Enter' && (e.ctrlKey || e.metaKey))) {
+        e.preventDefault()
+        e.stopImmediatePropagation()
+        void finish()
+      } else if ((e.metaKey || e.ctrlKey) && ['z', 'y'].includes(e.key.toLowerCase())) {
+        e.preventDefault()
+        e.stopImmediatePropagation()
+        history(e.shiftKey || e.key.toLowerCase() === 'y')
+      }
+    }
+    const flush = () => {
+      if (active && pending) {
+        if (!active.erase && active.stroke.points.length) pending.lines = [...pending.lines, active.stroke]
+        active = undefined
+        change()
+      }
+      if (pending) void finish()
+    }
+    const hidden = () => {
+      if (document.hidden) flush()
+    }
+    // Recover a completed stroke interrupted between journaling and commit.
+    try {
+      snapshot = localStorage.getItem(key) || ''
+      if (snapshot) {
+        const record = JSON.parse(snapshot) as Mark
+        if (record.marginInk && record.ink?.length) void commit(record)
+      }
+    } catch {}
+    const preflight = (e: PointerEvent) => {
+      if (e.pointerType === 'pen' && live.current.enabled && area.contains(e.target as Element))
+        area.dataset.stylus = '1'
+    }
+    const leave = (e: PointerEvent) => {
+      if (e.pointerType === 'pen' && !active) delete area.dataset.stylus
+    }
+    owner.addEventListener('pointerover', preflight, true)
+    area.addEventListener('pointerleave', leave)
+    owner.addEventListener('pointerdown', start, true)
+    owner.addEventListener('pointermove', move, true)
+    owner.addEventListener('pointerup', end, true)
+    owner.addEventListener('pointercancel', end, true)
+    owner.addEventListener('lostpointercapture', end, true)
+    for (const event of ['touchstart', 'touchend', 'click'] as const)
+      owner.addEventListener(event, suppress, { passive: false, capture: true })
+    window.addEventListener('keydown', back, true)
+    area.addEventListener('latice-will-turn', flush)
+    window.addEventListener('pagehide', flush)
+    window.addEventListener('resize', flush)
+    document.addEventListener('visibilitychange', hidden)
+    return () => {
+      leaving = true
+      owner.removeEventListener('pointerover', preflight, true)
+      area.removeEventListener('pointerleave', leave)
+      owner.removeEventListener('pointerdown', start, true)
+      owner.removeEventListener('pointermove', move, true)
+      owner.removeEventListener('pointerup', end, true)
+      owner.removeEventListener('pointercancel', end, true)
+      owner.removeEventListener('lostpointercapture', end, true)
+      for (const event of ['touchstart', 'touchend', 'click'] as const)
+        owner.removeEventListener(event, suppress, true)
+      window.removeEventListener('keydown', back, true)
+      area.removeEventListener('latice-will-turn', flush)
+      window.removeEventListener('pagehide', flush)
+      window.removeEventListener('resize', flush)
+      document.removeEventListener('visibilitychange', hidden)
+      flush()
+      clearTimeout(timer)
+      cancelAnimationFrame(frame)
+    }
+  }, [key])
+  return (
+    <>
+      <canvas
+        ref={paper}
+        width={1}
+        height={1}
+        data-manual={props.manual}
+        className="read-ink-sheet"
+        aria-label="书页直写"
+      />
+      {(visible || props.manual) && (
+        <div
+          role="toolbar"
+          aria-label="原页手写"
+          className="read-ink-tools"
+          data-top={atTop}
+          aria-busy={saving}
+        >
+          {tool === 'rubber' && canErase && !options && (
+            <div className="ink-options ink-erase-range" role="group" aria-label="橡皮擦范围">
+              <button aria-pressed={!includeSaved} onClick={() => setScope(false)}>
+                仅本次
+              </button>
+              <button aria-pressed={includeSaved} onClick={() => setScope(true)}>
+                含已保存
+              </button>
+            </div>
+          )}
+          {options && (
+            <div className="ink-options" role="group" aria-label="笔触设置">
+              <div>
+                {palette.map((hex, i) => (
+                  <button
+                    key={hex}
+                    aria-label={['蓝墨', '朱红', '松绿', '葡萄紫', '石墨', '米黄'][i]}
+                    aria-pressed={i === color}
+                    onClick={() => {
+                      choose(i)
+                      if (tool === 'rubber') set('pen')
+                      try {
+                        localStorage.setItem('latice-margin-ink', String(i))
+                      } catch {}
+                    }}
+                  >
+                    <i style={{ background: hex }} />
+                  </button>
+                ))}
+              </div>
+              <div>
+                {['细', '标准', '粗'].map((name, i) => (
+                  <button
+                    key={name}
+                    aria-label={name + '笔触'}
+                    aria-pressed={i === weight}
+                    onClick={() => {
+                      resize(i)
+                      try {
+                        localStorage.setItem('latice-margin-width', String(i))
+                      } catch {}
+                    }}
+                  >
+                    <span style={{ height: [1.5, 3, 5][i] }} />
+                  </button>
+                ))}
+                <button
+                  onClick={() => {
+                    flip(!atTop)
+                    expand(false)
+                  }}
+                >
+                  {atTop ? '移到底部' : '移到顶部'}
+                </button>
+              </div>
+            </div>
+          )}
+          <button
+            aria-label="撤销本次笔画"
+            disabled={!canUndo || saving}
+            onClick={() => actions.current.undo()}
+          >
+            <Undo2 />
+          </button>
+          <button
+            aria-label="重做本次笔画"
+            disabled={!canRedo || saving}
+            onClick={() => actions.current.redo()}
+          >
+            <Redo2 />
+          </button>
+          <button aria-label="切换墨色" aria-expanded={options} onClick={() => expand(!options)}>
+            <i style={{ background: palette[color] }} />
+          </button>
+          <button
+            aria-label="钢笔"
+            aria-pressed={tool === 'pen'}
+            onClick={() => {
+              set('pen')
+              expand(false)
+            }}
+          >
+            <PenLine />
+          </button>
+          <button
+            aria-label="荧光笔"
+            aria-pressed={tool === 'marker'}
+            onClick={() => {
+              set('marker')
+              expand(false)
+            }}
+          >
+            <Highlighter />
+          </button>
+          <button
+            aria-label="擦除本次笔画"
+            aria-pressed={tool === 'rubber'}
+            onClick={() => {
+              set('rubber')
+              expand(false)
+            }}
+          >
+            <Eraser />
+          </button>
+          {!n && props.manual ? (
+            <button aria-label="退出原页手写" onClick={() => actions.current.cancel()}>
+              <X />
+            </button>
+          ) : (
+            <button aria-label="保存原页手写" disabled={saving} onClick={() => actions.current.done()}>
+              <Check />
+            </button>
+          )}
+        </div>
+      )}
+    </>
+  )
+}

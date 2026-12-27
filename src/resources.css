@@ -1,0 +1,64 @@
+.local-fonts .row {
+  margin: 12px 0 4px;
+}
+.local-fonts .full {
+  margin-top: 0;
+}
+.local-fonts small {
+  color: var(--muted);
+  font-weight: 400;
+}
+.local-fonts .font-files {
+  max-height: 204px;
+  overflow: auto;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.local-fonts .font-file {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.local-fonts .font-file + .font-file {
+  margin-top: 4px;
+}
+.local-fonts .font-select {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  text-align: left;
+  border-radius: 7px;
+}
+.local-fonts .font-select:hover {
+  background: var(--hover);
+}
+.local-fonts .font-select[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--soft);
+  font-weight: 600;
+}
+.local-fonts .font-select svg {
+  flex: none;
+}
+.local-fonts .font-file .icon {
+  color: var(--muted);
+}
+.local-fonts .font-file .icon svg {
+  width: 16px;
+  height: 16px;
+}
+.local-fonts .font-file .inline {
+  flex: none;
+  gap: 2px;
+}
+.local-fonts .font-file .remove {
+  color: #bc5349;
+  min-height: 38px;
+  padding: 0 6px;
+}

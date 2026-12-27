@@ -1,0 +1,153 @@
+.quick-note .en-image-frame {
+  position: relative;
+  min-width: 0;
+}
+.quick-note .en-image-frame .wt-image > button img,
+.writing-preview .wt-image[style] > button img {
+  width: 100%;
+  object-position: left top;
+}
+:root[data-system='android'] .quick-note .en-image-frame button.en-width {
+  display: grid;
+  position: absolute;
+  place-items: center;
+  right: -8px;
+  bottom: -8px;
+  width: 40px;
+  height: 40px;
+  color: #fff;
+  cursor: ew-resize;
+  touch-action: none;
+  border: none;
+  padding: 0;
+  background: none;
+}
+.quick-note .en-image-frame button.en-width::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  background: #1518219c;
+  border-radius: 50%;
+}
+.quick-note .en-image-frame button.en-width svg {
+  position: relative;
+  pointer-events: none;
+}
+.quick-note .en-image-frame button.en-width[data-percent]::after {
+  position: absolute;
+  content: attr(data-percent);
+  background: #151821bc;
+  color: white;
+  font: 500 13px/1.5 var(--ui);
+  border-radius: 10px;
+  padding: 2px 7px;
+  bottom: 100%;
+}
+:root[data-system='android'] dialog.sheet[data-kind='quick-note'] .quick-note:has(.en-run) {
+  position: relative;
+}
+:root[data-system='android'] dialog.sheet[data-kind='quick-note'] .sheet-body .quick-note > textarea.en-run {
+  display: block;
+  width: 100%;
+  font: 400 17px/1.68 var(--ui);
+  margin: 5px 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  color: var(--fg);
+  box-shadow: none;
+  caret-color: var(--action);
+  field-sizing: content;
+  height: auto;
+  overflow: hidden;
+  resize: none;
+  min-height: 32px;
+  max-height: none;
+  flex: none;
+  outline: none;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+:root[data-system='android'] .quick-note .en-illustration {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 42px;
+  align-items: center;
+  gap: 4px;
+  margin: 7px 0;
+}
+:root[data-system='android'] .quick-note .en-illustration > div {
+  display: grid;
+  gap: 6px;
+}
+:root[data-system='android'] .quick-note .en-illustration .wt-image img {
+  display: block;
+  border-radius: var(--inset-radius, 14px);
+  max-height: min(55dvh, 380px);
+  object-fit: contain;
+  max-width: 100%;
+}
+:root[data-system='android'] .quick-note .en-illustration :is(.en-grip, .en-annotate) {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 44px;
+  background: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 22px;
+  color: var(--phone-sub);
+}
+:root[data-system='android'] .quick-note .en-illustration button.en-grip {
+  touch-action: none;
+  cursor: grab;
+}
+:root[data-system='android'] .quick-note .en-illustration button:is(.en-grip, .en-annotate):active {
+  background: var(--phone-fill);
+  color: var(--action);
+}
+.en-grip svg,
+.en-annotate svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.75;
+  pointer-events: none;
+}
+.quick-note .en-target {
+  position: absolute;
+  left: 0;
+  width: calc(100% - 42px);
+  height: 3px;
+  z-index: 2;
+  background: var(--action);
+  pointer-events: none;
+  border-radius: 4px;
+}
+.quick-note .en-target::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: -3px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--action);
+}
+:root[data-system='android'] .quick-note button.en-gap {
+  width: 100%;
+  height: 40px;
+  text-align: start;
+  border: 0;
+  background: none;
+  font: 400 17px/1.68 var(--ui);
+  padding: 0;
+  color: var(--shelf-secondary);
+}
+:root[data-system='android'] .quick-note button.en-gap:empty {
+  min-height: 12px;
+  height: 18px;
+}
+:root[data-system='android'] .quick-note .en-target[hidden] {
+  display: none;
+}

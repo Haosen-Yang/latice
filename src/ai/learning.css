@@ -1,0 +1,123 @@
+.ai-audit,
+.ai-material {
+  overflow-wrap: anywhere;
+}
+.ai-audit summary,
+.ai-material button {
+  -webkit-tap-highlight-color: transparent;
+}
+.ai-audit summary:active,
+.ai-material button:active {
+  opacity: 0.56;
+}
+:root[data-system='android'] dialog.sheet[data-kind='assistant'] .ai-panel .ai-question[data-long='true'] {
+  font: 600 17px/1.52 var(--ui);
+  margin-bottom: 2px;
+}
+:root[data-system='android'] dialog.sheet[data-kind='assistant'] .ai-panel .ai-provider small span {
+  max-width: none;
+}
+.ai-audit strong,
+.ai-audit small,
+.ai-audit span {
+  display: block;
+}
+.ai-audit strong,
+.ai-audit span {
+  margin-top: 10px;
+  color: var(--fg);
+}
+.ai-audit small {
+  margin: 6px 0 0;
+  font: 400 12px/1.55 var(--ui);
+}
+.ai-audit > div {
+  line-height: 1.6;
+}
+.ai-material {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  font: 400 15px/1.6 var(--ui);
+}
+.ai-material h4 {
+  font-size: 18px;
+  line-height: 1.45;
+  margin: 0 0 6px;
+}
+.ai-material .study-view {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--edge);
+}
+.ai-material .study-view button {
+  color: var(--ai-tone);
+  font-size: 15px;
+  border-bottom: 2px solid transparent;
+}
+.ai-material .study-view button[aria-pressed='true'] {
+  color: var(--fg);
+  font-weight: 600;
+  border-bottom-color: currentColor;
+}
+.ai-material section {
+  border-top: var(--rule, 1px) solid var(--edge);
+  padding-top: 12px;
+}
+.ai-material .study-origin,
+.ai-material .study-pages,
+.ai-material .study-progress,
+.ai-material .study-mark {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ai-material .study-pages,
+.ai-material .study-progress,
+.ai-material .study-origin {
+  font-size: 13px;
+  color: var(--ai-tone);
+}
+.ai-material .study-pages button {
+  width: 44px;
+  display: grid;
+  place-items: center;
+}
+.ai-material .study-origin {
+  width: 100%;
+  text-align: left;
+}
+.ai-material .study-origin svg {
+  flex-shrink: 0;
+}
+.ai-material .study-mark button {
+  flex: 1;
+  color: var(--fg);
+  border: 1px solid var(--edge);
+  border-radius: 24px;
+}
+.ai-material .study-mark button[aria-pressed='true'] {
+  background: var(--fg);
+  color: var(--bg);
+}
+.ai-material .study-progress {
+  flex-wrap: wrap;
+  padding-block: 4px;
+}
+.ai-material .study-progress button,
+.ai-material .study-toggle {
+  color: var(--action);
+  font-weight: 500;
+}
+.ai-material .study-toggle {
+  text-align: start;
+}
+.ai-material .study-question {
+  font-size: 17px;
+  line-height: 1.55;
+  margin: 8px 0;
+}
+.ai-material button:disabled {
+  opacity: 0.42;
+}

@@ -1,0 +1,100 @@
+.quick-note .en-live {
+  width: 100%;
+  min-height: 34px;
+  flex: none;
+  font: 400 17px/1.68 var(--ui);
+  color: var(--fg);
+  caret-color: var(--action);
+  padding: 4px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+  outline: none;
+}
+.quick-note textarea:not(.en-run) + .en-live {
+  min-height: 148px;
+}
+.quick-note .en-live:empty::before {
+  content: attr(data-placeholder);
+  pointer-events: none;
+  color: var(--phone-sub);
+}
+.quick-note .en-live .live-heading {
+  font-size: 1.24em;
+  font-weight: 650;
+  line-height: 1.75;
+}
+.quick-note .en-live .live-bold,
+.quick-note .en-live .live-both {
+  font-weight: 700;
+}
+.quick-note .en-live :is(.live-italic, .live-both) {
+  font-style: italic;
+}
+.quick-note .en-live .live-strike {
+  text-decoration: line-through;
+}
+.quick-note .en-live .live-underline {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.quick-note .en-live :is(.live-code, .live-source) {
+  background: var(--phone-fill);
+  font: 0.92em/1.68 monospace;
+  border-radius: 4px;
+}
+.quick-note .en-live .live-mark {
+  background: #efc83852;
+}
+.quick-note .en-live .live-quote {
+  color: var(--phone-sub);
+}
+.quick-note .en-live .live-token {
+  font-size: 0;
+  line-height: 0;
+  color: transparent;
+}
+.quick-note .en-live .live-bullet {
+  color: var(--action);
+  font-weight: 550;
+}
+.quick-note .en-live .live-task {
+  display: inline-block;
+  position: relative;
+  width: 24px;
+  color: transparent;
+  vertical-align: middle;
+  font-size: 0;
+  height: 22px;
+  cursor: pointer;
+}
+.quick-note .en-live .live-task:after {
+  position: absolute;
+  top: 1px;
+  left: 0;
+  width: 18px;
+  height: 18px;
+  content: '';
+  border: 1.5px solid var(--phone-sub);
+  border-radius: 50%;
+  text-align: center;
+  display: grid;
+  place-items: center;
+}
+.quick-note .en-live .live-task[data-done='true']:after {
+  content: '✓';
+  font: 600 13px/1 var(--ui);
+  color: white;
+  background: var(--action);
+  border-color: var(--action);
+}
+.quick-note .en-live .live-done {
+  color: var(--phone-sub);
+}
+:root[data-system='android'] .quick-note textarea[data-live='true'] {
+  display: none !important;
+}
+:root[data-system='android'] .quick-note .writing-options button[aria-pressed='true'] {
+  color: var(--action);
+}

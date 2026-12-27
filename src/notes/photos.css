@@ -1,0 +1,155 @@
+.photo-picker {
+  position: relative;
+  display: inline-flex;
+  vertical-align: middle;
+}
+.photo-picker > button,
+.photo-strip button,
+.photo-viewer button {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  height: 44px;
+  width: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--action);
+}
+.photo-picker > button:hover,
+.photo-viewer button:hover {
+  background-color: color-mix(in srgb, currentColor 9%, transparent);
+}
+.photo-picker > [role='status'] {
+  position: absolute;
+  z-index: 4;
+  bottom: 100%;
+  left: 0;
+  width: max-content;
+  max-width: min(190px, 56vw);
+  white-space: normal;
+  line-height: 1.5;
+  text-align: start;
+  padding: 7px 10px;
+  background: var(--fg);
+  color: var(--pane);
+  font-size: 13px;
+  border-radius: 11px;
+  pointer-events: none;
+}
+.writing-bar:has(.photo-picker) {
+  position: relative;
+}
+.writing-bar .photo-picker {
+  position: static;
+}
+.writing-bar .photo-picker button {
+  color: var(--fg);
+}
+.writing-bar .photo-picker > [role='status'] {
+  margin-inline: auto;
+  inset: 100% 0 auto;
+  max-width: 100%;
+}
+textarea.photo-drag {
+  box-shadow: inset 0 0 0 2px var(--action);
+}
+.photo-strip {
+  display: flex;
+  grid-column: 1 / -1;
+  min-width: 0;
+  max-width: 100%;
+  gap: 8px;
+  overflow-x: auto;
+  padding-block: 6px;
+  overscroll-behavior-inline: contain;
+}
+.mk-content .photo-strip {
+  grid-column: 2;
+}
+.photo-strip button {
+  width: 68px;
+  height: 68px;
+  overflow: hidden;
+  border-radius: var(--inset-radius, 12px);
+  corner-shape: var(--curve, squircle);
+  background: var(--cell);
+  outline-offset: -3px;
+}
+.photo-strip img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+  border: 1px solid var(--hair);
+  border-radius: inherit;
+}
+dialog.photo-viewer[open] {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+    max(6px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  background: #090909;
+  color: white;
+}
+.photo-viewer::backdrop {
+  background: #090909;
+}
+.photo-viewer button {
+  color: inherit;
+  font: inherit;
+}
+.photo-viewer button:disabled {
+  opacity: 0.25;
+}
+.photo-viewer svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.7;
+}
+.photo-navigation,
+.photo-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  padding-block: 3px;
+}
+.photo-actions {
+  align-self: center;
+  width: min(100%, 390px);
+}
+.photo-actions button[title='移除图片'] {
+  color: #ff6c62;
+}
+.photo-canvas {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.photo-canvas img {
+  display: block;
+  object-fit: contain;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  cursor: zoom-in;
+}
+.photo-canvas[data-zoom='true'] img {
+  cursor: zoom-out;
+  width: 200%;
+  height: 200%;
+}

@@ -1,0 +1,380 @@
+.sheet.short:has(.quick-note) {
+  width: min(578px, 95vw);
+  max-height: 95dvh;
+}
+.sheet.short:has(.ink-panel) {
+  width: min(940px, 96vw);
+}
+.quick-note .field {
+  background: none;
+  padding: 12px 2px;
+  border: none;
+  border-radius: 0;
+  font-size: 16px;
+  line-height: 1.8;
+  max-height: 45vh;
+}
+.quick-note .field:focus {
+  outline: none;
+}
+.quick-source,
+.quick-state,
+.quick-state button,
+.ink-meta {
+  font-size: 13px;
+  color: var(--muted);
+}
+.quick-source {
+  margin-bottom: 8px;
+}
+.quick-note blockquote {
+  max-height: 108px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ink-meta {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.quick-draw {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 8px 12px;
+  gap: 5px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.quick-draw:is(:hover, [aria-pressed='true']) {
+  background: var(--soft);
+  color: var(--accent);
+}
+.ink-panel {
+  min-width: 0;
+  width: 100%;
+  margin-top: 10px;
+}
+.ink-meta .inline {
+  gap: 5px;
+  font-size: 13px;
+}
+.ink-panel {
+  container-type: inline-size;
+}
+.ink-canvas {
+  display: block;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  width: 100%;
+  height: auto;
+  max-width: min(100%, max(416px, calc(158dvh - 735px)));
+  margin: auto;
+  background:
+    radial-gradient(#dfe1e7 0.8px, transparent 1px) 0 0/20px 20px,
+    #fff;
+}
+.ink-meta {
+  margin-top: 8px;
+}
+.ink-meta input {
+  margin: 0;
+  width: 16px;
+  height: 16px;
+}
+.mk-content .ink-thumb {
+  grid-column: 2;
+  width: min(100%, 280px);
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.mk-editor:has(.ink-panel) {
+  display: block;
+}
+.mk-editor .quick-draw {
+  margin: 10px 0;
+}
+.mk-editor .ink-panel {
+  margin-bottom: 18px;
+}
+@media (max-width: 540px) {
+  .sheet.short:has(.quick-note) {
+    max-width: 100%;
+    width: 100%;
+    border-radius: 20px 20px 0 0;
+    margin: auto 0 0;
+  }
+  .sheet:has(.quick-note) .sheet-body {
+    padding: 14px 16px max(18px, env(safe-area-inset-bottom));
+  }
+  .quick-draw {
+    padding: 8px;
+  }
+}
+
+.app .add-jot {
+  height: 37px;
+  font-size: 14px;
+  gap: 6px;
+  padding-inline: 13px;
+}
+.app .add-jot svg {
+  width: 16px;
+}
+.note-helper {
+  font-size: 13px;
+  color: var(--muted);
+  padding: 6px 0 12px;
+}
+.note-helper .inline {
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.note-helper button:hover {
+  color: var(--fg);
+}
+.note-help-body {
+  padding: 13px;
+  margin-top: 9px;
+  border-radius: 12px;
+  line-height: 1.7;
+  background: var(--hover);
+  overflow-wrap: anywhere;
+}
+.note-help-body .inline {
+  margin-top: 10px;
+}
+.note-help-body button {
+  background: var(--pane);
+  color: var(--fg);
+  padding: 6px 10px;
+  border-radius: 8px;
+}
+.rewrite-preview {
+  font-size: 14px;
+  color: var(--fg);
+  white-space: pre-wrap;
+  padding: 13px 0 4px;
+  max-height: 30dvh;
+  overflow: auto;
+}
+.ai-range button {
+  min-width: 0;
+}
+@media (min-width: 1040px) {
+  .reader:has(.sheet .ai-panel),
+  .reader:has(.sheet .quick-note) {
+    padding-right: min(498px, 44vw);
+  }
+  .reader .sheet:has(.ai-panel),
+  .reader .sheet.short:has(.quick-note) {
+    margin: 0 0 0 auto;
+    width: min(498px, 44vw);
+    max-width: none;
+    max-height: 100dvh;
+    height: 100dvh;
+    border-radius: 0;
+    box-shadow: -6px 0 36px #0001;
+  }
+  .reader .sheet:has(.ai-panel)::backdrop,
+  .reader .sheet:has(.quick-note)::backdrop {
+    background: transparent;
+    backdrop-filter: none;
+  }
+}
+.sheet:has(.quick-note .ink-panel) .sheet-body {
+  padding-block: 8px max(14px, var(--safe-bottom));
+}
+.sheet:has(.quick-note .ink-panel) .sheet-inside > header {
+  padding-block: 10px;
+}
+.sheet:has(.ink-panel) .quick-note .field {
+  margin-top: 0;
+  padding-block: 7px;
+}
+.sheet.short:has(.quick-note) .sheet-body {
+  padding-block: 8px max(14px, var(--safe-bottom));
+}
+.sheet .quick-note .quick-source {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  margin: 0 0 6px;
+}
+.quick-note .quick-source > span:last-child {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.sheet .quick-note blockquote {
+  padding: 0 0 0 14px;
+  border-radius: 0;
+  background: transparent;
+  margin: 18px 0 8px;
+  border-left: 3px solid var(--note-action);
+  font-size: 16px;
+}
+.sheet .quick-note textarea.field {
+  line-height: 1.7;
+  font-size: 17px;
+  margin-top: 0;
+  caret-color: var(--note-action);
+}
+.sheet .quick-note textarea.field::placeholder {
+  color: color-mix(in srgb, var(--muted) 78%, transparent);
+}
+.sheet.short:has(.quick-note) .sheet-inside > header.with-action {
+  grid-template-columns: 1fr minmax(0, auto) 1fr;
+  grid-template-rows: auto auto;
+  border-bottom: none;
+}
+.sheet.short:has(.quick-note) header.with-action .dismiss,
+.sheet.short:has(.quick-note) header.with-action .note-save {
+  grid-row: 1/3;
+  height: 44px;
+  min-width: 44px;
+  width: auto;
+  min-height: 44px;
+  border-radius: 10px;
+  padding: 0 6px;
+  background: none;
+  color: var(--note-action);
+  font-size: 16px;
+}
+.sheet.short:has(.quick-note) header.with-action .dismiss {
+  justify-self: start;
+  color: var(--fg);
+}
+.sheet:has(.quick-note) .dismiss::before {
+  content: '取消';
+}
+.sheet:has(.quick-note) .dismiss svg {
+  display: none;
+}
+.sheet.short:has(.quick-note) header.with-action .note-save {
+  grid-column: 3;
+  font-weight: 600;
+}
+.sheet.short:has(.quick-note) header.with-action .note-save:disabled {
+  color: var(--muted);
+  opacity: 0.65;
+}
+.sheet:has(.quick-note) header.with-action .quick-state {
+  grid-area: 2/2;
+  align-self: start;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.4;
+  min-height: 0;
+}
+.sheet:has(.quick-note) header.with-action:has(.quick-state:not(:empty)) h2 {
+  align-self: end;
+}
+.sheet .quick-note .quick-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  padding-top: 6px;
+  margin-top: 4px;
+  color: var(--fg);
+}
+.sheet .quick-note .quick-end {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+}
+.sheet .quick-note .quick-actions button,
+.sheet .quick-note .quick-palette .mk-colors button {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  border-radius: 10px;
+  gap: 6px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.sheet .quick-note .quick-actions .quick-draw {
+  padding-inline: 0;
+  color: inherit;
+}
+.sheet .quick-note .quick-actions .quick-color {
+  gap: 4px;
+}
+.quick-note .quick-color > span {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--fg) 13%, transparent);
+}
+.quick-note .quick-color[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.sheet .quick-note .quick-next,
+.sheet .quick-note .quick-actions .quick-draw[aria-pressed='true'] {
+  color: var(--note-action);
+}
+.sheet .quick-note .quick-actions .note-help-body .hint {
+  display: block;
+  text-align: left;
+}
+.quick-note .quick-actions .note-helper {
+  display: contents;
+  color: inherit;
+}
+.quick-note .note-helper > .inline {
+  display: contents;
+}
+.quick-note .note-helper > .inline > button:first-child svg {
+  width: 18px;
+  height: 18px;
+}
+.quick-note .note-help-body {
+  flex: 1 0 100%;
+  order: 1;
+  min-width: 0;
+  margin-top: 0;
+}
+.quick-note .quick-palette .mk-colors {
+  justify-content: center;
+  gap: 0;
+}
+.quick-note .quick-end button[title='清空草稿'] {
+  color: var(--muted);
+}
+.sheet:has(.quick-note) :is(header, .quick-actions, .quick-palette) button:active:not(:disabled) {
+  background: var(--control);
+}
+.sheet:has(.quick-note) :is(header, .quick-actions, .quick-palette) button:focus-visible {
+  outline: 2px solid var(--note-action);
+  outline-offset: -2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .quick-note .quick-actions button {
+    transition:
+      transform 0.13s ease,
+      background-color 0.13s ease;
+  }
+  .quick-note .quick-actions button:active:not(:disabled) {
+    transform: scale(0.95);
+  }
+}
+@media (max-width: 375px) {
+  .sheet .quick-note .quick-actions {
+    gap: 2px;
+  }
+  .sheet .quick-note .quick-actions button {
+    gap: 4px;
+  }
+}

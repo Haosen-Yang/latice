@@ -1,0 +1,231 @@
+/* One hierarchy for phone sheets, without scaling text or controls. */
+:root[data-system='android'] {
+  --enter-duration: 210ms;
+  --leave-duration: 165ms;
+  --enter-ease: cubic-bezier(0.2, 0.78, 0.25, 1);
+}
+:root[data-system='android'][data-mode='dark'] {
+  --phone-sub: #c6c6ca;
+  --phone-rule: #3c3c40;
+  --phone-fill: #28282c;
+}
+:root[data-system='android'] dialog.sheet:not(.menu-popover) .phone-head[data-editor='false'] {
+  padding-block: 19px 9px;
+  min-height: 72px;
+}
+:root[data-system='android'] dialog.sheet .phone-head[data-editor='false'] h2 {
+  font: 700 23px/1.32 var(--ui);
+  letter-spacing: normal;
+}
+:root[data-system='android'] dialog.sheet .phone-head[data-editor='false']:has(.back-level) h2 {
+  text-align: center;
+  font-size: 18px;
+  font-weight: 600;
+}
+:root[data-system='android']
+  dialog.sheet
+  .phone-head[data-editor='false']
+  button:is(.phone-close, .phone-done, .back-level) {
+  display: grid;
+  place-items: center;
+  width: var(--phone-control);
+  height: var(--phone-control);
+  box-shadow: none;
+  border: 0;
+  color: var(--fg);
+  background: var(--phone-fill);
+  line-height: 1;
+}
+:root[data-system='android']
+  dialog.sheet
+  .phone-head[data-editor='false']
+  button:is(.phone-close, .phone-done, .back-level)
+  svg {
+  width: 21px;
+  height: 21px;
+  stroke-width: 1.85;
+  display: block;
+}
+:root[data-system='android']
+  dialog.sheet:not(.menu-popover)
+  :is(.study-tools, .personal-list, .reader-handbook)
+  button
+  > svg:first-child {
+  stroke-width: 1.75;
+  width: 21px;
+  height: 21px;
+}
+:root[data-system='android'] dialog.sheet .study-tools .volume-identity {
+  align-items: center;
+  padding-block: 2px 16px;
+}
+:root[data-system='android'] dialog.sheet .study-tools .volume-identity small {
+  color: var(--phone-sub);
+  line-height: 1.5;
+}
+:root[data-system='android'] dialog.sheet .study-tools .study-history button:disabled {
+  opacity: 0.4;
+}
+:root[data-system='android'] dialog.sheet .study-tools > button {
+  min-height: 55px;
+}
+:root[data-system='android'] dialog.sheet[data-kind='settings'] .sheet-body .preview {
+  margin-block: 12px 16px;
+  padding-block: 13px;
+  min-height: 100px;
+  box-shadow: inset 0 0 0 var(--rule) var(--phone-rule);
+}
+:root[data-system='android'] dialog.sheet[data-kind='settings'] .sheet-body h3 {
+  font: 600 17px/1.4 var(--ui);
+  margin-block: 21px 6px;
+}
+:root[data-system='android'] dialog.sheet[data-kind='settings'] .sheet-body :is(.section-tabs, .scope) + h3 {
+  margin-top: 13px;
+}
+:root[data-system='android'] dialog.sheet[data-kind='settings'] .sheet-body .hint {
+  text-wrap: pretty;
+  margin-block: 7px 12px;
+  line-height: 1.55;
+  font-size: 14px;
+}
+:root[data-system='android'] dialog.sheet[data-kind='settings'] .sheet-body .row.scope[data-book-scope] {
+  margin-bottom: 10px;
+}
+:root[data-system='android'] dialog.sheet[data-kind='settings'] .sheet-body .section-tabs {
+  margin-bottom: 6px;
+}
+/* Keep the underline for navigation. Values below the tab bar use a
+   single shared track, so they cannot be mistaken for another tab row. */
+:root[data-system='android'] dialog.sheet[data-kind='settings'] .sheet-body .choices:not(.section-tabs) {
+  display: flex;
+  align-items: stretch;
+  padding: 3px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--phone-fill);
+  gap: 1px;
+  margin-block: 8px 11px;
+}
+:root[data-system='android']
+  dialog.sheet[data-kind='settings']
+  .sheet-body
+  .choices:not(.section-tabs)
+  > button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 38px;
+  padding: 5px 3px;
+  line-height: 1.36;
+  border-radius: 9px;
+  color: var(--fg);
+  font-size: clamp(14px, 4vw, 15px);
+}
+:root[data-system='android']
+  dialog.sheet[data-kind='settings']
+  .sheet-body
+  .choices:not(.section-tabs)
+  > button.chosen {
+  background: var(--phone-paper);
+  box-shadow:
+    0 1px 4px #0002,
+    0 0 0 var(--rule) #00000008;
+  font-weight: 600;
+}
+:root[data-system='android'][data-mode='dark']
+  dialog.sheet[data-kind='settings']
+  .sheet-body
+  .choices:not(.section-tabs)
+  > button.chosen {
+  background: #515156;
+  box-shadow: 0 1px 4px #0004;
+}
+:root[data-system='android']
+  dialog.sheet[data-kind='settings']
+  .sheet-body
+  .choices:not(.section-tabs)
+  > button.chosen::before {
+  content: none;
+}
+:root[data-system='android'] dialog.sheet[data-kind='settings'] .sheet-body .choices + .hint {
+  padding-inline: 0;
+  margin-inline: 0;
+  color: var(--phone-sub);
+}
+:root[data-system='android'] dialog.sheet[data-kind='appearance'] .sheet-body .hint {
+  padding-inline: 0;
+  margin-inline: 0;
+  color: var(--phone-sub);
+}
+:root[data-system='android'] dialog.sheet .sheet-body :is(input, textarea, [contenteditable]) {
+  scroll-margin-block: 14px;
+}
+:root[data-system='android'][data-keyboard] dialog.sheet:not(.menu-popover)[open] {
+  top: var(--key-top, 0px);
+  max-height: var(--key-height);
+  height: var(--key-height);
+  margin-block: 0;
+  border-radius: 0;
+  animation: none;
+}
+@media (max-height: 500px) {
+  :root[data-system='android'] dialog.sheet:not(.menu-popover) .phone-head[data-editor='false'] {
+    min-height: 52px;
+    padding-block: 5px;
+  }
+  :root[data-system='android'] dialog.sheet[data-kind='settings'] .sheet-body .preview {
+    min-height: 0;
+    margin-block: 6px;
+    padding-block: 6px;
+  }
+  :root[data-system='android'] dialog.sheet[data-kind='settings'] .sheet-body h3 {
+    margin-block: 12px 3px;
+  }
+  :root[data-system='android'] dialog.sheet[data-kind='settings'] .sheet-body .row.scope[data-book-scope] {
+    margin-block: 0;
+    min-height: 44px;
+  }
+}
+@media (min-width: 641px) and (min-height: 501px) {
+  :root[data-system='android'] dialog.sheet:not(.menu-popover) .phone-head[data-editor='false'] {
+    padding-block: 16px 8px;
+    min-height: 68px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-system='android'] dialog.sheet[open]:not(.menu-popover) {
+    animation: latice-sheet-enter var(--enter-duration) var(--enter-ease);
+  }
+  :root[data-system='android'] dialog.sheet[open]::backdrop {
+    animation: latice-backdrop-enter var(--leave-duration) ease-out;
+  }
+  :root[data-system='android'] .reader .reading-bars[aria-hidden='false'] :is(.rbar-top, .rbar-bottom) {
+    transition: transform var(--enter-duration) var(--enter-ease);
+  }
+  :root[data-system='android'] .reader .reading-bars[aria-hidden='true'] :is(.rbar-top, .rbar-bottom) {
+    transition:
+      transform var(--leave-duration) ease-in,
+      visibility 0s var(--leave-duration);
+  }
+  :root[data-system='android'] dialog.sheet .phone-head button {
+    transition:
+      background-color 0.14s ease-out,
+      opacity 0.14s ease-out;
+  }
+  @keyframes latice-sheet-enter {
+    from {
+      opacity: 0.36;
+      transform: translateY(min(38px, 6vh));
+    }
+  }
+  @keyframes latice-backdrop-enter {
+    from {
+      opacity: 0;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-system='android'] dialog.sheet[open],
+  :root[data-system='android'] dialog.sheet[open]::backdrop {
+    animation: none;
+  }
+}

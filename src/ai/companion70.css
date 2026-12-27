@@ -1,0 +1,263 @@
+.a7-links,
+.a7-search-depth {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 42px;
+  font-size: 14px;
+  accent-color: var(--ai-tone);
+}
+.ai-web-query .a7-search-depth {
+  grid-column: 1/-1;
+  width: 100%;
+  justify-content: flex-start;
+  color: inherit;
+  padding-inline: 0;
+}
+.a7-search-depth span:nth-child(2) {
+  margin-inline-start: auto;
+  color: var(--muted);
+  font-size: 13px;
+}
+.a7-search-depth i {
+  background: color-mix(in srgb, currentColor 18%, transparent);
+  width: 36px;
+  height: 22px;
+  border-radius: 99px;
+  padding: 2px;
+  box-sizing: border-box;
+}
+.a7-search-depth i::before {
+  content: '';
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px #0002;
+}
+.a7-search-depth[aria-pressed='true'] i {
+  background: var(--primary);
+}
+.a7-search-depth[aria-pressed='true'] i::before {
+  transform: translateX(14px);
+}
+.a7-statements summary {
+  padding: 9px 0;
+  color: var(--ai-tone);
+}
+.a7-statements > div {
+  border-top: 1px solid var(--ai-edge);
+  padding: 6px 0;
+}
+.a7-statements > div p:first-child {
+  color: var(--fg);
+  font-size: 14px;
+}
+.a7-article {
+  display: block;
+  white-space: pre-line;
+  padding-top: 8px;
+  overflow-wrap: anywhere;
+}
+.a7-article small {
+  display: block;
+  margin-bottom: 4px;
+}
+.ai-action .a7-undo {
+  margin-inline-start: auto;
+  color: var(--ai-tone);
+  padding: 8px;
+  min-height: 38px;
+  font-size: 14px;
+  line-height: 1.25;
+}
+.ai-panel .ai-turn-actions .a7-insight {
+  width: 100%;
+  flex-basis: 100%;
+  padding: 10px 0;
+  white-space: normal;
+  text-align: start;
+}
+.a7-insight small {
+  display: block;
+  color: var(--muted);
+  line-height: 1.55;
+  font-size: 13px;
+}
+.a7-insight textarea {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+  font-size: 16px;
+  line-height: 1.6;
+  resize: vertical;
+}
+.a7-insight > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 14px;
+  padding-top: 5px;
+}
+.a7-insight > div button:last-child {
+  color: var(--ai-tone);
+  font-weight: 550;
+}
+.ai-panel .reading-threads .ax-memo-line .a7-anchor {
+  order: 3;
+  display: block;
+  flex-basis: 100%;
+  text-align: start;
+  min-height: 36px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  color: var(--ai-tone);
+}
+
+/* The send button remains reachable when the on-screen keyboard or a
+   landscape phone leaves little room below the context selector. */
+:root[data-system='android'] dialog.sheet[data-kind='assistant'] .ai-panel .ai-foot {
+  min-width: 0;
+  max-height: 67%;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+:root[data-system='android']
+  dialog.sheet[data-kind='assistant']
+  .ai-panel
+  .ai-compose
+  button.send-text::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+}
+:root[data-system='android'] dialog.sheet[data-kind='assistant'] .ai-panel .ai-compose textarea {
+  max-height: 116px;
+}
+:root[data-system='android'] dialog.sheet[data-kind='assistant'] .ai-panel .ai-compose[data-prose] {
+  flex-wrap: wrap;
+  row-gap: 0;
+  align-items: center;
+  padding-top: 8px;
+  border-radius: 23px;
+}
+:root[data-system='android'] dialog.sheet[data-kind='assistant'] .ai-panel .ai-compose[data-prose] textarea {
+  order: -1;
+  flex: 0 0 100%;
+  width: 100%;
+  min-height: 28px;
+  max-height: 100px;
+  padding: 4px 11px 0;
+  line-height: 24px;
+  border: 0;
+  box-sizing: border-box;
+}
+:root[data-system='android']
+  dialog.sheet[data-kind='assistant']
+  .ai-panel
+  .ai-compose[data-prose]
+  .send-text {
+  margin-inline-start: auto;
+}
+
+:root[data-system='android'] dialog.sheet[data-kind='assistant'] .ai-panel .ai-action .a7-undo {
+  min-height: 44px;
+  color: var(--action, var(--primary));
+}
+:root[data-system='android'] dialog.sheet[data-kind='assistant'] .ai-panel .a7-insight textarea {
+  outline: 0;
+  border: var(--rule, 1px) solid transparent;
+  border-radius: 15px;
+}
+:root[data-system='android']
+  dialog.sheet[data-kind='assistant']
+  .ai-panel
+  .a7-insight
+  textarea:focus-visible {
+  border-color: var(--phone-sub);
+}
+:root[data-system='android'] dialog.sheet[data-kind='assistant'] .ai-panel .a7-search-depth {
+  min-height: 44px;
+}
+@media (max-height: 530px) {
+  :root[data-system='android']
+    dialog.sheet[data-kind='assistant']
+    .ai-panel
+    .ai-compose[data-prose]
+    textarea {
+    max-height: 52px;
+  }
+  :root[data-system='android'] dialog.sheet[data-kind='assistant'] .ai-panel .ai-compose textarea {
+    max-height: 68px;
+  }
+}
+@media (min-width: 600px) and (max-height: 540px) and (orientation: landscape) {
+  :root[data-system='android'] dialog.sheet[data-kind='assistant']:has(.ai-panel) {
+    width: min(920px, calc(100vw - 32px));
+    max-width: calc(100vw - 32px);
+  }
+  :root[data-system='android'] dialog.sheet[data-kind='assistant'] .sheet-body .ai-panel {
+    --ai-gutter: 16px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(255px, 40vw, 342px);
+    grid-template-rows: auto minmax(0, 1fr);
+    min-height: 0;
+    overflow: hidden;
+  }
+  :root[data-system='android'] dialog.sheet[data-kind='assistant'] .ai-panel .ai-options {
+    max-height: min(32dvh, 142px);
+    grid-area: 1/1;
+    min-width: 0;
+    padding-top: 0;
+  }
+  :root[data-system='android'] dialog.sheet[data-kind='assistant'] .ai-panel .ai-options .ai-range {
+    min-height: 38px;
+  }
+  :root[data-system='android'] dialog.sheet[data-kind='assistant'] .ai-panel .ai-history {
+    grid-area: 2/1;
+    min-width: 0;
+  }
+  :root[data-system='android'] dialog.sheet[data-kind='assistant'] .ai-panel .ai-foot {
+    grid-area: 1/2/3/3;
+    max-height: none;
+    border-top: 0;
+    border-inline-start: var(--rule, 1px) solid var(--phone-rule);
+    padding: 3px 14px 2px;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+  }
+  :root[data-system='android'] dialog.sheet[data-kind='assistant'] .ai-panel .ai-foot > * {
+    flex: none;
+  }
+  :root[data-system='android'] dialog.sheet[data-kind='assistant'] .ai-panel .ai-foot > :first-child {
+    margin-top: auto;
+  }
+  :root[data-system='android'] dialog.sheet[data-kind='assistant'] .ai-panel .ai-web-query {
+    margin-bottom: 5px;
+    padding-inline: 2px;
+  }
+  :root[data-system='android']
+    dialog.sheet[data-kind='assistant']
+    .ai-panel
+    .ai-web-query
+    :is(label, .a7-search-depth) {
+    min-height: 39px;
+  }
+  :root[data-system='android'] dialog.sheet[data-kind='assistant'] .ai-panel .ai-provider button {
+    font-size: 12px;
+  }
+  :root[data-system='android'] dialog.sheet[data-kind='assistant'] .ai-panel .ai-provider small {
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  :root[data-system='android'] dialog.sheet[data-kind='assistant'] .ai-panel .ai-compose .ai-web-toggle {
+    font-size: 13px;
+    margin-right: 0;
+  }
+  :root[data-system='android'] dialog.sheet[data-kind='assistant'] .ai-panel .ai-compose .ai-web-toggle svg {
+    display: none;
+  }
+}

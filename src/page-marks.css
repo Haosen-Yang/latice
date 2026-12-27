@@ -1,0 +1,225 @@
+/* The marks live beside the read area. Nothing is inserted into a column. */
+.reader .page-marks {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+}
+.reader:has(.page-ink-bar) .page-marks,
+.reader:has(.page-ink-bar) .page-flag {
+  display: none;
+}
+.reader .page-marks i {
+  position: fixed;
+}
+.reader .page-marks button,
+.reader .page-flag {
+  position: absolute;
+  right: var(--safe-right, 0px);
+  pointer-events: auto;
+  display: grid;
+  touch-action: manipulation;
+  place-items: center;
+  border: 0;
+  padding: 0;
+}
+.reader .page-flag {
+  top: 0;
+  z-index: 2;
+  width: 44px;
+  height: 64px;
+  touch-action:none;
+  background: transparent;
+}
+.reader .page-flag span {
+  align-self: start;
+  justify-self: end;
+  margin-right: 4px;
+  width: 16px;
+  height: 64px;
+  background: #d93d36;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 88%, 0 100%);
+}
+.reader .page-comment {
+  width: 31px;
+  height: 34px;
+  justify-items: end;
+  margin-top: -6px;
+  max-height: 100%;
+  color: var(--reader-ink);
+}
+.reader .page-comment svg {
+  width: 19px;
+  height: 19px;
+  margin-right: 2px;
+  padding: 2px;
+  border-radius: 5px;
+  background: var(--reader-paper);
+  stroke-width: 2;
+}
+.reader .page-comment:active svg {
+  background: var(--read-fill);
+}
+.reader .flag-pull:not([hidden]) {
+  display: flex;
+  position: absolute;
+  z-index: 4;
+  pointer-events: none;
+  top: max(var(--safe-top), var(--pull-top, 0px));
+  left: 50%;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--reader-ink) 75%, transparent);
+  font: 500 14px/1.3 var(--ui);
+}
+.flag-pull[data-remove='true'] svg:first-child,
+.flag-pull[data-remove='false'] svg:nth-child(2) {
+  display: none;
+}
+.flag-pull[data-ready='true'] {
+  color: var(--reader-ink);
+}
+.flag-pull[data-ready='true'] svg {
+  color: #df4943;
+  stroke-width: 2.25;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reader .page-flag span {
+    animation: mark-arrival 210ms cubic-bezier(0.18, 0.74, 0.24, 1);
+  }
+  @keyframes mark-arrival {
+    from {
+      transform: translateY(-100%);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+}
+:root[data-system='android'] .reader .selection-bar {
+  border-radius: 26px;
+  max-width: calc(100% - 16px);
+  font: 500 14px/1.35 var(--ui);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+:root[data-system='android'] .reader .selection-bar button {
+  gap: 4px;
+  padding: 0 clamp(6px, 2vw, 12px);
+  border-radius: 22px;
+  min-height: 40px;
+  justify-content: center;
+}
+.reader .pick-sentence span {
+  margin: 0 7px 0 12px;
+  padding-right: 14px;
+  border-right: 1px solid var(--line);
+}
+.reader .pick-sentence button:first-of-type {
+  color: var(--action);
+}
+.reader .pick-sentence button:last-child {
+  min-width: 40px;
+  color: var(--phone-sub);
+}
+:root[data-system='android'] .reader dialog.sheet.short[data-kind='page-note'] {
+  margin: auto auto 0;
+  inset: auto 0 0;
+  width: min(100%, 570px);
+  max-width: 100%;
+  max-height: min(76dvh, 410px);
+  height: auto;
+  box-shadow: 0 -3px 32px #11182720;
+  border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
+}
+:root[data-system='android'] .reader dialog.sheet[data-kind='page-note']::backdrop {
+  background: #11182712;
+  backdrop-filter: none;
+}
+:root[data-system='android'] .reader .sheet[data-kind='page-note'] .sheet-inside > .phone-head {
+  gap: 8px;
+  padding-block: 16px 4px;
+  min-height: 0;
+}
+:root[data-system='android'] .reader .sheet[data-kind='page-note'] .phone-head h2 {
+  font: 600 17px/1.4 var(--ui);
+  text-align: start;
+}
+:root[data-system='android'] .reader .sheet[data-kind='page-note'] .phone-head button:not(.note-save) {
+  box-shadow: none;
+  background: none;
+}
+:root[data-system='android'] .reader .sheet[data-kind='page-note'] .sheet-body {
+  padding-block: 6px max(10px, var(--safe-bottom));
+}
+.reader .margin-editor blockquote {
+  margin: 2px 0 10px;
+  padding: 0 10px;
+  border-left: 3px solid var(--line);
+  color: var(--phone-sub);
+  font: 400 14px/1.5 var(--ui);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.reader .margin-editor textarea {
+  display: block;
+  width: 100%;
+  resize: none;
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: var(--fg);
+  outline: none;
+  font: 400 17px/1.5 var(--ui);
+  min-height: clamp(50px, 10dvh, 100px);
+}
+.margin-options,
+.margin-remove {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+  border-top: var(--rule) solid var(--phone-rule);
+  padding-top: 5px;
+}
+.margin-options small {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--phone-sub);
+}
+.margin-options .mk-colors {
+  gap: 0;
+  flex: 1;
+  flex-wrap: nowrap;
+  max-width: 270px;
+}
+.margin-options .mk-colors button {
+  flex: 1;
+  min-width: 0;
+}
+.margin-options .mk-colors button span {
+  width: 20px;
+  height: 20px;
+}
+.margin-remove button {
+  min-height: 44px;
+}
+@media (max-width: 350px) {
+  :root[data-system='android'] .reader .selection-bar:not(.pick-sentence) button svg {
+    display: none;
+  }
+  :root[data-system='android'] .reader .selection-bar button {
+    padding-inline: 10px;
+  }
+  :root[data-system='android'] .reader .sheet[data-kind='page-note'] .phone-head {
+    --phone-control: 38px;
+  }
+  .reader .margin-options small {
+    display: none;
+  }
+}

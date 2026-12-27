@@ -1,0 +1,213 @@
+.ink-calibration {
+  padding: 9px 0;
+  border-bottom: var(--rule) solid var(--phone-rule);
+}
+.ink-calibration summary {
+  display: flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: space-between;
+  list-style: none;
+  cursor: pointer;
+}
+.ink-calibration summary span {
+  font-size: 14px;
+  color: var(--phone-sub);
+}
+.ink-calibration summary span::after {
+  content: '›';
+  display: inline-block;
+  font: 400 21px/1 var(--ui);
+  margin-inline-start: 8px;
+}
+.ink-calibration[open] summary span::after {
+  transform: rotate(90deg);
+}
+.ink-calibration canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: #fffdf7;
+  border-radius: 14px;
+  touch-action: none;
+  border: var(--rule) solid var(--phone-rule);
+}
+.ink-calibration p {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--phone-sub);
+  margin: 6px 0 10px;
+}
+.ink-calibration > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.mi-preferences .ink-calibration button {
+  display: inline-flex;
+  justify-content: center;
+  min-width: 40px;
+  font-size: 15px;
+  color: var(--fg);
+}
+.mi-preferences .ink-calibration button:last-child {
+  background: var(--fg);
+  color: var(--phone-paper);
+  min-height: 40px;
+  border-radius: 24px;
+  padding: 0 14px;
+}
+.mi-preferences .ink-calibration button:disabled {
+  opacity: 0.35;
+}
+.mi-transfer .mi-align {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  padding: 10px 0;
+  border-bottom: var(--rule) solid var(--phone-rule);
+}
+.mi-transfer .mi-align button {
+  font-size: 14px;
+  min-height: 40px;
+  border: none;
+  border-radius: 14px;
+  justify-content: center;
+  background: var(--phone-fill);
+}
+.mi-transfer .mi-align button:disabled {
+  opacity: 0.42;
+}
+.mi-toolset button[aria-label='多选笔迹'][aria-pressed='true'] {
+  color: var(--phone-paper);
+  background: var(--fg);
+  border-radius: 22px;
+}
+.mi-toolset button[aria-label='多选笔迹'] span {
+  color: inherit;
+}
+.ink-export {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font: 400 16px/1.5 var(--ui);
+}
+.ink-export [role='group'] {
+  display: flex;
+  padding: 3px;
+  border-radius: 14px;
+  background: var(--phone-fill);
+}
+.ink-export [role='group'] button {
+  flex: 1;
+  font-size: 15px;
+  min-height: 37px;
+  border-radius: 11px;
+}
+.ink-export [role='group'] [aria-pressed='true'] {
+  background: var(--phone-paper);
+  box-shadow: 0 1px 5px #0001;
+  font-weight: 600;
+}
+.ink-export .ink-sample {
+  height: clamp(128px, 29vh, 300px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  margin-block: 5px;
+  border-radius: 16px;
+  background: var(--phone-fill);
+}
+.ink-export .ink-sample canvas {
+  max-width: 100%;
+  max-height: 100%;
+  margin: 0;
+  display: block;
+  object-fit: contain;
+}
+.ink-export .ink-sample[data-paper='false'] canvas {
+  background: #fff repeating-conic-gradient(#e8e8ea 0 25%, #fff 0 50%) 0 / 20px 20px;
+}
+.ink-export label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 48px;
+  border-bottom: var(--rule) solid var(--phone-rule);
+}
+.ink-export small {
+  margin-left: auto;
+  color: var(--phone-sub);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.ink-export > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 48px;
+  margin-top: 10px;
+  border-radius: 25px;
+  background: var(--fg);
+  color: var(--phone-paper);
+  font-weight: 500;
+}
+.ink-export > button:disabled {
+  opacity: 0.45;
+}
+.ink-export p {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--phone-sub);
+}
+.ink-export input[type='checkbox'] {
+  appearance: none;
+  width: 46px;
+  height: 28px;
+  padding: 2px;
+  border: 0;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  background: color-mix(in srgb, var(--fg) 15%, transparent);
+  transition: background 0.16s;
+}
+.ink-export input[type='checkbox']::before {
+  content: '';
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px #0002;
+  transition: translate 0.16s;
+}
+.ink-export input[type='checkbox']:checked {
+  background: var(--accent, #35ad61);
+}
+.ink-export input[type='checkbox']:checked::before {
+  translate: 18px;
+}
+.quick-note .jn-retry {
+  color: inherit;
+  font-size: inherit;
+  padding: 6px;
+  font-weight: 600;
+  text-decoration: underline;
+}
+.quick-note .jn-keys {
+  display: block;
+  font-size: 13px;
+  text-align: center;
+  color: var(--phone-sub);
+  padding-top: 8px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ink-export input[type='checkbox'],
+  .ink-export input[type='checkbox']::before {
+    transition: none;
+  }
+}

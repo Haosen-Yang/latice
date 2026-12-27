@@ -1,0 +1,1073 @@
+.ink-window {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  max-width: none;
+  color: var(--fg);
+  background: var(--grouped);
+  font: 400 15px/1.4 var(--ui);
+}
+.ink-window::backdrop {
+  background: var(--bg);
+}
+.mobile-ink {
+  min-width: 0;
+  max-width: 100%;
+  user-select: none;
+  color: var(--fg);
+  font: 400 14px/1.45 var(--ui);
+  font-variant-numeric: tabular-nums;
+  --mi-gap: var(--rule, 1px) solid var(--hair);
+}
+.mobile-ink[data-full='false'] {
+  margin-block: 8px 12px;
+  border-top: var(--mi-gap);
+}
+.mobile-ink[data-full='true'] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  height: 100%;
+  width: 100%;
+  background: var(--grouped);
+  padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+}
+.mobile-ink button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 40px;
+  min-width: 0;
+  color: inherit;
+  padding: 0 4px;
+  flex-shrink: 0;
+  white-space: nowrap;
+  border-radius: 11px;
+  touch-action: manipulation;
+}
+.mobile-ink button[aria-pressed='true'] {
+  color: var(--action);
+  background: color-mix(in srgb, var(--action) 10%, transparent);
+}
+.mobile-ink button:disabled {
+  opacity: 0.32;
+}
+.mobile-ink button:active:not(:disabled) {
+  background: var(--hover);
+}
+.mobile-ink button svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.8;
+  flex: none;
+}
+.mi-toolset,
+.mi-heading,
+.mi-row,
+.mi-actions {
+  flex: none;
+}
+.mi-tools,
+.mi-row,
+.mi-actions,
+.mi-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  min-width: 0;
+}
+.mi-tools,
+.mi-actions,
+.mi-row {
+  max-width: 570px;
+  width: 100%;
+  margin: 0 auto;
+  padding-block: 3px;
+}
+.mi-tools button,
+.mi-actions button,
+.mi-picked button,
+.mi-zoom button {
+  width: 42px;
+  min-width: 0;
+  flex-shrink: 1;
+}
+.mi-heading {
+  height: 50px;
+  border-bottom: var(--mi-gap);
+  padding-inline: 6px 12px;
+  font-size: 16px;
+}
+.mi-heading strong {
+  font-weight: 600;
+}
+.mi-heading button {
+  color: var(--action);
+  min-width: 66px;
+}
+.mi-heading button:last-child {
+  font-weight: 600;
+}
+.mi-tools > i {
+  height: 20px;
+  border-left: var(--mi-gap);
+  margin-inline: 2px;
+}
+.mi-actions > i {
+  flex: 1;
+}
+.mi-shapes button {
+  font-size: 13px;
+}
+.mi-row input[type='range'] {
+  width: 0;
+  flex: 1;
+  min-width: 30px;
+  accent-color: var(--action);
+  margin: 0 7px;
+  height: 34px;
+}
+.mi-row span {
+  min-width: 22px;
+  text-align: center;
+  color: var(--ink-sub);
+  font-size: 13px;
+}
+.mi-colors button,
+.mi-spectrum {
+  width: min(10vw, 42px);
+  flex-shrink: 1;
+  min-width: 25px;
+  padding: 0;
+  min-height: 38px;
+  display: grid;
+  place-items: center;
+}
+.mi-colors button[aria-pressed='true'] {
+  background: transparent;
+}
+.mi-colors button i,
+.mi-spectrum::before {
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: white;
+  box-shadow: inset 0 0 0 1px #85858540;
+}
+.mi-colors button i svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 2.6;
+}
+.mi-spectrum {
+  position: relative;
+  cursor: pointer;
+}
+.mi-spectrum::before {
+  content: '';
+  background: conic-gradient(#e9535c, #f6b526, #56bc5a, #3297fc, #a566d5, #e9535c);
+}
+.mi-spectrum input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+}
+.mi-options label {
+  display: flex;
+  gap: 3px;
+  font-size: 13px;
+  align-items: center;
+}
+.mi-options input[type='checkbox'] {
+  height: 18px;
+  width: 18px;
+  appearance: auto;
+  margin: 0;
+  accent-color: var(--action);
+}
+.mi-options button,
+.mi-confirm button:last-child {
+  color: #ce4a43;
+  font-size: 13px;
+}
+.mi-eraser button,
+.mi-confirm button {
+  min-width: 52px;
+}
+.mi-stage {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  touch-action: none;
+  contain: paint;
+}
+[data-full='false'] .mi-stage {
+  height: clamp(270px, 43vh, 460px);
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+[data-full='true'] .mi-stage {
+  min-height: 0;
+  flex: 1;
+  background: color-mix(in srgb, var(--fg) 6%, var(--grouped));
+}
+.mi-paper {
+  flex: none;
+  position: relative;
+  background: #fff;
+  box-shadow: 0 2px 10px #18233617;
+}
+.mobile-ink .mi-paper > img.mi-insert {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+  margin: 0;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border-radius: 0;
+}
+:root[data-system='android'] .mobile-ink .mi-heading button.mi-layer-title,
+.mobile-ink button.mi-layer-inline {
+  min-width: 0;
+  width: auto;
+  flex: 1 1 auto;
+  padding: 0 4px;
+  display: flex;
+  justify-content: flex-start;
+  gap: 7px;
+  background: none;
+  box-shadow: none;
+  color: var(--fg);
+  font: 600 18px/1.25 var(--ui);
+  border-radius: 0;
+}
+.mobile-ink button.mi-layer-inline {
+  font-size: 15px;
+  max-width: 100%;
+}
+.mobile-ink button:is(.mi-layer-inline, .mi-layer-title) span,
+.ink-layer-row span {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mobile-ink button:is(.mi-layer-inline, .mi-layer-title) svg:last-child {
+  width: 13px;
+  color: var(--shelf-secondary);
+}
+.mobile-ink button:is(.mi-layer-inline, .mi-layer-title) svg:first-child {
+  width: 18px;
+}
+@media (max-width: 365px) {
+  :root[data-system='android'] .mobile-ink .mi-heading button.mi-layer-title {
+    font-size: 16px;
+    gap: 4px;
+    padding: 0;
+  }
+}
+.ink-layer-row,
+.ink-layer-actions,
+.ink-layers button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+}
+.ink-layer-row,
+.ink-layer-actions {
+  border-bottom: var(--rule, 1px) solid var(--phone-rule);
+}
+.ink-layer-row button:first-child {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+}
+.ink-layer-row button:last-child:not(:only-child) {
+  width: 44px;
+  flex: none;
+  justify-content: center;
+}
+.ink-layer-row small,
+.ink-layers p,
+.ink-layer-name small {
+  font: 400 14px/1.5 var(--ui);
+  color: var(--shelf-secondary);
+}
+.ink-layer-row small {
+  margin-left: auto;
+  flex: none;
+}
+.ink-layers button {
+  font: 500 16px var(--ui);
+  color: var(--fg);
+}
+.ink-layers button:disabled {
+  opacity: 0.35;
+}
+.ink-layers svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 1.7;
+  flex: none;
+}
+.ink-layers [aria-pressed='true'] svg {
+  stroke-width: 2.5;
+}
+.ink-layer-actions {
+  padding-block: 8px;
+}
+.ink-layer-actions button {
+  flex: 1;
+  justify-content: center;
+  font: 500 14px var(--ui);
+  gap: 5px;
+  flex-direction: column;
+}
+.ink-layer-name input {
+  width: 100%;
+  min-height: 48px;
+  background: var(--phone-fill);
+  border: 0;
+  border-radius: 14px;
+  padding: 0 14px;
+  font: 400 17px var(--ui);
+  color: var(--fg);
+}
+.ink-layer-name {
+  margin-bottom: 15px;
+}
+.mi-live,
+.mi-cursor {
+  display: block;
+  pointer-events: none;
+  position: absolute;
+}
+.mi-live {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.mi-cursor[hidden] {
+  display: none;
+}
+.mi-cursor {
+  aspect-ratio: 1;
+  border: 1px solid;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 1px #fff9;
+}
+:root[data-system='android'] dialog.sheet[data-kind='ink-text'] .sheet-inside {
+  background: var(--phone-paper);
+}
+:root[data-system='android'] .mi-text textarea,
+:root[data-system='android'] .mi-text textarea:focus-visible {
+  width: 100%;
+  font: 400 18px/1.55 var(--ui);
+  color: var(--fg);
+  background: transparent;
+  border: none;
+  padding: 12px 0;
+  resize: none;
+  outline: none;
+  box-shadow: none;
+  caret-color: var(--action);
+}
+.mi-text small {
+  display: block;
+  font: 400 14px/1.45 var(--ui);
+  color: var(--shelf-secondary);
+  padding-block: 8px 16px;
+  border-top: var(--rule, 1px) solid var(--phone-rule);
+}
+.mobile-ink .mi-row.mi-layers button {
+  flex: 1 1 auto;
+  min-height: 40px;
+  font: 500 14px var(--ui);
+  border-radius: 20px;
+}
+.mobile-ink .mi-scope {
+  height: 40px;
+}
+.mobile-ink .mi-scope button {
+  font: 500 14px var(--ui);
+  padding-inline: 6px;
+}
+.mobile-ink .mi-scope button svg {
+  width: 16px;
+  height: 16px;
+}
+.mobile-ink .mi-scope button svg:last-child {
+  width: 12px;
+  height: 12px;
+}
+.mobile-ink .mi-scope span {
+  font: 400 13px var(--ui);
+  color: var(--shelf-secondary);
+}
+:root[data-system='android'] .mobile-ink .mi-row.mi-nibs button {
+  border-radius: 22px;
+}
+:root[data-system='android'] .mobile-ink .mi-row.mi-shapes button {
+  font-weight: 500;
+}
+:root[data-system='android'] .mobile-ink .mi-row.mi-nibs button {
+  flex: 1;
+  font: 500 15px var(--ui);
+  gap: 6px;
+}
+.mobile-ink .mi-nibs button svg.pen-tip {
+  height: 32px;
+  width: 20px;
+  stroke: none;
+}
+.mobile-ink .mi-row.mi-picked button {
+  flex: 1;
+  min-width: 30px;
+  max-width: 52px;
+}
+.mobile-ink .mi-picked button svg {
+  width: 18px;
+  height: 18px;
+}
+.mobile-ink .mi-picked span {
+  min-width: 26px;
+}
+@media (max-width: 365px), (max-height: 490px) and (orientation: landscape) {
+  :root[data-system='android'] .mobile-ink .mi-row.mi-shapes button {
+    font-size: 12px;
+    gap: 2px;
+    padding: 0 3px;
+  }
+  .mobile-ink .mi-row.mi-shapes button svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+.mobile-ink .mi-paper canvas.ink-canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: none;
+  outline: 0;
+  touch-action: none;
+}
+.mobile-ink .mi-zoom[hidden] {
+  display: none;
+}
+.mobile-ink .mi-zoom {
+  justify-content: center;
+  gap: 8px;
+  border-bottom: var(--mi-gap);
+}
+.mi-zoom button[aria-label='复位画布'] {
+  width: 52px;
+}
+.mobile-ink button.mi-expand {
+  width: 100%;
+  gap: 6px;
+  color: var(--action);
+  background: var(--cell);
+  font-weight: 500;
+  border: var(--mi-gap);
+}
+.mobile-ink .mi-ref {
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0;
+  max-height: 15dvh;
+  overflow: auto;
+  background: var(--cell);
+  padding: 8px 14px;
+}
+.mobile-ink .mi-tip {
+  margin: 0 6px 8px;
+  font-size: 13px;
+  color: var(--ink-sub);
+}
+.mi-preview button {
+  font-size: 13px;
+  color: var(--action);
+  min-height: 40px;
+  padding: 0 6px;
+}
+
+.mi-paper > .mi-background {
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+.mk-content .mi-preview {
+  grid-column: 2;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.mi-preview button {
+  white-space: nowrap;
+  padding-inline: 0;
+}
+[data-system='android'] .mk-editor:has(.mobile-ink) {
+  display: block;
+  min-width: 0;
+}
+[data-system='android'] .mi-options {
+  padding: 6px 10px;
+  background: var(--cell);
+  gap: 6px;
+  flex-wrap: wrap;
+}
+[data-system='android'] .mi-options label {
+  font-size: 14px;
+  gap: 6px;
+  min-height: 42px;
+}
+[data-system='android'] .mi-options input[type='checkbox'] {
+  appearance: none;
+  position: relative;
+  border: 0;
+  border-radius: 22px;
+  min-width: 34px;
+  width: 34px;
+  height: 21px;
+  background: var(--hair);
+  cursor: pointer;
+  box-shadow: none;
+}
+[data-system='android'] .mi-options input[type='checkbox']::before {
+  content: '';
+  position: absolute;
+  display: block;
+  left: 2px;
+  top: 2px;
+  background: white;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px #0002;
+  transition: transform 0.15s ease;
+}
+[data-system='android'] .mi-options input[type='checkbox']::after {
+  display: none;
+}
+[data-system='android'] .mi-options input[type='checkbox']:checked {
+  background: #34b95a;
+}
+[data-system='android'] .mi-options input[type='checkbox']:checked::before {
+  transform: translateX(13px);
+}
+[data-system='android'] .mobile-ink[data-full='true'] :is(.mi-heading, .mi-toolset, .mi-actions, .mi-zoom) {
+  background: var(--cell);
+}
+.mi-toolset {
+  position: relative;
+  z-index: 1;
+}
+.mi-heading,
+.mi-toolset {
+  border-bottom: var(--mi-gap);
+}
+.mobile-ink[data-full='true'] :is(.mi-tools, .mi-row, .mi-actions) {
+  padding-inline: 6px;
+}
+.mobile-ink[data-full='true'] .mi-actions {
+  padding-inline: 10px;
+}
+.mobile-ink[data-full='true'] .mi-stage {
+  background: var(--grouped);
+}
+.mi-toolset .mi-tip {
+  height: 40px;
+  display: flex;
+  align-items: center;
+  margin: 0 12px;
+}
+.mi-toolset .mi-picked {
+  height: 40px;
+}
+.mi-shapes,
+.mi-eraser,
+.mi-colors {
+  min-height: 46px;
+}
+dialog.paper-chooser {
+  margin: auto auto 0;
+  padding: 0;
+  width: min(100%, 520px);
+  max-width: 100%;
+  max-height: 92%;
+  overflow: auto;
+  border: 0;
+  border-radius: 26px 26px 0 0;
+  background: var(--grouped);
+  color: var(--fg);
+  font: 400 15px/1.4 var(--ui);
+  overscroll-behavior: contain;
+  box-shadow: 0 -6px 34px #161e2814;
+}
+dialog.paper-chooser::backdrop {
+  background: #11141b59;
+}
+.paper-panel {
+  padding: 0 max(16px, var(--safe-right)) calc(18px + var(--safe-bottom)) max(16px, var(--safe-left));
+}
+.paper-panel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 55px;
+  background: var(--grouped);
+  font-size: 17px;
+}
+.paper-panel header strong,
+.paper-panel header button:last-child {
+  font-weight: 600;
+}
+.paper-panel button {
+  color: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  font-size: 13px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.paper-panel header button {
+  color: var(--action);
+  font-size: 16px;
+  padding: 0 3px;
+  min-width: 42px;
+}
+.paper-panel :is(.paper-tints, .paper-templates) button {
+  flex-direction: column;
+  gap: 7px;
+  padding: 4px 0;
+  min-width: 0;
+}
+.paper-tints {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  background: var(--cell);
+  padding: 9px 3px;
+  border-radius: 17px;
+  margin: 3px 0 18px;
+}
+.paper-panel [aria-pressed='true'] {
+  color: var(--action);
+  font-weight: 600;
+}
+.paper-panel i {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #18223a25;
+}
+.paper-panel i svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.5;
+}
+.paper-templates {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.paper-templates canvas {
+  width: min(100%, 74px);
+  height: auto;
+  border-radius: 7px;
+  border: 1px solid #10182710;
+  box-shadow: 0 2px 5px #15192309;
+}
+.paper-panel [aria-pressed='true'] :is(i, canvas) {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+.paper-panel p {
+  text-align: center;
+  color: var(--ink-sub);
+  font-size: 13px;
+  margin: 15px 0 0;
+}
+@media (max-height: 520px) {
+  .paper-templates {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .paper-templates canvas {
+    width: min(100%, 42px);
+  }
+}
+@media (min-width: 570px) {
+  .mi-tools,
+  .mobile-ink .mi-actions,
+  .mi-zoom {
+    max-width: none;
+  }
+  .mobile-ink .mi-tools,
+  .mobile-ink .mi-actions {
+    justify-content: center;
+    gap: 10px;
+  }
+  .mobile-ink[data-full='true'] .mi-actions i {
+    flex: 0 1 90px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .paper-chooser[open] {
+    animation: mi-rise 0.21s cubic-bezier(0.22, 0.71, 0.23, 1);
+  }
+}
+@keyframes mi-rise {
+  from {
+    transform: translateY(45px);
+    opacity: 0.4;
+  }
+}
+
+@media (max-height: 490px) and (orientation: landscape) {
+  .mobile-ink[data-full='true'] {
+    display: grid;
+    grid-template-rows: 40px minmax(0, 1fr) 42px 44px;
+    grid-template-columns: minmax(0, 1fr) clamp(288px, 45%, 362px);
+  }
+  [data-full='true'] .mi-heading {
+    grid-row: 1;
+    grid-column: 1/-1;
+    height: 40px;
+  }
+  [data-full='true'] .mi-stage {
+    grid-row: 2/5;
+    grid-column: 1;
+    height: 100%;
+  }
+  [data-full='true'] .mi-toolset {
+    grid-row: 2;
+    grid-column: 2;
+    overflow: auto;
+    padding-inline: 4px;
+  }
+  [data-full='true'] .mi-actions {
+    grid-row: 4;
+    grid-column: 2;
+  }
+  [data-full='true'] .mi-zoom {
+    grid-row: 3;
+    grid-column: 2;
+  }
+  .mobile-ink[data-full='true'] :is(.mi-tools, .mi-actions, .mi-row) {
+    gap: 2px;
+    justify-content: space-between;
+    padding: 1px 6px;
+  }
+  .mobile-ink[data-full='true'] .mi-zoom {
+    justify-content: center;
+    gap: 7px;
+  }
+  .mobile-ink[data-full='true'] .mi-actions i {
+    flex: 1;
+  }
+  .mobile-ink[data-full='true'] .mi-actions button {
+    width: 38px;
+  }
+  [data-full='true'] .mi-ref {
+    position: absolute;
+    top: 41px;
+    left: 0;
+    max-width: 50%;
+    z-index: 2;
+  }
+  [data-full='true'] :is(.mi-confirm, .mi-options) {
+    position: absolute;
+    right: 0;
+    bottom: 44px;
+    width: clamp(288px, 45%, 362px);
+    background: var(--cell);
+    padding: 4px;
+    z-index: 2;
+  }
+}
+.mi-actions span {
+  white-space: nowrap;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 359px) {
+  .mobile-ink[data-full='true'] :is(.mi-actions, .mi-tools, .mi-row) {
+    padding-inline: 3px;
+  }
+  .mi-actions button {
+    width: 39px;
+  }
+}
+
+/* Keep pen options in a system sheet, outside the drawing surface. */
+:root[data-system='android'] .mi-preferences {
+  color: var(--fg);
+  font: 400 17px/1.45 var(--ui);
+}
+.mi-preferences > label,
+.mi-preferences button,
+.mi-preferences > p,
+.mi-preferences .mi-ask {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+}
+.mi-preferences > label,
+.mi-preferences > button {
+  min-height: 50px;
+  width: 100%;
+  padding: 10px 0;
+  border-bottom: var(--rule) solid var(--phone-rule);
+}
+.mi-preferences > label {
+  justify-content: space-between;
+}
+.mi-preferences button {
+  color: inherit;
+  font: inherit;
+  min-height: 48px;
+}
+.mi-preferences svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.65;
+}
+.mi-preferences > button svg:last-child:not(:only-child) {
+  margin-left: auto;
+  color: var(--shelf-secondary);
+  width: 17px;
+}
+.mi-preferences .mi-destruct {
+  color: var(--destructive);
+}
+.mi-preferences .mi-ask p {
+  font-size: 16px;
+  margin: 0;
+  flex: 1;
+}
+.mi-preferences .mi-ask button {
+  min-width: 44px;
+  justify-content: center;
+}
+.mi-preferences small,
+.mi-preferences > p {
+  color: var(--shelf-secondary);
+  font: 400 14px/1.5 var(--ui);
+}
+.mi-preferences small {
+  display: block;
+  margin-top: 3px;
+}
+.mi-preferences > p {
+  align-items: flex-start;
+  margin: 12px 0;
+}
+.mi-preferences > p svg {
+  color: var(--fg);
+}
+.mi-preferences h3 {
+  margin: 22px 0 12px;
+  font: 700 18px/1.4 var(--ui);
+}
+:root[data-system='android'] .mi-preferences input[type='checkbox'] {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 46px;
+  height: 28px;
+  margin: 0;
+  background: color-mix(in srgb, var(--fg) 22%, transparent);
+  border: none;
+  border-radius: 16px;
+}
+:root[data-system='android'] .mi-preferences input[type='checkbox']::before {
+  content: '';
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  top: 2px;
+  left: 2px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 3px #0002;
+}
+:root[data-system='android'] .mi-preferences input[type='checkbox']::after {
+  display: none;
+}
+:root[data-system='android'] .mi-preferences input[type='checkbox']:checked {
+  background: var(--fg);
+}
+:root[data-system='android'] .mi-preferences input[type='checkbox']:checked::before {
+  transform: translateX(18px);
+  background: var(--phone-paper);
+}
+.mi-stage .mi-pen-hint {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  pointer-events: none;
+  max-width: 94%;
+  width: max-content;
+  color: var(--phone-paper);
+  background: var(--fg);
+  padding: 9px 15px;
+  font: 500 14px/1.45 var(--ui);
+  border-radius: 22px;
+  box-shadow: var(--lift-control);
+}
+
+.mobile-ink .mi-rotate-tip {
+  min-height: 46px;
+  justify-content: center;
+  color: var(--shelf-secondary);
+  font-size: 14px;
+}
+.mobile-ink .mi-row.mi-rotation {
+  height: 40px;
+}
+.mobile-ink .mi-rotation button {
+  width: clamp(35px, 10vw, 44px);
+}
+.mobile-ink .mi-rotation button:last-child,
+.paper-panel :is(.mi-template-open, .mi-template-save) {
+  color: var(--action);
+}
+.mobile-ink .mi-rotation span {
+  min-width: 42px;
+  text-align: center;
+}
+.mi-preferences .mi-response span {
+  width: 48%;
+}
+.mi-custom-paper > label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 49px;
+  gap: 16px;
+  border-bottom: var(--rule) solid var(--phone-rule);
+  font: 400 16px/1.35 var(--ui);
+}
+:is(.mi-custom-paper, .mi-response) input[type='range'] {
+  flex: 1;
+  width: 0;
+  min-width: 48px;
+  margin: 0;
+  appearance: none;
+  background-color: transparent;
+  background-image:
+    linear-gradient(var(--fg), var(--fg)), linear-gradient(var(--phone-rule), var(--phone-rule));
+  background-position: left center;
+  background-repeat: no-repeat;
+  border: 0;
+  height: 40px;
+  padding: 0;
+}
+:is(.mi-custom-paper, .mi-response) input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  background: white;
+  box-shadow: 0 1px 6px #1c232f3b;
+  border-radius: 50%;
+}
+:is(.mi-custom-paper, .mi-response) output {
+  min-width: 36px;
+  text-align: right;
+  color: var(--shelf-secondary);
+  font: 400 14px/1.4 var(--ui);
+  font-variant-numeric: tabular-nums;
+}
+.mi-custom-paper input[type='color'] {
+  width: 46px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.mi-custom-paper input[type='color']::-webkit-color-swatch {
+  border: 1px solid #8884;
+  border-radius: 12px;
+}
+.paper-panel :is(.mi-template-open, .mi-template-save) {
+  display: flex;
+  width: 100%;
+  gap: 9px;
+  margin-block: 4px 10px;
+  font: 500 16px/1.4 var(--ui);
+}
+.mi-guide-preview canvas,
+.mi-template-list canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  box-shadow: 0 1px 5px #1819220d;
+}
+.mi-guide-kinds {
+  display: flex;
+  padding-block: 4px;
+  border-bottom: var(--rule) solid var(--phone-rule);
+}
+.mi-guide-kinds button {
+  flex: 1;
+  padding: 0;
+  font: 400 15px/1.4 var(--ui);
+}
+.mi-template-list {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  overflow-x: auto;
+  padding: 5px;
+  scrollbar-width: none;
+}
+.mi-template-list button {
+  width: 74px;
+  padding: 0;
+  color: var(--shelf-secondary);
+}
+.mi-template-list canvas {
+  border-radius: 7px;
+}

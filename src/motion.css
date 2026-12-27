@@ -1,0 +1,142 @@
+.book-transition {
+  pointer-events: none;
+  position: fixed;
+  z-index: 999;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.book-transition {
+  background: var(--bg);
+  animation: book-arrives 0.52s ease-out both;
+}
+.opening-volume {
+  position: absolute;
+  perspective: 800px;
+  border-radius: 2px 6px 6px 2px;
+  background: linear-gradient(90deg, #b9b2a7, #fcfbf7 14%, #fff);
+  box-shadow: 0 8px 28px #10090026;
+  animation: lift-cover 0.52s cubic-bezier(0.25, 0.64, 0.2, 1) both;
+}
+.opening-volume > .cover {
+  width: 100%;
+  height: 100%;
+  transform-origin: 0 center;
+  animation: open-cover 0.42s 0.075s cubic-bezier(0.48, 0.08, 0.22, 1) both;
+  box-shadow: 0 2px 10px #0002;
+  backface-visibility: hidden;
+  transform-style: flat;
+}
+@keyframes book-arrives {
+  0%,
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.opening-volume:has(> .open-excerpt) {
+  border-radius: var(--art-radius);
+  corner-shape: var(--curve);
+}
+.opening-volume > .open-excerpt {
+  display: flex;
+  flex-direction: column;
+  color: white;
+  font-family: var(--ui);
+}
+.opening-volume .open-excerpt .feature-name {
+  z-index: 1;
+  margin-top: auto;
+}
+.opening-volume .open-excerpt .title-excerpt {
+  z-index: 1;
+}
+@keyframes lift-cover {
+  0% {
+    transform: none;
+  }
+  68% {
+    transform: translate(var(--shift-x), var(--shift-y)) scale(var(--scale));
+  }
+  100% {
+    transform: translate(var(--shift-x), var(--shift-y)) scale(calc(var(--scale) * 1.22));
+  }
+}
+@keyframes open-cover {
+  0% {
+    transform: rotateY(0);
+  }
+  100% {
+    transform: rotateY(-128deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .book-transition {
+    display: none;
+  }
+}
+
+.phone-opening {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 990;
+  pointer-events: none;
+  contain: strict;
+}
+.arrival-paper {
+  position: absolute;
+  inset: 0;
+}
+.phone-opening .opening-volume {
+  animation: none;
+  perspective-origin: 48% 50%;
+  background: transparent;
+  border-radius: 2px 5px 5px 2px;
+  box-shadow: none;
+}
+.phone-opening .opening-leaf {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  border-radius: inherit;
+  corner-shape: var(--curve);
+  box-shadow:
+    inset -2px 0 #fff2cd4d,
+    1px 0 1px #22160e24;
+}
+.phone-opening .opening-volume > .cover {
+  animation: none;
+  display: block;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 1px 2px #150d0819;
+  transform-origin: 0 50%;
+  border-radius: inherit;
+}
+.phone-opening .opening-volume:has(> .open-excerpt) {
+  border-radius: var(--art-radius);
+  corner-shape: var(--curve);
+}
+.phone-opening .opening-volume > .open-excerpt {
+  display: flex;
+  corner-shape: var(--curve);
+}
+.phone-opening .opening-volume > .cover img {
+  object-fit: cover;
+}
+:root[data-system='android'] .busy[data-opening='true'] {
+  background: none;
+  z-index: 991;
+}
+:root[data-system='android'] .busy[data-opening='true'] > div {
+  position: absolute;
+  bottom: calc(28px + var(--safe-bottom));
+  background: var(--phone-paper);
+  color: var(--fg);
+  box-shadow: var(--lift-control);
+  padding: 10px 16px;
+}
