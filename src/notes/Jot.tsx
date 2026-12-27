@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowUpCircle, ListChecks, SquarePen } from 'lucide-react'
 import { appendMark, errorMessage, notebook, type Book } from '../library'
@@ -80,8 +81,8 @@ export function Jot({
           ref={input}
           rows={1}
           enterKeyHint="done"
-          aria-label={tasksOnly ? '快速添加待办' : '快速记笔记'}
-          placeholder={saved ? '已保存，继续记…' : tasksOnly ? '添加待办，每行一项' : '随手记一笔…'}
+          aria-label={tasksOnly ? uiText('快速添加待办') : uiText('快速记笔记')}
+          placeholder={saved ? uiText('已保存，继续记…') : tasksOnly ? uiText('添加待办，每行一项') : uiText('随手记一笔…')}
           value={text}
           readOnly={busy}
           onChange={(e) => change(e.target.value)}
@@ -97,7 +98,7 @@ export function Jot({
       {text.trim() && (
         <button
           type="button"
-          aria-label={tasksOnly ? '添加待办' : '保存随手记'}
+          aria-label={tasksOnly ? uiText('添加待办') : uiText('保存随手记')}
           disabled={busy}
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => void save()}
@@ -105,7 +106,7 @@ export function Jot({
           <ArrowUpCircle size={29} fill="currentColor" stroke="var(--phone-paper)" strokeWidth={1.55} />
         </button>
       )}
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{uiText(error)}</p>}
     </div>
   )
 }

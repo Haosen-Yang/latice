@@ -1,3 +1,4 @@
+import { uiText } from './i18n'
 import { Check, Highlighter, PenLine, Undo2, Redo2, Eraser, X } from 'lucide-react'
 import { eraseAt } from './notes/ink-edit'
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
@@ -75,7 +76,7 @@ export function MarginPreview({ pins, dark, erased }: { pins: PagePin[]; dark: b
       }
     }
   }, [pins, dark, erased])
-  return <canvas ref={ref} className="read-ink-preview" aria-label="原页墨迹" />
+  return <canvas ref={ref} className="read-ink-preview" aria-label={uiText('原页墨迹')} />
 }
 
 type Props = {
@@ -570,28 +571,28 @@ export function MarginWriting(props: Props) {
         height={1}
         data-manual={props.manual}
         className="read-ink-sheet"
-        aria-label="书页直写"
+        aria-label={uiText('书页直写')}
       />
       {(visible || props.manual) && (
         <div
           role="toolbar"
-          aria-label="原页手写"
+          aria-label={uiText('原页手写')}
           className="read-ink-tools"
           data-top={atTop}
           aria-busy={saving}
         >
           {tool === 'rubber' && canErase && !options && (
-            <div className="ink-options ink-erase-range" role="group" aria-label="橡皮擦范围">
+            <div className="ink-options ink-erase-range" role="group" aria-label={uiText('橡皮擦范围')}>
               <button aria-pressed={!includeSaved} onClick={() => setScope(false)}>
-                仅本次
+                {uiText('仅本次')}
               </button>
               <button aria-pressed={includeSaved} onClick={() => setScope(true)}>
-                含已保存
+                {uiText('含已保存')}
               </button>
             </div>
           )}
           {options && (
-            <div className="ink-options" role="group" aria-label="笔触设置">
+            <div className="ink-options" role="group" aria-label={uiText('笔触设置')}>
               <div>
                 {palette.map((hex, i) => (
                   <button
@@ -614,7 +615,7 @@ export function MarginWriting(props: Props) {
                 {['细', '标准', '粗'].map((name, i) => (
                   <button
                     key={name}
-                    aria-label={name + '笔触'}
+                    aria-label={name + uiText('笔触')}
                     aria-pressed={i === weight}
                     onClick={() => {
                       resize(i)
@@ -632,30 +633,30 @@ export function MarginWriting(props: Props) {
                     expand(false)
                   }}
                 >
-                  {atTop ? '移到底部' : '移到顶部'}
+                  {atTop ? uiText('移到底部') : uiText('移到顶部')}
                 </button>
               </div>
             </div>
           )}
           <button
-            aria-label="撤销本次笔画"
+            aria-label={uiText('撤销本次笔画')}
             disabled={!canUndo || saving}
             onClick={() => actions.current.undo()}
           >
             <Undo2 />
           </button>
           <button
-            aria-label="重做本次笔画"
+            aria-label={uiText('重做本次笔画')}
             disabled={!canRedo || saving}
             onClick={() => actions.current.redo()}
           >
             <Redo2 />
           </button>
-          <button aria-label="切换墨色" aria-expanded={options} onClick={() => expand(!options)}>
+          <button aria-label={uiText('切换墨色')} aria-expanded={options} onClick={() => expand(!options)}>
             <i style={{ background: palette[color] }} />
           </button>
           <button
-            aria-label="钢笔"
+            aria-label={uiText('钢笔')}
             aria-pressed={tool === 'pen'}
             onClick={() => {
               set('pen')
@@ -665,7 +666,7 @@ export function MarginWriting(props: Props) {
             <PenLine />
           </button>
           <button
-            aria-label="荧光笔"
+            aria-label={uiText('荧光笔')}
             aria-pressed={tool === 'marker'}
             onClick={() => {
               set('marker')
@@ -675,7 +676,7 @@ export function MarginWriting(props: Props) {
             <Highlighter />
           </button>
           <button
-            aria-label="擦除本次笔画"
+            aria-label={uiText('擦除本次笔画')}
             aria-pressed={tool === 'rubber'}
             onClick={() => {
               set('rubber')
@@ -685,11 +686,11 @@ export function MarginWriting(props: Props) {
             <Eraser />
           </button>
           {!n && props.manual ? (
-            <button aria-label="退出原页手写" onClick={() => actions.current.cancel()}>
+            <button aria-label={uiText('退出原页手写')} onClick={() => actions.current.cancel()}>
               <X />
             </button>
           ) : (
-            <button aria-label="保存原页手写" disabled={saving} onClick={() => actions.current.done()}>
+            <button data-ui-label="保存原页手写" aria-label={uiText('保存原页手写')} disabled={saving} onClick={() => actions.current.done()}>
               <Check />
             </button>
           )}

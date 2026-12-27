@@ -1,3 +1,4 @@
+import { uiText, interfaceLocale } from './i18n'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { Prefs } from './Panels'
 import { CloudUpload, Library, History, LockKeyhole, Circle, CircleCheck, ShieldCheck } from 'lucide-react'
@@ -148,8 +149,8 @@ export function WebDavSheet({
   }
   if (dav && health)
     return (
-      <Drawer title="设备与诊断" kind="cloud-progress" back={() => showHealth(false)} close={close} done>
-        <Suspense fallback={<p className="hint">正在读取本机状态…</p>}>
+      <Drawer title={uiText('设备与诊断')} kind="cloud-progress" back={() => showHealth(false)} close={close} done>
+        <Suspense fallback={<p className="hint">{uiText('正在读取本机状态…')}</p>}>
           <NetworkHealth
             profile={dav}
             credentials={() => {
@@ -167,46 +168,46 @@ export function WebDavSheet({
     )
   if (dav && activity)
     return (
-      <Drawer title="同步记录" kind="cloud-progress" back={() => showActivity(false)} close={close} done>
-        <Suspense fallback={<p className="hint">正在读取本机记录…</p>}>
+      <Drawer title={uiText('同步记录')} kind="cloud-progress" back={() => showActivity(false)} close={close} done>
+        <Suspense fallback={<p className="hint">{uiText('正在读取本机记录…')}</p>}>
           <SyncHistory />
         </Suspense>
       </Drawer>
     )
   if (dav && auto)
     return (
-      <Drawer title="自动同步内容" kind="cloud-progress" back={() => showAuto(false)} close={close} done>
-        <Suspense fallback={<p className="hint">正在读取同步设置…</p>}>
+      <Drawer title={uiText('自动同步内容')} kind="cloud-progress" back={() => showAuto(false)} close={close} done>
+        <Suspense fallback={<p className="hint">{uiText('正在读取同步设置…')}</p>}>
           <AutoLibrary profile={dav} />
         </Suspense>
       </Drawer>
     )
   if (dav && cloud)
     return (
-      <Drawer title="网盘备份" kind="cloud-progress" back={() => showCloud(false)} close={close} done>
-        <Suspense fallback={<p className="hint">正在打开备份…</p>}>
+      <Drawer title={uiText('网盘备份')} kind="cloud-progress" back={() => showCloud(false)} close={close} done>
+        <Suspense fallback={<p className="hint">{uiText('正在打开备份…')}</p>}>
           <CloudLibrary profile={dav} applyPrefs={applyPrefs} />
         </Suspense>
       </Drawer>
     )
   return (
-    <Drawer title="进度同步" kind="cloud-progress" back={back} close={close} done>
+    <Drawer title={uiText('进度同步')} kind="cloud-progress" back={back} close={close} done>
       <div className="dav" ref={page}>
         {dav && !edit ? (
           <>
-            {mismatch && <p role="alert">当前设备已加入其他空间。如需切换，请先断开本机。</p>}
+            {mismatch && <p role="alert">{uiText('当前设备已加入其他空间。如需切换，请先断开本机。')}</p>}
             <div className="dav-account">
               {dav.secure ? <ShieldCheck /> : <Cloud />}
               <div>
                 <strong>
-                  {working ? '同步中…' : status === 'offline' ? '等待重试' : pending ? '等待上传' : '已同步'}
+                  {working ? uiText('同步中…') : status === 'offline' ? uiText('等待重试') : pending ? uiText('等待上传') : uiText('已同步')}
                 </strong>
                 <span>{dav.user}</span>
               </div>
               <button
                 type="button"
                 className="phone-bubble"
-                aria-label="立即同步"
+                aria-label={uiText('立即同步')}
                 disabled={working}
                 onClick={() => {
                   void syncNow()
@@ -217,33 +218,33 @@ export function WebDavSheet({
               </button>
             </div>
             <p className="hint" role="status">
-              {dav.secure && '已加密 · '}
+              {dav.secure && uiText('已加密 · ')}
               {lastSync
-                ? '最近同步 ' +
-                  new Date(lastSync).toLocaleString('zh-CN', {
+                ? uiText('最近同步 ') +
+                  new Date(lastSync).toLocaleString(interfaceLocale(), {
                     month: 'numeric',
                     day: 'numeric',
                     hour: '2-digit',
                     minute: '2-digit',
                   })
-                : '正在连接'}
-              {pending ? ' · ' + pending + ' 本待上传' : ' · ' + Object.keys(entries).length + ' 本书'}
+                : uiText('正在连接')}
+              {pending ? ' · ' + pending + uiText(' 本待上传') : ' · ' + Object.keys(entries).length + uiText(' 本书')}
             </p>
             <button type="button" className="dav-row dav-select" onClick={() => showAuto(true)}>
               <Library />
-              自动同步内容
+              {uiText('自动同步内容')}
               <span>
                 {enabled
                   ? library.busy
-                    ? '同步中…'
+                    ? uiText('同步中…')
                     : library.conflicts.length
-                      ? '需核对'
+                      ? uiText('需核对')
                       : library.error
-                        ? '待重试'
+                        ? uiText('待重试')
                         : library.pending
-                          ? '待上传'
-                          : '已开启'
-                  : '仅进度'}
+                          ? uiText('待上传')
+                          : uiText('已开启')
+                  : uiText('仅进度')}
               </span>
               <ChevronRight />
             </button>
@@ -254,39 +255,39 @@ export function WebDavSheet({
             )}
             <button type="button" className="dav-row dav-select" onClick={() => showCloud(true)}>
               <CloudUpload />
-              网盘备份<span>笔记、图书与设置</span>
+              {uiText('网盘备份')}<span>{uiText('笔记、图书与设置')}</span>
               <ChevronRight />
             </button>
             <button type="button" className="dav-row dav-select" onClick={() => showActivity(true)}>
               <History />
-              同步记录<span>{kept ? kept + ' 个原位置' : '本机'}</span>
+              {uiText('同步记录')}<span>{kept ? kept + uiText(' 个原位置') : uiText('本机')}</span>
               <ChevronRight />
             </button>
             <button type="button" className="dav-row dav-select" onClick={() => showHealth(true)}>
               <Server />
-              设备与诊断<span>{status === 'offline' || library.error ? '检查连接' : '设备名称'}</span>
+              {uiText('设备与诊断')}<span>{status === 'offline' || library.error ? uiText('检查连接') : uiText('设备名称')}</span>
               <ChevronRight />
             </button>
             <div className="dav-code">
-              <QRCodeSVG value={code} size={198} marginSize={4} level="M" title="配对二维码" />
+              <QRCodeSVG value={code} size={198} marginSize={4} level="M" title={uiText('配对二维码')} />
             </div>
             <button className="dav-copy" aria-live="polite" onClick={copy}>
               {copied ? <Check /> : <Copy />}
-              {copied ? '已复制' : '复制配对链接'}
+              {copied ? uiText('已复制') : uiText('复制配对链接')}
             </button>
             <input
               className="dav-link"
               hidden={!manual}
-              aria-label="配对链接"
+              aria-label={uiText('配对链接')}
               readOnly
               ref={urlField}
               value={code}
               onClick={(e) => e.currentTarget.select()}
             />
             <p className="hint">
-              {manual ? '长按上方链接即可复制。' : ''}
-              另一台设备扫码，或在「加入空间」粘贴链接。用同一网盘登录
-              {dav.secure ? '并输入相同的同步口令' : ''}。链接中不含密码。
+              {manual ? uiText('长按上方链接即可复制。') : ''}
+              {uiText('另一台设备扫码，或在「加入空间」粘贴链接。用同一网盘登录')}
+              {dav.secure ? uiText('并输入相同的同步口令') : ''}{uiText('。链接中不含密码。')}
             </p>
             <button
               type="button"
@@ -297,18 +298,18 @@ export function WebDavSheet({
                 report('')
               }}
             >
-              更新应用密码
+              {uiText('更新应用密码')}
               <ChevronRight />
             </button>
             {confirm ? (
               <>
                 <p className="hint">
-                  {pending || library.pending ? '尚有更改未传到网盘。' : ''}
-                  断开会清除本机凭据和同步记录，书籍、笔记与网盘文件保留。
-                  {dav.secure && '再次加入需要原同步口令。'}
+                  {pending || library.pending ? uiText('尚有更改未传到网盘。') : ''}
+                  {uiText('断开会清除本机凭据和同步记录，书籍、笔记与网盘文件保留。')}
+                  {dav.secure && uiText('再次加入需要原同步口令。')}
                 </p>
                 <div className="dav-split">
-                  <button onClick={() => ask(false)}>取消</button>
+                  <button onClick={() => ask(false)}>{uiText('取消')}</button>
                   <button
                     className="dav-red"
                     disabled={working}
@@ -325,20 +326,20 @@ export function WebDavSheet({
                       })
                     }
                   >
-                    确认断开
+                    {uiText('确认断开')}
                   </button>
                 </div>
               </>
             ) : (
               <button className="dav-row dav-red" disabled={working} onClick={() => ask(true)}>
-                断开本机
+                {uiText('断开本机')}
               </button>
             )}
           </>
         ) : (
           <>
             {!dav && (
-              <div className="choices" role="group" aria-label="配对方式">
+              <div className="choices" role="group" aria-label={uiText('配对方式')}>
                 {['创建空间', '加入空间'].map((title, i) => (
                   <button
                     key={title}
@@ -351,18 +352,18 @@ export function WebDavSheet({
                       report('')
                     }}
                   >
-                    {title}
+                    {uiText(title)}
                   </button>
                 ))}
               </div>
             )}
-            <h3>{dav ? '更新应用密码' : joining ? '在这台设备续读' : '在设备间续读'}</h3>
+            <h3>{dav ? uiText('更新应用密码') : joining ? uiText('在这台设备续读') : uiText('在设备间续读')}</h3>
             <p className="hint">
               {dav
-                ? '验证后更新本机保存的应用密码。'
+                ? uiText('验证后更新本机保存的应用密码。')
                 : joining
-                  ? '粘贴配对链接，登录同一网盘。首次连接优先使用云端进度。连接后可选择需要同步的书籍、笔记和阅读设置。'
-                  : '进度上传到网盘后，即使这台设备关机，也能在另一台设备接着读。'}
+                  ? uiText('粘贴配对链接，登录同一网盘。首次连接优先使用云端进度。连接后可选择需要同步的书籍、笔记和阅读设置。')
+                  : uiText('进度上传到网盘后，即使这台设备关机，也能在另一台设备接着读。')}
             </p>
             <form
               onSubmit={(e) => {
@@ -373,10 +374,10 @@ export function WebDavSheet({
               {!dav && joining && (
                 <label className="dav-paste" data-ready={!!invite && !pasting}>
                   <Link2 />
-                  配对链接
+                  {uiText('配对链接')}
                   <input
-                    aria-label="粘贴配对链接"
-                    placeholder="粘贴链接"
+                    aria-label={uiText('粘贴配对链接')}
+                    placeholder={uiText('粘贴链接')}
                     autoCapitalize="none"
                     spellCheck={false}
                     onFocus={() => focusLink(true)}
@@ -392,25 +393,25 @@ export function WebDavSheet({
                   {!!invite && !pasting && (
                     <span>
                       <Check />
-                      链接已识别
+                      {uiText('链接已识别')}
                     </span>
                   )}
                 </label>
               )}
               {joining && !dav && text.trim() && !invite && !pasting && (
-                <p role="alert">链接不完整，请重新复制配对链接。</p>
+                <p role="alert">{uiText('链接不完整，请重新复制配对链接。')}</p>
               )}
               {!joining && !dav && !custom ? (
                 <button type="button" className="dav-row dav-select" onClick={() => chooseDirectory(true)}>
                   <Server />
-                  网盘目录<span>我的坚果云</span>
+                  {uiText('网盘目录')}<span>{uiText('我的坚果云')}</span>
                   <ChevronRight />
                 </button>
               ) : (
-                <div className="dav-dir" role="group" aria-label="WebDAV 服务器">
+                <div className="dav-dir" role="group" aria-label={uiText('WebDAV 服务器')}>
                   <Server />
                   <span className="dav-name">
-                    网盘目录
+                    {uiText('网盘目录')}
                     {!joining && !dav && (
                       <button
                         type="button"
@@ -420,15 +421,15 @@ export function WebDavSheet({
                           if (secret.current) secret.current.value = ''
                         }}
                       >
-                        使用坚果云
+                        {uiText('使用坚果云')}
                       </button>
                     )}
                   </span>
                   {joining || dav ? (
-                    <span dir="ltr">{dav || invite ? showDirectory(url) : '从配对链接读取'}</span>
+                    <span dir="ltr">{dav || invite ? showDirectory(url) : uiText('从配对链接读取')}</span>
                   ) : (
                     <input
-                      aria-label="网盘目录"
+                      aria-label={uiText('网盘目录')}
                       value={directory}
                       type="url"
                       autoCapitalize="none"
@@ -445,11 +446,11 @@ export function WebDavSheet({
               )}
               {customHost && (
                 <>
-                  <p className="hint">登录时账号和应用密码将发往下方服务器。请核对域名，确认信任后勾选。</p>
+                  <p className="hint">{uiText('登录时账号和应用密码将发往下方服务器。请核对域名，确认信任后勾选。')}</p>
                   <button
                     type="button"
                     className="dav-row dav-select dav-trust"
-                    aria-label={'信任服务器 ' + customHost}
+                    aria-label={uiText('信任服务器 ') + customHost}
                     aria-pressed={trusted}
                     onClick={() => {
                       clearPasswords()
@@ -464,7 +465,7 @@ export function WebDavSheet({
               )}
               <label>
                 <UserRound />
-                账号
+                {uiText('账号')}
                 <input
                   autoComplete="username"
                   value={dav?.user ?? account}
@@ -472,28 +473,28 @@ export function WebDavSheet({
                   disabled={!!customHost && !trusted}
                   onChange={(e) => identify(e.target.value)}
                   autoCapitalize="none"
-                  placeholder="网盘账号"
+                  placeholder={uiText('网盘账号')}
                   required
                 />
               </label>
               <label>
                 <KeyRound />
-                应用密码
+                {uiText('应用密码')}
                 <input
                   type="password"
                   autoComplete="off"
                   ref={secret}
                   disabled={!!customHost && !trusted}
-                  placeholder="WebDAV 应用密码"
+                  placeholder={uiText('WebDAV 应用密码')}
                   required
                 />
               </label>
               <p className="hint">
                 {joining && !dav && !invite
-                  ? '请先粘贴链接，核对网盘地址后再登录。'
+                  ? uiText('请先粘贴链接，核对网盘地址后再登录。')
                   : url.startsWith('https://dav.jianguoyun.com/')
-                    ? '在坚果云「账户信息 → 安全选项 → 第三方应用管理」中生成应用密码。'
-                    : '请核对上方服务器地址，只在你信任的网盘上输入凭据。使用已有的可写目录。'}
+                    ? uiText('在坚果云「账户信息 → 安全选项 → 第三方应用管理」中生成应用密码。')
+                    : uiText('请核对上方服务器地址，只在你信任的网盘上输入凭据。使用已有的可写目录。')}
               </p>
               {!joining && !dav && (
                 <button
@@ -508,7 +509,7 @@ export function WebDavSheet({
                   }}
                 >
                   <LockKeyhole />
-                  加密同步
+                  {uiText('加密同步')}
                   <i aria-hidden="true" />
                 </button>
               )}
@@ -516,35 +517,35 @@ export function WebDavSheet({
                 <>
                   <label>
                     <LockKeyhole />
-                    同步口令
+                    {uiText('同步口令')}
                     <input
                       type="password"
                       autoComplete="off"
                       required={!dav}
                       ref={phrase}
                       disabled={!!customHost && !trusted}
-                      placeholder={dav ? '留空沿用本机密钥' : joining ? '创建空间时的口令' : '至少 10 个字符'}
+                      placeholder={dav ? uiText('留空沿用本机密钥') : joining ? uiText('创建空间时的口令') : uiText('至少 10 个字符')}
                     />
                   </label>
                   {!dav && !joining && (
                     <label>
                       <ShieldCheck />
-                      确认口令
+                      {uiText('确认口令')}
                       <input
                         type="password"
                         autoComplete="off"
                         required
                         ref={repeat}
-                        placeholder="再输入一次"
+                        placeholder={uiText('再输入一次')}
                       />
                     </label>
                   )}
                   <p className="hint">
                     {dav
-                      ? '只更新网盘密码时无需填写。若本机密钥失效，请输入原同步口令。'
+                      ? uiText('只更新网盘密码时无需填写。若本机密钥失效，请输入原同步口令。')
                       : joining
-                        ? '口令由创建空间的设备设置，与网盘应用密码不同。'
-                        : '进度、所选内容与备份上传前在本机加密。请另存同步口令，换机时需要，丢失后无法找回。'}
+                        ? uiText('口令由创建空间的设备设置，与网盘应用密码不同。')
+                        : uiText('进度、所选内容与备份上传前在本机加密。请另存同步口令，换机时需要，丢失后无法找回。')}
                   </p>
                 </>
               )}
@@ -552,11 +553,11 @@ export function WebDavSheet({
                 className="primary full"
                 disabled={working || !!(!dav && joining && !invite) || (!!customHost && !trusted)}
               >
-                {working ? '正在连接…' : dav ? '验证并更新' : joining ? '连接并同步' : '生成配对链接'}
+                {working ? uiText('正在连接…') : dav ? uiText('验证并更新') : joining ? uiText('连接并同步') : uiText('生成配对链接')}
               </button>
               {dav && (
                 <button type="button" className="dav-row" onClick={() => settings(false)}>
-                  取消
+                  {uiText('取消')}
                 </button>
               )}
             </form>
@@ -568,10 +569,10 @@ export function WebDavSheet({
           </p>
         )}
         <p className="hint dav-policy">
-          默认只同步阅读进度，其他内容需在每台设备上分别开启。AI 密钥和网盘密码不写入同步文件。
+          {uiText('默认只同步阅读进度，其他内容需在每台设备上分别开启。AI 密钥和网盘密码不写入同步文件。')}
           {dav &&
             !dav.secure &&
-            '当前空间未额外加密。如需加密，请先同步并保存配对链接，断开后创建加密空间。原文件仍在网盘。'}
+            uiText('当前空间未额外加密。如需加密，请先同步并保存配对链接，断开后创建加密空间。原文件仍在网盘。')}
         </p>
       </div>
     </Drawer>

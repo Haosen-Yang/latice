@@ -1,3 +1,4 @@
+import { uiText } from './i18n'
 import { useRef, useState, useLayoutEffect, type ReactNode } from 'react'
 import './reading-bars.css'
 import { Cover } from './BookCover'
@@ -32,18 +33,18 @@ import { ReadingSeek, type SeekProps } from './ReadingSeek'
 type Editor = { p: Prefs; patch: (values: Partial<Prefs>) => void; fixed: boolean }
 export function ZoneMap() {
   return (
-    <div className="turn-map" aria-label="点按区域示意图">
+    <div className="turn-map" aria-label={uiText('点按区域示意图')}>
       <span>
         <ArrowLeft size={19} aria-hidden="true" />
-        上一页
+        {uiText('上一页')}
       </span>
       <span>
         <EllipsisVertical size={19} aria-hidden="true" />
-        阅读工具栏
+        {uiText('阅读工具栏')}
       </span>
       <span>
         <ArrowRight size={19} aria-hidden="true" />
-        下一页
+        {uiText('下一页')}
       </span>
     </div>
   )
@@ -74,7 +75,7 @@ function TurnSample({ p, preview }: { p: Prefs; preview: number }) {
     return () => motion.stop()
   }, [preview, count, p.turnSpeed, vertical, p.reverseSwipe])
   return (
-    <button className="turn-sample" aria-label="预览翻页动效" onClick={() => replay((n) => n + 1)}>
+    <button className="turn-sample" aria-label={uiText('预览翻页动效')} onClick={() => replay((n) => n + 1)}>
       <span className="turn-demo-window" aria-hidden="true">
         <span
           ref={viewport}
@@ -115,38 +116,39 @@ export function TurnOptions({ p, patch, fixed }: Editor) {
         >
           {key === 'turnAxis' &&
             (value === 'horizontal' ? <GalleryHorizontalEnd size={19} /> : <ScrollText size={19} />)}
-          {label}
+          {uiText(label)}
         </button>
       ))}
     </div>
   )
   const check = (key: 'volumeTurn' | 'volumeReverse' | 'reverseSwipe', label: string) => (
     <label className="row">
-      {label}
+      {uiText(label)}
       <input type="checkbox" checked={p[key]} onChange={(e) => patch({ [key]: e.target.checked })} />
     </label>
   )
   return (
     <div className="turn-options">
-      <h3>阅读方式</h3>
+      <h3>{uiText('阅读方式')}</h3>
       {options('turnAxis', [
         ['horizontal', '横向翻页'],
         ['vertical', fixed ? '上下翻页' : '纵向滚动'],
       ])}
       <p className="hint">
         {fixed
-          ? '放大后可拖动查看，轻点两侧仍可翻页。'
+          ? uiText('放大后可拖动查看，轻点两侧仍可翻页。')
           : p.turnAxis === 'vertical'
-            ? '滑到章末，再上滑进入下一章。'
+            ? uiText('滑到章末，再上滑进入下一章。')
             : p.reverseSwipe
-              ? '向右轻扫翻到下一页。'
-              : '向左轻扫翻到下一页。'}
+              ? uiText('向右轻扫翻到下一页。')
+              : uiText('向左轻扫翻到下一页。')}
       </p>
-      <h3>轻点书页</h3>
+      <h3>{uiText('轻点书页')}</h3>
       <ZoneMap />
       <p className="hint">
-        点按区域固定。
-        {p.turnAxis === 'vertical' ? '从书页右上方下拉' : '下拉书页'}，松手添加书签，再下拉一次取消。
+        {uiText(p.turnAxis === 'vertical'
+          ? '点按区域固定。从书页右上方下拉，松手添加书签，再下拉一次取消。'
+          : '点按区域固定。下拉书页，松手添加书签，再下拉一次取消。')}
       </p>
       <div className="turn-switches">
         {p.turnAxis === 'horizontal' && check('reverseSwipe', '向右滑动翻到下一页')}
@@ -155,12 +157,12 @@ export function TurnOptions({ p, patch, fixed }: Editor) {
       </div>
       {p.volumeTurn && (
         <p className="hint">
-          {p.volumeReverse ? '音量加翻下一页，减翻上一页。' : '音量减翻下一页，加翻上一页。'}
-          按住连续翻页，打开菜单后可调音。
+          {p.volumeReverse ? uiText('音量加翻下一页，减翻上一页。') : uiText('音量减翻下一页，加翻上一页。')}
+          {uiText('按住连续翻页，打开菜单后可调音。')}
         </p>
       )}
       <h3 className="turn-caption">
-        翻页动效<small>轻点预览</small>
+        {uiText('翻页动效')}<small>{uiText('轻点预览')}</small>
       </h3>
       <TurnSample p={p} preview={preview} />
       {options('turnEffect', [
@@ -171,15 +173,15 @@ export function TurnOptions({ p, patch, fixed }: Editor) {
       ])}
       {p.turnEffect !== 'none' && (
         <label className="row">
-          动画速度
+          {uiText('动画速度')}
           <select
             className="field"
             value={p.turnSpeed}
             onChange={(e) => patch({ turnSpeed: Number(e.target.value) })}
           >
-            <option value="135">快</option>
-            <option value="215">标准</option>
-            <option value="335">慢</option>
+            <option value="135">{uiText('快')}</option>
+            <option value="215">{uiText('标准')}</option>
+            <option value="335">{uiText('慢')}</option>
           </select>
         </label>
       )}
@@ -264,7 +266,7 @@ export function ReadingMenu({
           : { dayTheme: p.theme, theme: 4 },
     )
   const level = p.brightness < 0 ? 50 : p.brightness
-  const unit = paged ? '页' : '章'
+  const unit = uiText(paged ? '页' : '章')
   const tools: [string, typeof List, ReaderAction][] = [
     ['目录', List, '目录'],
     ['笔记', NotebookPen, 'note'],
@@ -273,7 +275,7 @@ export function ReadingMenu({
     ['AI 助手', MessageCircle, 'ai'],
   ]
   const detail = pageLabel
-    ? (total > 1 ? '本章 ' : '') + pageLabel + ' 页'
+    ? (total > 1 ? uiText('本章 ') : '') + pageLabel + uiText(' 页')
     : chapter + 1 + ' / ' + total + ' ' + unit
   return (
     <div
@@ -282,71 +284,71 @@ export function ReadingMenu({
       aria-hidden={!visible}
       inert={!visible}
     >
-      <div className="rbar-top" role="group" aria-label="书籍工具">
-        <button aria-label="返回书架" onClick={() => action('exit')}>
+      <div className="rbar-top" role="group" aria-label={uiText('书籍工具')}>
+        <button data-ui-label="返回书架" aria-label={uiText('返回书架')} onClick={() => action('exit')}>
           <ChevronLeft size={27} />
         </button>
-        <button className="rbar-title" aria-label="查看目录" onClick={() => action('目录')}>
-          <strong className="cut">{name}</strong>
+        <button className="rbar-title" aria-label={uiText('查看目录')} onClick={() => action('目录')}>
+          <strong className="cut">{uiText(name)}</strong>
           <span className="rbar-sub">
             <span className="cut">{title}</span>
             <span>{detail}</span>
           </span>
         </button>
-        <button aria-label="搜索" onClick={() => action('搜索')}>
+        <button aria-label={uiText('搜索')} onClick={() => action('搜索')}>
           <Search />
         </button>
         <button
           className="rbar-flag"
-          aria-label={marked ? '移除本页书签' : '添加书签'}
+          aria-label={marked ? uiText('移除本页书签') : uiText('添加书签')}
           aria-pressed={marked}
           onClick={() => action('bookmark')}
         >
           <Bookmark fill={marked ? 'currentColor' : 'none'} />
         </button>
-        <button aria-label="更多" onClick={() => action('tools')}>
+        <button aria-label={uiText('更多')} onClick={() => action('tools')}>
           <Ellipsis />
         </button>
       </div>
       <div className="rbar-bottom">
         {quick ? (
-          <div className="rbar-adjust" role="group" aria-label="快速调整">
+          <div className="rbar-adjust" role="group" aria-label={uiText('快速调整')}>
             <div className="rbar-type">
               <button
-                aria-label={fixed ? '缩小' : '减小字号'}
+                aria-label={fixed ? uiText('缩小') : uiText('减小字号')}
                 disabled={fixed ? zoom <= 0.4 : p.size <= 12}
                 onClick={() => (fixed ? resize(Math.max(0.4, zoom - 0.2)) : patch({ size: p.size - 1 }))}
               >
                 {fixed ? '−' : 'A'}
               </button>
               {fixed ? (
-                <button aria-label="适应宽度" onClick={() => resize(1)}>
+                <button data-ui-label="适应宽度" aria-label={uiText('适应宽度')} onClick={() => resize(1)}>
                   {Math.round(zoom * 100)}%
                 </button>
               ) : (
                 <span>{p.size}</span>
               )}
               <button
-                aria-label={fixed ? '放大' : '增大字号'}
+                aria-label={fixed ? uiText('放大') : uiText('增大字号')}
                 disabled={fixed ? zoom >= 4 : p.size >= 48}
                 onClick={() => (fixed ? resize(Math.min(4, zoom + 0.2)) : patch({ size: p.size + 1 }))}
               >
                 {fixed ? '+' : 'A'}
               </button>
-              <button onClick={night} aria-pressed={dark} aria-label={dark ? '日间' : '夜间'}>
-                {dark ? <Sun /> : <Moon />} {dark ? '日间' : '夜间'}
+              <button onClick={night} aria-pressed={dark} aria-label={dark ? uiText('日间') : uiText('夜间')}>
+                {dark ? <Sun /> : <Moon />} {dark ? uiText('日间') : uiText('夜间')}
               </button>
-              <button aria-label="全部阅读设置" onClick={() => settings(fixed ? '背景' : '文字')}>
+              <button aria-label={uiText('全部阅读设置')} onClick={() => settings(fixed ? '背景' : '文字')}>
                 <Settings2 />
-                全部设置
+                {uiText('全部设置')}
               </button>
             </div>
             <div className="rbar-light">
               <SunDim />
               <input
                 type="range"
-                aria-label="阅读亮度"
-                aria-valuetext={p.brightness === -1 ? '跟随系统' : level + '%'}
+                aria-label={uiText('阅读亮度')}
+                aria-valuetext={p.brightness === -1 ? uiText('跟随系统') : level + '%'}
                 style={{ backgroundSize: ((level - 3) / 97) * 100 + '% 4px,100% 4px' }}
                 min={3}
                 max={100}
@@ -356,46 +358,46 @@ export function ReadingMenu({
               <Sun />
               <button
                 aria-pressed={p.brightness === -1}
-                aria-label="跟随系统"
+                aria-label={uiText('跟随系统')}
                 onClick={() => patch({ brightness: p.brightness === -1 ? 50 : -1 })}
               >
-                自动
+                {uiText('自动')}
               </button>
             </div>
             <div className="rbar-links">
               {fixed ? (
                 <>
-                  <button onClick={() => action('layout')}>PDF 版式</button>
-                  <button onClick={() => action('scan')}>识别文字</button>
+                  <button onClick={() => action('layout')}>{uiText('PDF 版式')}</button>
+                  <button onClick={() => action('scan')}>{uiText('识别文字')}</button>
                 </>
               ) : (
                 <>
                   {imageBook ? (
-                    <button onClick={() => action('photo')}>原图</button>
+                    <button onClick={() => action('photo')}>{uiText('原图')}</button>
                   ) : (
-                    <button onClick={() => settings('文字')}>字体</button>
+                    <button onClick={() => settings('文字')}>{uiText('字体')}</button>
                   )}
                   {formatTool && paged ? (
-                    <button onClick={() => action('format')}>{imageBook ? '漫画' : '幻灯片'}</button>
+                    <button onClick={() => action('format')}>{imageBook ? uiText('漫画') : uiText('幻灯片')}</button>
                   ) : (
-                    <button onClick={() => settings('排版')}>排版</button>
+                    <button onClick={() => settings('排版')}>{uiText('排版')}</button>
                   )}
                 </>
               )}
-              <button onClick={() => settings('背景')}>背景</button>
-              <button onClick={() => settings('翻页')}>翻页</button>
+              <button onClick={() => settings('背景')}>{uiText('背景')}</button>
+              <button onClick={() => settings('翻页')}>{uiText('翻页')}</button>
             </div>
           </div>
         ) : listening ? listening : p.showBar ? (
           <div className="rbar-progress">
             {total > 1 && (
-              <button aria-label={'上一' + unit} disabled={!chapter} onClick={() => move(-1)}>
+              <button aria-label={uiText('上一') + unit} disabled={!chapter} onClick={() => move(-1)}>
                 <ChevronLeft />
               </button>
             )}
             <ReadingSeek position={position} seek={seek} describe={describe} compact />
             <button
-              aria-label="阅读进度"
+              aria-label={uiText('阅读进度')}
               title={detail}
               className="rbar-percent"
               onClick={() => action('menu')}
@@ -403,21 +405,21 @@ export function ReadingMenu({
               {Math.floor(position * 100)}%
             </button>
             {total > 1 && (
-              <button aria-label={'下一' + unit} disabled={chapter >= total - 1} onClick={() => move(1)}>
+              <button aria-label={uiText('下一') + unit} disabled={chapter >= total - 1} onClick={() => move(1)}>
                 <ChevronRight />
               </button>
             )}
           </div>
         ) : null}
-        <div className="rbar-actions" role="group" aria-label="常用工具">
+        <div className="rbar-actions" role="group" aria-label={uiText('常用工具')}>
           {tools.map(([label, Icon, key]) => (
-            <button key={key} aria-label={key === 'photo' ? '查看原图' : label} onClick={() => action(key)}>
+            <button key={key} aria-label={key === 'photo' ? uiText('查看原图') : uiText(label)} onClick={() => action(key)}>
               <Icon />
-              {key === 'ai' ? 'AI' : label}
+              {key === 'ai' ? 'AI' : uiText(label)}
             </button>
           ))}
-          <button aria-label="阅读设置" aria-expanded={quick} onClick={() => expand(!quick)}>
-            <span aria-hidden="true">Aa</span>设置
+          <button aria-label={uiText('阅读设置')} aria-expanded={quick} onClick={() => expand(!quick)}>
+            <span aria-hidden="true">Aa</span>{uiText('设置')}
           </button>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { Glyph } from '../Glyph'
 import { useEffect, useRef, useState } from 'react'
 import { Download } from 'lucide-react'
@@ -31,13 +32,13 @@ export function InkPreview({
   return (
     <section className="ink-panel">
       <button type="button" className="harmony-draw" onClick={open}>
-        <canvas width={1000} height={600} aria-label="手写预览" ref={board} />
+        <canvas width={1000} height={600} aria-label={uiText('手写预览')} ref={board} />
         <span className="inline">
           <Glyph name="nib" size={18} />
-          {ink.length ? '继续手写' : '打开全屏手写板'}
+          {ink.length ? uiText('继续手写') : uiText('打开全屏手写板')}
         </span>
       </button>
-      {error && <p className="error">{error}</p>}
+      {error && <p className="error">{uiText(error)}</p>}
       {!!ink.length && (
         <button
           type="button"
@@ -48,7 +49,7 @@ export function InkPreview({
           }}
         >
           <Download size={15} />
-          导出图片
+          {uiText('导出图片')}
         </button>
       )}
     </section>

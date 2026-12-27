@@ -1,3 +1,4 @@
+import { uiText, interfaceLocale } from './i18n'
 import { readableInk } from './BookArticle'
 import { android } from './android'
 import { TurnOptions } from './mobile-reading'
@@ -8,7 +9,7 @@ export { fontFamily } from './Typefaces'
 import { useAppearance } from './appearance'
 import { ResourceControl } from './Resources'
 import { Plus, Minus, Cloud } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { X, Check, Copy, RefreshCw, Link2 } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 import { activateSync, disconnect, syncNow, useSync } from './sync'
@@ -147,6 +148,15 @@ export function Settings({
   backToMenu,
 }: SettingProps & Props) {
   const [tab, choose] = useState(initialTab ?? (fixed ? '背景' : '文字'))
+  const strip = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const tabs = strip.current
+    const selected = tabs?.querySelector('.chosen')
+    if (!tabs || !selected || tabs.scrollWidth <= tabs.clientWidth) return
+    const { left, right } = tabs.getBoundingClientRect()
+    const rect = selected.getBoundingClientRect()
+    if (rect.left < left || rect.right > right) tabs.scrollLeft += (rect.left + rect.right - left - right) / 2
+  }, [tab])
   const { family, image } = useAppearance(p.fontId)
   const english = useAppearance(p.latinId)
   const [profiles, setProfiles] = useState(() =>
@@ -164,9 +174,9 @@ export function Settings({
     const adjust = (amount: number) => patch({ [key]: Number((value + amount).toFixed(2)) })
     return (
       <div className="range-row">
-        <span>{label}</span>
+        <span>{uiText(label)}</span>
         <div className="scale-control">
-          <button type="button" title={'减小' + label} disabled={value <= min} onClick={() => adjust(-step)}>
+          <button type="button" title={uiText('减小') + uiText(label)} disabled={value <= min} onClick={() => adjust(-step)}>
             <Minus />
           </button>
           <input
@@ -179,14 +189,14 @@ export function Settings({
               } as React.CSSProperties
             }
             type="range"
-            aria-label={label}
+            aria-label={uiText(label)}
             min={min}
             max={max}
             step={step}
             value={value}
             onChange={(e) => patch({ [key]: Number(e.target.value) })}
           />
-          <button type="button" title={'增大' + label} disabled={value >= max} onClick={() => adjust(step)}>
+          <button type="button" title={uiText('增大') + uiText(label)} disabled={value >= max} onClick={() => adjust(step)}>
             <Plus />
           </button>
         </div>
@@ -196,19 +206,19 @@ export function Settings({
   }
   const toggle = (label: string, key: keyof Prefs) => (
     <label className="row">
-      {label}
+      {uiText(label)}
       <input type="checkbox" checked={!!p[key]} onChange={(e) => patch({ [key]: e.target.checked })} />
     </label>
   )
   return (
-    <Drawer kind="settings" title="阅读设置" close={close} back={backToMenu} done>
+    <Drawer kind="settings" title={uiText('阅读设置')} close={close} back={backToMenu} done>
       {perBook && !android && (
         <label className="row scope">
-          仅对此书使用独立设置
+          {uiText('仅对此书使用独立设置')}
           <input type="checkbox" checked={own} onChange={(e) => perBook(e.target.checked)} />
         </label>
       )}
-      <div className="choices section-tabs" role="group" aria-label="阅读选项">
+      <div ref={strip} className="choices section-tabs" role="group" aria-label={uiText('阅读选项')}>
         {[...(fixed ? [] : ['文字', '排版']), '背景', ...(android ? ['翻页'] : []), '界面', '方案'].map(
           (t) => (
             <button
@@ -220,14 +230,14 @@ export function Settings({
                 e.currentTarget.closest('.sheet-body')?.scrollTo(0, 0)
               }}
             >
-              {t}
+              {uiText(t)}
             </button>
           ),
         )}
       </div>
       {android && perBook && (
         <label className="row scope" data-book-scope="">
-          仅对本书生效
+          {uiText('仅对本书生效')}
           <input type="checkbox" checked={own} onChange={(e) => perBook(e.target.checked)} />
         </label>
       )}
@@ -271,15 +281,15 @@ export function Settings({
             {range('字距', 'letter', -1, 6, 0.5)}
             {range('行距', 'line', 1.15, 3, 0.05)}
           </div>
-          <p className="hint">可导入 TTF、OTF、WOFF、WOFF2。缺少系统字体时会自动替换。</p>
+          <p className="hint">{uiText('可导入 TTF、OTF、WOFF、WOFF2。缺少系统字体时会自动替换。')}</p>
         </>
       )}
       {tab === '排版' && (
         <>
           {epub && (
             <>
-              <h3>EPUB 排版</h3>
-              <div className="choices" role="group" aria-label="EPUB 排版">
+              <h3>{uiText('EPUB 排版')}</h3>
+              <div className="choices" role="group" aria-label={uiText('EPUB 排版')}>
                 {(
                   [
                     ['original', '原书精排'],
@@ -293,19 +303,19 @@ export function Settings({
                     className={p.publisherLayout === mode ? 'chosen' : ''}
                     onClick={() => patch({ publisherLayout: mode })}
                   >
-                    {label}
+                    {uiText(label)}
                   </button>
                 ))}
               </div>
               <p className="hint">
                 {p.publisherLayout === false
-                  ? '按你的设置统一对齐、缩进和字形。'
+                  ? uiText('按你的设置统一对齐、缩进和字形。')
                   : p.publisherLayout === 'original'
-                    ? '优先使用书中内嵌的字体、字号比例、缩进和图文布局。'
-                    : '保留标题、诗行和重点样式，使用你喜欢的字体和行距。'}
+                    ? uiText('优先使用书中内嵌的字体、字号比例、缩进和图文布局。')
+                    : uiText('保留标题、诗行和重点样式，使用你喜欢的字体和行距。')}
               </p>
-              <h3>文字方向</h3>
-              <div className="choices" role="group" aria-label="文字方向">
+              <h3>{uiText('文字方向')}</h3>
+              <div className="choices" role="group" aria-label={uiText('文字方向')}>
                 {(
                   [
                     ['auto', '随原书'],
@@ -319,13 +329,13 @@ export function Settings({
                     className={(p.epubDirection ?? 'auto') === mode ? 'chosen' : ''}
                     onClick={() => patch({ epubDirection: mode })}
                   >
-                    {label}
+                    {uiText(label)}
                   </button>
                 ))}
               </div>
             </>
           )}
-          <h3>正文对齐</h3>
+          <h3>{uiText('正文对齐')}</h3>
           <div className="choices">
             {[
               ['left', '左对齐'],
@@ -338,7 +348,7 @@ export function Settings({
                 className={p.align === key ? 'chosen' : ''}
                 onClick={() => patch({ align: key })}
               >
-                {label}
+                {uiText(label)}
               </button>
             ))}
           </div>
@@ -351,19 +361,19 @@ export function Settings({
           {toggle('首行缩进两字', 'indent')}
           {!android && (
             <>
-              <h3>左右滑动</h3>
+              <h3>{uiText('左右滑动')}</h3>
               <div className="choices">
                 <button
                   className={p.mode === 'scroll' ? 'chosen' : ''}
                   onClick={() => patch({ mode: 'scroll' })}
                 >
-                  切换章节
+                  {uiText('切换章节')}
                 </button>
                 <button
                   className={p.mode === 'screen' ? 'chosen' : ''}
                   onClick={() => patch({ mode: 'screen' })}
                 >
-                  翻动一屏
+                  {uiText('翻动一屏')}
                 </button>
               </div>
             </>
@@ -372,12 +382,12 @@ export function Settings({
       )}
       {tab === '背景' && (
         <>
-          <h3>阅读配色</h3>
+          <h3>{uiText('阅读配色')}</h3>
           <div className="swatches">
             {[...themes, ['自定', p.bg, p.ink]].map(([label, background, color], i) => (
               <button
                 key={label}
-                aria-label={label}
+                aria-label={uiText(label)}
                 aria-pressed={p.theme === i}
                 onClick={() => patch({ theme: i })}
               >
@@ -391,27 +401,27 @@ export function Settings({
                   )}
                   {p.theme === i && <Check size={14} />}
                 </span>
-                {label}
+                {uiText(label)}
               </button>
             ))}
           </div>
           {p.theme === 5 && (
             <div className="row">
               <label>
-                背景 <input type="color" value={p.bg} onChange={(e) => patch({ bg: e.target.value })} />
+                {uiText('背景')} <input type="color" value={p.bg} onChange={(e) => patch({ bg: e.target.value })} />
               </label>
               <label>
-                文字 <input type="color" value={p.ink} onChange={(e) => patch({ ink: e.target.value })} />
+                {uiText('文字')} <input type="color" value={p.ink} onChange={(e) => patch({ ink: e.target.value })} />
               </label>
             </div>
           )}
           {epub && (
             <>
               {toggle('保留原书文字颜色', 'publisherColors')}
-              <p className="hint">彩色标题和重点词会随纸色调整深浅。关闭后统一使用正文字色。</p>
+              <p className="hint">{uiText('彩色标题和重点词会随纸色调整深浅。关闭后统一使用正文字色。')}</p>
             </>
           )}
-          <h3>背景图片</h3>
+          <h3>{uiText('背景图片')}</h3>
           <ResourceControl
             kind="image"
             onReady={() => patch({ image: true })}
@@ -435,7 +445,7 @@ export function Settings({
                         className={p.fit === key ? 'chosen' : ''}
                         onClick={() => patch({ fit: key })}
                       >
-                        {label}
+                        {uiText(label)}
                       </button>
                     ))}
                   </div>
@@ -446,7 +456,7 @@ export function Settings({
           {fixed && (
             <>
               {toggle('PDF 反色夜读', 'nightPdf')}
-              <p className="hint">配色和背景图仅用于页边。反色夜读也会反转图片颜色。</p>
+              <p className="hint">{uiText('配色和背景图仅用于页边。反色夜读也会反转图片颜色。')}</p>
             </>
           )}
         </>
@@ -456,21 +466,21 @@ export function Settings({
           {android && toggle('阅读时屏幕常亮', 'keepAwake')}
           {!android && (
             <>
-              <h3>工具栏位置</h3>
+              <h3>{uiText('工具栏位置')}</h3>
               <div className="choices">
                 <button
                   aria-pressed={p.toolbar === 'top'}
                   className={p.toolbar === 'top' ? 'chosen' : ''}
                   onClick={() => patch({ toolbar: 'top' })}
                 >
-                  顶部
+                  {uiText('顶部')}
                 </button>
                 <button
                   aria-pressed={p.toolbar === 'bottom'}
                   className={p.toolbar === 'bottom' ? 'chosen' : ''}
                   onClick={() => patch({ toolbar: 'bottom' })}
                 >
-                  底部
+                  {uiText('底部')}
                 </button>
               </div>
             </>
@@ -493,7 +503,7 @@ export function Settings({
                     {items
                       .filter(([, k]) => p[k] === pos)
                       .map(([s]) => (
-                        <span key={s}>{s}</span>
+                        <span key={s}>{uiText(s)}</span>
                       ))}
                   </div>
                 ))}
@@ -501,16 +511,16 @@ export function Settings({
               <div className="pref-list">
                 {items.map(([label, prop]) => (
                   <label className="row" key={prop}>
-                    {label}
+                    {uiText(label)}
                     <select
-                      aria-label={label + '位置'}
+                      aria-label={uiText(label) + uiText('位置')}
                       className="field"
                       value={p[prop]}
                       onChange={(e) => patch({ [prop]: e.target.value })}
                     >
                       {Object.entries(positions).map(([k, v]) => (
                         <option key={k} value={k}>
-                          {v}
+                          {uiText(v)}
                         </option>
                       ))}
                     </select>
@@ -520,8 +530,8 @@ export function Settings({
               <div className="ranges">{range('状态字号', 'barSize', 10, 19)}</div>
               <p className="hint">
                 {android
-                  ? '选择位置或隐藏单项。无法读取电量时会隐藏电池图标。'
-                  : '状态信息可分别放在页面上、下方的左中右三个位置。不支持电量读取的浏览器会隐藏电池图标。'}
+                  ? uiText('选择位置或隐藏单项。无法读取电量时会隐藏电池图标。')
+                  : uiText('状态信息可分别放在页面上、下方的左中右三个位置。不支持电量读取的浏览器会隐藏电池图标。')}
               </p>
             </>
           )}
@@ -529,7 +539,7 @@ export function Settings({
       )}
       {tab === '方案' && (
         <>
-          <h3>保存当前搭配</h3>
+          <h3>{uiText('保存当前搭配')}</h3>
           <form
             className="row"
             onSubmit={(e) => {
@@ -541,14 +551,14 @@ export function Settings({
           >
             <input
               className="field"
-              aria-label="方案名称"
-              placeholder="方案名称，如睡前阅读"
+              aria-label={uiText('方案名称')}
+              placeholder={uiText('方案名称，如睡前阅读')}
               value={name}
               maxLength={16}
               onChange={(e) => rename(e.target.value)}
             />
             <button className="secondary" disabled={!name.trim()}>
-              {profiles.some((a) => a.name === name.trim()) ? '更新' : '保存'}
+              {profiles.some((a) => a.name === name.trim()) ? uiText('更新') : uiText('保存')}
             </button>
           </form>
           <div className="profile">
@@ -566,14 +576,14 @@ export function Settings({
                     Aa
                   </span>
                   <span>
-                    {name}
+                    {uiText(name)}
                     <small>
                       {value.size} px · {value.font} · {readColors(value)[0]}
                     </small>
                   </span>
                 </button>
                 <button
-                  title={'删除方案' + name}
+                  title={uiText('删除方案') + uiText(name)}
                   onClick={() => save(profiles.filter((a) => a.name !== name))}
                 >
                   <X size={14} />
@@ -581,13 +591,13 @@ export function Settings({
               </div>
             ))}
           </div>
-          <p className="hint">点方案名称即可应用。所有方案共用一张背景图。</p>
+          <p className="hint">{uiText('点方案名称即可应用。所有方案共用一张背景图。')}</p>
         </>
       )}
       <hr />
       <div className="row">
         <button className="text-btn" onClick={() => change(defaults)}>
-          恢复默认设置
+          {uiText('恢复默认设置')}
         </button>
       </div>
     </Drawer>
@@ -629,35 +639,34 @@ export function Pairing({ close }: Props) {
     }
   }
   return (
-    <Drawer kind="sync" title="设备同步" close={close}>
+    <Drawer kind="sync" title={uiText('设备同步')} close={close}>
       <div className="connection-symbol">
         <Cloud size={44} strokeWidth={1.45} />
       </div>
       <p className="detail">
-        电脑和手机连接同一
-        Wi-Fi，保持电脑上的阅读服务运行。在另一台设备上扫码或打开配对链接，即可自动同步进度。
+        {uiText('电脑和手机连接同一 Wi-Fi，保持电脑上的阅读服务运行。在另一台设备上扫码或打开配对链接，即可自动同步进度。')}
       </p>
-      {error && <p className="error">{error}</p>}
+      {error && <p className="error">{uiText(error)}</p>}
       {!token ? (
         <button className="primary full" disabled={!origin} onClick={activateSync}>
           <Link2 />
-          生成配对链接
+          {uiText('生成配对链接')}
         </button>
       ) : (
         <>
           <div className="row">
-            <b>{syncLabels[status]}</b>
-            {!!lastSync && <small>{new Date(lastSync).toLocaleTimeString()}</small>}
+            <b>{uiText(syncLabels[status])}</b>
+            {!!lastSync && <small>{new Date(lastSync).toLocaleTimeString(interfaceLocale())}</small>}
             <button className="text-btn" onClick={() => void syncNow()}>
               <RefreshCw size={15} />
-              立即同步
+              {uiText('立即同步')}
             </button>
           </div>
           {origin && (
             <>
               {urls.length > 1 && (
                 <label className="row">
-                  连接地址
+                  {uiText('连接地址')}
                   <select className="field" value={origin} onChange={(e) => setOrigin(e.target.value)}>
                     {urls.map((url) => (
                       <option key={url} value={url}>
@@ -674,27 +683,27 @@ export function Pairing({ close }: Props) {
                 ref={input}
                 className="field"
                 value={link}
-                aria-label="配对链接"
+                aria-label={uiText('配对链接')}
                 readOnly
                 onClick={(e) => e.currentTarget.select()}
               />
               <button className="primary full" onClick={copy}>
                 {copied ? <Check /> : <Copy />}
-                {copied ? '已复制' : '复制配对链接'}
+                {copied ? uiText('已复制') : uiText('复制配对链接')}
               </button>
             </>
           )}
         </>
       )}
       <hr />
-      <h3>同步范围</h3>
+      <h3>{uiText('同步范围')}</h3>
       <p className="detail">
-        只同步阅读位置。请在两端导入内容相同的文件，公版书可以直接试读。书签、笔记和 AI 密钥留在本机。
+        {uiText('只同步阅读位置。请在两端导入内容相同的文件，公版书可以直接试读。书签、笔记和 AI 密钥留在本机。')}
       </p>
-      <p className="hint">配对链接可读写该空间的进度。请仅在可信局域网使用 HTTP，妥善保管链接。</p>
+      <p className="hint">{uiText('配对链接可读写该空间的进度。请仅在可信局域网使用 HTTP，妥善保管链接。')}</p>
       {token && (
         <button className="secondary full" onClick={disconnect}>
-          断开本机同步
+          {uiText('断开本机同步')}
         </button>
       )}
     </Drawer>

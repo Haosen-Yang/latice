@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { useEffect, useRef, useState } from 'react'
 import { CheckCircle2, LoaderCircle, RadioTower, TriangleAlert } from 'lucide-react'
 import { aiFetch } from '../ai-network'
@@ -92,16 +93,16 @@ export function ConnectionCheck({ config, secret }: { config: Config; secret: st
     <div className="ax-test">
       <button type="button" disabled={!secret.trim() || !config.model.trim()} onClick={test}>
         {running ? <LoaderCircle className="spin" /> : <RadioTower />}
-        {running ? '取消测试' : '测试连接'}
+        {running ? uiText('取消测试') : uiText('测试连接')}
       </button>
       <div role="status" data-state={state}>
         {state === 'ok' ? <CheckCircle2 /> : state === 'error' ? <TriangleAlert /> : null}
         <span>
           {running
-            ? '等待模型响应…'
+            ? uiText('等待模型响应…')
             : state === 'idle'
-              ? '仅发测试短句，不含原文，可能计费。'
-              : message}
+              ? uiText('仅发测试短句，不含原文，可能计费。')
+              : uiText(message)}
         </span>
       </div>
     </div>

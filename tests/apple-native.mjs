@@ -18,6 +18,7 @@ let browser
 async function run(profile, width, height, top, bottom) {
   const context = await browser.newContext({
     ...devices[profile],
+    locale: 'zh-CN',
     viewport: { width, height },
     deviceScaleFactor: 1,
     reducedMotion: 'reduce',

@@ -82,7 +82,7 @@ const load = () => {
     })
     .catch(() => {
       const reload = document.createElement('button')
-      reload.textContent = '加载失败，点此重试'
+      reload.textContent = window.LaticeReading?.retryLabel?.() || '加载失败，点此重试'
       reload.onclick = () => location.reload()
       document.getElementById('root')!.appendChild(reload)
     })

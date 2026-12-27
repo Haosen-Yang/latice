@@ -131,7 +131,7 @@ dialog.photo-viewer[open] {
   align-self: center;
   width: min(100%, 390px);
 }
-.photo-actions button[title='移除图片'] {
+.photo-actions button[data-ui-title='移除图片'] {
   color: #ff6c62;
 }
 .photo-canvas {

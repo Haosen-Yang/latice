@@ -9,7 +9,7 @@
 .reader .folio-head.reader-header[data-speaking='true'] {
   grid-template-columns: 44px 44px minmax(0, 1fr) 44px 44px;
 }
-.reader .folio-head.reader-header .icon[aria-label='朗读'] svg {
+.reader .folio-head.reader-header .icon[data-ui-label='朗读'] svg {
   width: 21px;
   height: 21px;
 }

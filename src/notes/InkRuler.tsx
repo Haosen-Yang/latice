@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { useRef, type PointerEvent } from 'react'
 import { Move, RotateCw } from 'lucide-react'
 import type { Guide } from './ink-transfer'
@@ -74,7 +75,7 @@ export function InkRuler({
     >
       <button
         type="button"
-        aria-label="平移直尺"
+        aria-label={uiText('平移直尺')}
         onPointerDown={(e) => start(e, false)}
         onPointerMove={slide}
         onLostPointerCapture={() => {
@@ -97,7 +98,7 @@ export function InkRuler({
       </button>
       <button
         type="button"
-        aria-label="旋转直尺"
+        aria-label={uiText('旋转直尺')}
         onPointerDown={(e) => start(e, true)}
         onPointerMove={slide}
         onLostPointerCapture={() => {

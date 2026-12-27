@@ -1,3 +1,4 @@
+import { uiText, interfaceLocale } from '../i18n'
 import { android } from '../android'
 import { useEffect, useState, type ReactNode } from 'react'
 import {
@@ -30,9 +31,9 @@ function Delete({ name, remove }: { name: string; remove: () => void }) {
   const [asking, ask] = useState(false)
   return asking ? (
     <div className="inline ai-confirm">
-      <button onClick={() => ask(false)}>取消</button>
+      <button onClick={() => ask(false)}>{uiText('取消')}</button>
       <button className="ai-delete" onClick={remove}>
-        确认{name}
+        {uiText('确认')}{name}
       </button>
     </div>
   ) : (
@@ -110,46 +111,46 @@ export function Conversations({ context, current, back, resume, updated }: Histo
               report('')
             }}
           >
-            对话记录
+            {uiText('对话记录')}
           </Back>
           <button className="inline" onClick={() => download(selected)}>
             <Share size={17} />
-            导出 Markdown
+            {uiText('导出 Markdown')}
           </button>
         </div>
         <h3>{selected.label}</h3>
         <p className="hint">
-          {selected.provider} · {new Date(selected.time).toLocaleString()}
+          {selected.provider} · {new Date(selected.time).toLocaleString(interfaceLocale())}
         </p>
         <div className="ai-session-menu">
           {selected.saved ? (
             <span className="inline">
               <Bookmark size={16} fill="currentColor" />
-              已保留在本机
+              {uiText('已保留在本机')}
             </span>
           ) : (
             <button className="inline" disabled={saving} onClick={() => retain(selected)}>
               <Bookmark size={16} />
-              保留在本机
+              {uiText('保留在本机')}
             </button>
           )}
           <Delete name="删除对话" remove={remove} />
         </div>
-        <p className="hint">保留后，问答、引用片段和后续追问会以明文保存在本机。导出包含问答及引用。</p>
+        <p className="hint">{uiText('保留后，问答、引用片段和后续追问会以明文保存在本机。导出包含问答及引用。')}</p>
         {context === selected.context ? (
           <button className="primary" onClick={() => resume(selected)}>
-            继续对话
+            {uiText('继续对话')}
           </button>
         ) : (
           <p className="hint">
             {context
-              ? '切回原书、相同范围、笔记权限和模型后可续问。'
-              : '应用对应接口设置后，回到相同范围即可续问。'}
+              ? uiText('切回原书、相同范围、笔记权限和模型后可续问。')
+              : uiText('应用对应接口设置后，回到相同范围即可续问。')}
           </p>
         )}
         {error && (
           <p className="error" role="alert">
-            {error}
+            {uiText(error)}
           </p>
         )}
         {selected.turns.map((t, i) => (
@@ -173,15 +174,15 @@ export function Conversations({ context, current, back, resume, updated }: Histo
   return (
     <div className="ai-collection">
       <div className="row">
-        <Back back={back}>返回</Back>
+        <Back back={back}>{uiText('返回')}</Back>
         {!!rows?.length && <Delete name="清空全部对话" remove={remove} />}
       </div>
       <label className="ai-find">
         <Search size={18} />
         <input
           type="search"
-          aria-label="搜索对话"
-          placeholder="搜索书名、问题或回答"
+          aria-label={uiText('搜索对话')}
+          placeholder={uiText('搜索书名、问题或回答')}
           value={query}
           onChange={(e) => search(e.target.value)}
         />
@@ -190,7 +191,7 @@ export function Conversations({ context, current, back, resume, updated }: Histo
         <div className="choices">
           {!!context && (
             <button aria-pressed={here} className={here ? 'chosen' : ''} onClick={() => limit('here')}>
-              当前范围
+              {uiText('当前范围')}
             </button>
           )}
           <button
@@ -198,7 +199,7 @@ export function Conversations({ context, current, back, resume, updated }: Histo
             className={filter === 'all' ? 'chosen' : ''}
             onClick={() => limit('all')}
           >
-            全部对话
+            {uiText('全部对话')}
           </button>
           {android && (
             <button
@@ -206,7 +207,7 @@ export function Conversations({ context, current, back, resume, updated }: Histo
               className={filter === 'saved' ? 'chosen' : ''}
               onClick={() => limit('saved')}
             >
-              已保留
+              {uiText('已保留')}
             </button>
           )}
         </div>
@@ -214,7 +215,7 @@ export function Conversations({ context, current, back, resume, updated }: Histo
 
       {error && (
         <p role="alert" className="error">
-          {error}
+          {uiText(error)}
         </p>
       )}
       {filtered?.map((r) => (
@@ -223,22 +224,22 @@ export function Conversations({ context, current, back, resume, updated }: Histo
             <strong className="cut">{r.turns[0].question}</strong>
             <small className="cut">{r.label}</small>
             <small>
-              {r.id === current?.id ? '当前 · ' : ''}
-              {r.turns.length} 轮 · {new Date(r.time).toLocaleDateString()}
+              {r.id === current?.id ? uiText('当前 · ') : ''}
+              {r.turns.length} {uiText('轮 ·')} {new Date(r.time).toLocaleDateString(interfaceLocale())}
             </small>
           </span>
-          {r.saved && <Bookmark size={15} fill="currentColor" aria-label="已保留" />}
+          {r.saved && <Bookmark size={15} fill="currentColor" aria-label={uiText('已保留')} />}
           <ChevronRight size={16} />
         </button>
       ))}
       {filtered?.length === 0 && (
         <div className="ai-empty">
           <MessagesSquare />
-          <strong>{term ? '没有匹配的对话' : filter === 'saved' ? '还没有保留的对话' : '还没有对话'}</strong>
+          <strong>{term ? uiText('没有匹配的对话') : filter === 'saved' ? uiText('还没有保留的对话') : uiText('还没有对话')}</strong>
         </div>
       )}
       <p className="hint">
-        默认仅保留本页最近 20 段对话。打开记录可导出或选择「保留在本机」，刷新后仍可查看。
+        {uiText('默认仅保留本页最近 20 段对话。打开记录可导出或选择「保留在本机」，刷新后仍可查看。')}
       </p>
     </div>
   )
@@ -280,42 +281,42 @@ export function Templates({
               report('')
             }}
           >
-            取消
+            {uiText('取消')}
           </Back>
           <button
             className="text-btn"
             disabled={!editing.name.trim() || !editing.text.trim()}
             onClick={() => save(editing)}
           >
-            保存提示词
+            {uiText('保存提示词')}
           </button>
         </div>
         <label>
-          名称
+          {uiText('名称')}
           <input
             className="field"
             maxLength={40}
-            placeholder="如 论文速读"
+            placeholder={uiText('如 论文速读')}
             value={editing.name}
             onChange={(e) => edit({ ...editing, name: e.target.value })}
           />
         </label>
         <label>
-          提示词
+          {uiText('提示词')}
           <textarea
             className="field"
             rows={7}
             maxLength={6000}
-            placeholder="如 总结研究问题、方法、证据和局限，各附一处原文。"
+            placeholder={uiText('如 总结研究问题、方法、证据和局限，各附一处原文。')}
             value={editing.text}
             onChange={(e) => edit({ ...editing, text: e.target.value })}
           />
         </label>
         {android && <span className="ai-char-count">{editing.text.length} / 6000</span>}
-        <p className="hint">提示词以明文保存在本机，所有书共用。请勿填入密钥或敏感信息。</p>
+        <p className="hint">{uiText('提示词以明文保存在本机，所有书共用。请勿填入密钥或敏感信息。')}</p>
         {error && (
           <p className="error" role="alert">
-            {error}
+            {uiText(error)}
           </p>
         )}
         {items.some((i) => i.id === editing.id) && <Delete name="删除提示词" remove={() => save()} />}
@@ -324,19 +325,19 @@ export function Templates({
   return (
     <div className="ai-collection">
       <div className="row">
-        <Back back={back}>返回</Back>
+        <Back back={back}>{uiText('返回')}</Back>
         <button className="inline" onClick={() => edit({ id: newId(), name: '', text: draft })}>
           <Plus size={17} />
-          新建提示词
+          {uiText('新建提示词')}
         </button>
       </div>
       <p className="hint">
-        {fill ? '点选后填入提问框，确认内容和范围后再发送。' : '应用接口设置后，可在提问框中使用提示词。'}
-        {draft && '新建时会预填当前问题。'}
+        {fill ? uiText('点选后填入提问框，确认内容和范围后再发送。') : uiText('应用接口设置后，可在提问框中使用提示词。')}
+        {draft && uiText('新建时会预填当前问题。')}
       </p>
       {android && !items.length && !draft && (
         <div className="ai-examples">
-          <h3>从示例开始</h3>
+          <h3>{uiText('从示例开始')}</h3>
           {[
             ['精读一段', '解释这段话的核心观点，指出其中最容易被误解的地方，并引用原文。'],
             ['梳理论证', '列出作者的主要论点和论据，区分事实、假设和推论。'],
@@ -359,8 +360,8 @@ export function Templates({
       {!items.length && (!android || draft) && (
         <div className="ai-empty">
           <TextQuote />
-          <strong>还没有提示词</strong>
-          <p className="hint">把常问的问题存下来，下次读书可以直接用。</p>
+          <strong>{uiText('还没有提示词')}</strong>
+          <p className="hint">{uiText('把常问的问题存下来，下次读书可以直接用。')}</p>
         </div>
       )}
       {items.map((item) => (
@@ -371,7 +372,7 @@ export function Templates({
               <small className="cut">{item.text}</small>
             </span>
           </button>
-          <button className="icon" title={'编辑提示词「' + item.name + '」'} onClick={() => edit(item)}>
+          <button className="icon" title={uiText('编辑提示词「') + item.name + '」'} onClick={() => edit(item)}>
             <Pencil size={17} />
           </button>
         </div>

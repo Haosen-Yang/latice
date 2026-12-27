@@ -1,3 +1,4 @@
+import { uiText } from './i18n'
 import { NoteTile } from './notes/NoteTile'
 import { savedRules, ruleKey, smartMatches, type Rule } from './notes/smart'
 import { SwipeNote } from './notes/SwipeNote'
@@ -100,13 +101,13 @@ function noteDay(now: Date, id: number) {
 
 export function MarkColors({ value = '', change }: { value?: string; change: (color: string) => void }) {
   return (
-    <div className="mk-colors" role="group" aria-label="标记颜色">
+    <div className="mk-colors" role="group" aria-label={uiText('标记颜色')}>
       {colors.map(([color, name]) => (
         <button
           key={name}
           type="button"
-          title={name}
-          aria-label={name}
+          title={uiText(name)}
+          aria-label={uiText(name)}
           aria-pressed={color === value}
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => change(color)}
@@ -473,7 +474,7 @@ function Item({
             disabled={!actionable}
             aria-pressed={selected}
             title={
-              (selecting ? '选择' : deleted ? '已删除' : free ? '编辑' : '跳转到') +
+              (selecting ? uiText('选择') : deleted ? uiText('已删除') : free ? uiText('编辑') : uiText('跳转到')) +
               '《' +
               book.title +
               '》' +
@@ -499,7 +500,7 @@ function Item({
               </>
             )}
             <time dateTime={new Date(deleted || m.id).toISOString()} title={created.format(deleted || m.id)}>
-              {deleted ? shortDate.format(deleted) + ' 删除' : time}
+              {deleted ? shortDate.format(deleted) + uiText(' 删除') : time}
             </time>
             {menu && (m.folder || tasks.total > 0) && (
               <span className="nt-small cut">
@@ -508,7 +509,7 @@ function Item({
                     <Folder size={14} /> {m.folder}
                   </>
                 )}
-                {tasks.total > 0 && ' · ' + tasks.done + '/' + tasks.total + ' 已完成'}
+                {tasks.total > 0 && ' · ' + tasks.done + '/' + tasks.total + uiText(' 已完成')}
               </span>
             )}
           </span>
@@ -522,7 +523,7 @@ function Item({
             )}
             {!!tasks.total && !editing && (
               <small>
-                {tasks.done}/{tasks.total} 已完成
+                {tasks.done}/{tasks.total} {uiText('已完成')}
               </small>
             )}
           </span>
@@ -540,7 +541,7 @@ function Item({
           !selecting && <Thumbnail ink={m.ink} sheets={m.sheets} />}
         {!editing && !tasksOnly && matchPage >= 0 && (
           <span className="mk-note">
-            <small>手写 · 第 {matchPage + 1} 页</small>
+            <small>{uiText('手写 · 第')} {matchPage + 1} {uiText('页')}</small>
             <Highlight text={transcript.slice(from, from + 90)} term={term} />
           </span>
         )}
@@ -552,7 +553,7 @@ function Item({
                   key={checkbox}
                   role="checkbox"
                   aria-checked={false}
-                  aria-label={text || '待办事项'}
+                  aria-label={text || uiText('待办事项')}
                   disabled={busy || selecting}
                   onClick={(e) => {
                     e.stopPropagation()
@@ -592,12 +593,12 @@ function Item({
         <div className="mk-tools">
           <button
             className={android ? 'nt-restore' : 'icon'}
-            title="恢复笔记"
-            aria-label="恢复笔记"
+            title={uiText('恢复笔记')}
+            aria-label={uiText('恢复笔记')}
             disabled={busy}
             onClick={() => void changeMark()}
           >
-            {android ? '恢复' : <RotateCcw size={19} />}
+            {android ? uiText('恢复') : <RotateCcw size={19} />}
           </button>
         </div>
       )}
@@ -606,14 +607,14 @@ function Item({
           {menu ? (
             <button
               className="icon"
-              aria-label={'更多操作 · ' + m.label}
+              aria-label={uiText('更多操作 · ') + m.label}
               aria-haspopup="dialog"
               onClick={menu}
             >
               <Ellipsis size={21} />
             </button>
           ) : (
-            <button className="icon" aria-label={'编辑' + m.label} title="编辑笔记和颜色" onClick={edit}>
+            <button className="icon" aria-label={uiText('编辑') + m.label} title={uiText('编辑笔记和颜色')} onClick={edit}>
               <Pencil size={18} />
             </button>
           )}
@@ -622,7 +623,7 @@ function Item({
       {!selecting && !deleted && menu && !free && !m.pdfInk && !tasksOnly && (
         <button className="nt-source" onClick={edit}>
           <Pencil size={16} />
-          {m.note || m.ink?.length || m.photos?.length || m.links?.length ? '编辑笔记' : '写想法'}
+          {m.note || m.ink?.length || m.photos?.length || m.links?.length ? uiText('编辑笔记') : uiText('写想法')}
           <ChevronRight size={15} />
         </button>
       )}
@@ -633,7 +634,7 @@ function Item({
         !tasksOnly &&
         !selecting && (
           <button className="text-btn mk-more" onClick={() => expand(!expanded)}>
-            {expanded ? '收起' : '展开全文'}
+            {expanded ? uiText('收起') : uiText('展开全文')}
           </button>
         )}
       {editing && (
@@ -654,9 +655,9 @@ function Item({
             autoFocus={!resumed}
             className="field"
             rows={4}
-            aria-label="笔记内容"
+            aria-label={uiText('笔记内容')}
             value={note}
-            placeholder={m.quote ? '写下想法或 #标签，留空保留摘录' : '写下想法或 #标签，留空只保留书签'}
+            placeholder={m.quote ? uiText('写下想法或 #标签，留空保留摘录') : uiText('写下想法或 #标签，留空只保留书签')}
             onChange={(e) => write(e.target.value)}
             onKeyDown={(e) => {
               if (command(e.nativeEvent, 'Enter') || command(e.nativeEvent, 's')) {
@@ -669,9 +670,9 @@ function Item({
           <div className="mk-editor-tools">
             <NoteHelp text={note} change={write} />
             {anchored ? (
-              <p className="hint">请回原页修改画线。要擦除旧笔迹，在橡皮擦中开启「含已保存」。</p>
+              <p className="hint">{uiText('请回原页修改画线。要擦除旧笔迹，在橡皮擦中开启「含已保存」。')}</p>
             ) : m.pdfInk ? (
-              <p className="hint">请回到 PDF 原页编辑批注笔迹。</p>
+              <p className="hint">{uiText('请回到 PDF 原页编辑批注笔迹。')}</p>
             ) : (
               <button
                 type="button"
@@ -680,22 +681,22 @@ function Item({
                 onClick={() => draw(!drawing)}
               >
                 <PenLine size={18} />
-                {drawing ? '收起手写' : '手写'}
+                {drawing ? uiText('收起手写') : uiText('手写')}
               </button>
             )}
             <button
               type="button"
               className="icon nb-pin"
               aria-pressed={!!pinned}
-              title={pinned ? '取消置顶' : '置顶笔记'}
+              title={pinned ? uiText('取消置顶') : uiText('置顶笔记')}
               onClick={() => pin(!pinned)}
             >
               <Pin size={18} fill={pinned ? 'currentColor' : 'none'} />
             </button>
             <button
               type="button"
-              title="删除书签"
-              aria-label="删除这条记录"
+              title={uiText('删除书签')}
+              aria-label={uiText('删除这条记录')}
               aria-expanded={confirming}
               className="icon mk-trash"
               onClick={() => confirm(!confirming)}
@@ -706,22 +707,22 @@ function Item({
           {!anchored && drawing && <InkPad ink={ink} reference={m.quote || ''} change={setInk} />}
           {confirming ? (
             <div role="alert" className="mk-actions mk-confirm">
-              <span>移至「最近删除」？之后可以恢复。</span>
+              <span>{uiText('移至「最近删除」？之后可以恢复。')}</span>
               <button type="button" className="secondary" autoFocus onClick={() => confirm(false)}>
-                取消
+                {uiText('取消')}
               </button>
               <button type="button" className="primary danger" onClick={() => void changeMark()}>
-                确认删除
+                {uiText('确认删除')}
               </button>
             </div>
           ) : (
             <div className="mk-actions">
               <MarkColors value={color} change={choose} />
               <button type="button" className="secondary" onClick={() => endEdit()}>
-                取消
+                {uiText('取消')}
               </button>
               <button className="primary" type="submit" disabled={empty || busy || loading}>
-                保存
+                {uiText('保存')}
               </button>
             </div>
           )}
@@ -729,7 +730,7 @@ function Item({
       )}
       {error && (
         <p className="error" role="alert">
-          {error}
+          {uiText(error)}
         </p>
       )}
     </div>
@@ -925,16 +926,16 @@ export function Marks({
     return (
       <div className="mk-none">
         <NotebookPen size={52} strokeWidth={1.3} />
-        <h3>还没有笔记</h3>
+        <h3>{uiText('还没有笔记')}</h3>
         <p>
           {compact
-            ? '选中文字来摘录，或点书签记下这一页。'
-            : '阅读时保存的摘录、书签和随手记都会显示在这里。'}
+            ? uiText('选中文字来摘录，或点书签记下这一页。')
+            : uiText('阅读时保存的摘录、书签和随手记都会显示在这里。')}
         </p>
         {compose && (
           <button className="primary" onClick={compose}>
             <SquarePen size={18} />
-            写第一条笔记
+            {uiText('写第一条笔记')}
           </button>
         )}
       </div>
@@ -945,12 +946,12 @@ export function Marks({
         <button
           className="text-btn mk-study"
           disabled={!chosen.some(hasCard)}
-          aria-label="复习笔记"
-          title={selection ? '复习选中的笔记和摘录' : '复习当前范围的笔记和摘录'}
+          aria-label={uiText('复习笔记')}
+          title={selection ? uiText('复习选中的笔记和摘录') : uiText('复习当前范围的笔记和摘录')}
           onClick={() => review(true)}
         >
           <Layers size={19} />
-          <span>复习</span>
+          <span>{uiText('复习')}</span>
         </button>
       )}
       {selection ? (
@@ -958,18 +959,18 @@ export function Marks({
           className="text-btn"
           onClick={() => select(new Set(allChosen ? [] : entries.map((e) => e.key)))}
         >
-          {allChosen ? '取消全选' : '全选'}
+          {allChosen ? uiText('取消全选') : uiText('全选')}
         </button>
       ) : (
         !trash && (
           <button
             className="text-btn mk-sort"
-            aria-label={byPlace ? '按位置' : '最新'}
-            title="切换时间或阅读位置排序"
+            aria-label={byPlace ? uiText('按位置') : uiText('最新')}
+            title={uiText('切换时间或阅读位置排序')}
             onClick={() => sort(byPlace ? 'recent' : 'place')}
           >
             <ArrowDownWideNarrow size={19} />
-            <span>{byPlace ? '按位置' : '最新'}</span>
+            <span>{byPlace ? uiText('按位置') : uiText('最新')}</span>
           </button>
         )
       )}
@@ -978,14 +979,14 @@ export function Marks({
         disabled={!entries.length}
         onClick={() => select(selection ? null : new Set())}
       >
-        {selection ? '取消' : '多选'}
+        {selection ? uiText('取消') : uiText('多选')}
       </button>
       {!trash && (
         <button
           className="mk-export"
-          aria-label={selection ? '导出 ' + chosen.length + ' 条' : '导出 Markdown'}
+          aria-label={selection ? uiText('导出 ') + chosen.length + uiText(' 条') : uiText('导出 Markdown')}
           disabled={!chosen.length}
-          title={'导出 ' + chosen.length + ' 条为 Markdown'}
+          title={uiText('导出 ') + chosen.length + uiText(' 条为 Markdown')}
           onClick={() => download(chosen, library)}
         >
           <Share size={19} />
@@ -1027,8 +1028,8 @@ export function Marks({
           <input
             type="search"
             value={search}
-            aria-label="搜索书签笔记"
-            placeholder="搜索章节、摘录和笔记"
+            aria-label={uiText('搜索书签笔记')}
+            placeholder={uiText('搜索章节、摘录和笔记')}
             onChange={(e) => setSearch(e.target.value)}
           />
         </label>
@@ -1036,17 +1037,17 @@ export function Marks({
       <div className="mk-layout">
         <div className="mk-bar">
           <div className="mk-organisation">
-            <div className="mk-filters" role="group" aria-label="筛选类型">
+            <div className="mk-filters" role="group" aria-label={uiText('筛选类型')}>
               {filters.map((label, i) => {
                 const MarkType = icons[i]
                 return (
                   <button
                     key={label}
-                    aria-label={label}
+                    aria-label={uiText(label)}
                     aria-pressed={filter === i}
                     onClick={() => setFilter(i)}
                   >
-                    <MarkType size={20} /> {label}
+                    <MarkType size={20} /> {uiText(label)}
                     <small>{sets[i].length}</small>
                   </button>
                 )
@@ -1093,11 +1094,11 @@ export function Marks({
               </>
             )}
             {tags.size > 0 && !(journal && selection) && (
-              <div className="mk-tags" role="group" aria-label="筛选笔记标签">
+              <div className="mk-tags" role="group" aria-label={uiText('筛选笔记标签')}>
                 {(!journal || tag) && (
                   <button aria-pressed={!tag} onClick={() => setTag('')}>
                     {journal ? <X size={16} /> : <Hash size={18} />}
-                    {journal ? '清除标签' : '全部标签'}
+                    {journal ? uiText('清除标签') : uiText('全部标签')}
                   </button>
                 )}
                 {Array.from(tags)
@@ -1137,14 +1138,14 @@ export function Marks({
             )}
           {scope !== 'all' && !journal && (
             <div className="nb-current">
-              <button type="button" onClick={() => choose('all')} aria-label="清除笔记筛选">
+              <button type="button" onClick={() => choose('all')} aria-label={uiText('清除笔记筛选')}>
                 <span className="cut">{scopeName(scope)}</span>
                 <X size={16} />
               </button>
             </div>
           )}
           {trash && !(journal && (!source.length || selection)) && (
-            <p className="nb-caption">记录会恢复到原笔记本。移除原书也会清除相关记录。</p>
+            <p className="nb-caption">{uiText('记录会恢复到原笔记本。移除原书也会清除相关记录。')}</p>
           )}
           {network && editNote && (
             <NoteNetwork books={library} open={open} edit={editNote} close={() => explore(false)} />
@@ -1183,7 +1184,7 @@ export function Marks({
           )}
           {error && (
             <p role="alert" className="error">
-              {error}
+              {uiText(error)}
             </p>
           )}
           {reviewing && (
@@ -1213,7 +1214,7 @@ export function Marks({
             <>
               <header className="mk-section-head">
                 <h3 className="cut">
-                  {filter ? filters[filter] : scope === 'all' ? '笔记' : scopeName(scope)}
+                  {filter ? filters[filter] : scope === 'all' ? uiText('笔记') : scopeName(scope)}
                 </h3>
                 {!android && controls}
               </header>
@@ -1221,33 +1222,33 @@ export function Marks({
                 <ListFilter size={42} strokeWidth={1.4} />
                 <h3>
                   {term || tag
-                    ? '没有找到匹配的记录'
+                    ? uiText('没有找到匹配的记录')
                     : filter
-                      ? '还没有' + filters[filter]
+                      ? uiText('还没有') + filters[filter]
                       : scope === 'task'
-                        ? '没有未完成的待办'
+                        ? uiText('没有未完成的待办')
                         : scope === 'pin'
-                          ? '还没有置顶的笔记'
+                          ? uiText('还没有置顶的笔记')
                           : scope === 'photo'
-                            ? '还没有图片笔记'
+                            ? uiText('还没有图片笔记')
                             : scope === 'pen'
-                              ? '还没有手写笔记'
-                              : '还没有笔记'}
+                              ? uiText('还没有手写笔记')
+                              : uiText('还没有笔记')}
                 </h3>
                 <p>
                   {!all.length && removed.length
-                    ? '在「最近删除」中可以恢复记录。'
+                    ? uiText('在「最近删除」中可以恢复记录。')
                     : scope === 'task' && !term && !filter
-                      ? '写笔记时点清单图标添加待办，完成后可在这里直接勾选。'
+                      ? uiText('写笔记时点清单图标添加待办，完成后可在这里直接勾选。')
                       : term || tag || filter
-                        ? '换一个关键词，或清除当前筛选。'
+                        ? uiText('换一个关键词，或清除当前筛选。')
                         : scope === 'pen'
-                          ? '打开手写笔记，写下第一笔。'
+                          ? uiText('打开手写笔记，写下第一笔。')
                           : scope === 'pin'
-                            ? '在笔记的更多菜单里选择置顶。'
+                            ? uiText('在笔记的更多菜单里选择置顶。')
                             : scope === 'photo'
-                              ? '在编辑工具栏点图片图标，插入第一张照片。'
-                              : '在书里选中一段文字，轻点「记笔记」。'}
+                              ? uiText('在编辑工具栏点图片图标，插入第一张照片。')
+                              : uiText('在书里选中一段文字，轻点「记笔记」。')}
                 </p>
                 {compact && (term || tag || filter || scope !== 'all') && (
                   <button
@@ -1258,7 +1259,7 @@ export function Marks({
                       choose('all')
                     }}
                   >
-                    查看全部记录
+                    {uiText('查看全部记录')}
                   </button>
                 )}
               </div>
@@ -1330,7 +1331,7 @@ export function Marks({
           ))}
           {hasMore && (
             <button ref={nextPage} className="nt-next" onClick={() => setVisible(visible + 28)}>
-              显示更多 · 还剩 {entries.length - visible} 条
+              {uiText('显示更多 · 还剩')} {entries.length - visible} {uiText('条')}
             </button>
           )}
         </div>

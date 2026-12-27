@@ -4,6 +4,7 @@ import { existsSync, mkdirSync } from 'node:fs'
 mkdirSync('.verify', { recursive: true })
 const browser = await chromium.launch(process.platform === 'win32' ? { channel: 'msedge' } : {})
 const page = await browser.newPage({
+  locale: 'zh-CN',
   viewport: { width: 375, height: 812 },
   isMobile: true,
   hasTouch: true,

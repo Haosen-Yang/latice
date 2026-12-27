@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   ChevronRight,
@@ -93,14 +94,14 @@ export function InkNavigator({
   const safe = Math.max(Math.abs(pointer.x), Math.abs(pointer.y)) <= 500000
   return (
     <div onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
-      <Drawer kind="ink-navigation" title={frame ? '画布导航' : '本页对象'} close={close}>
+      <Drawer kind="ink-navigation" title={frame ? uiText('画布导航') : uiText('本页对象')} close={close}>
         <div className="jn-navigation">
           {frame && (
             <>
               <div className="jn-map">
                 <canvas
                   ref={map}
-                  aria-label="画布缩略图"
+                  aria-label={uiText('画布缩略图')}
                   width={760}
                   height={380}
                   onPointerDown={(e) => {
@@ -121,17 +122,17 @@ export function InkNavigator({
                 />
               </div>
               <div className="jn-row">
-                <small>拖动缩略图选位置</small>
+                <small>{uiText('拖动缩略图选位置')}</small>
                 <button type="button" onClick={() => locate([], pointer)}>
-                  前往此处
+                  {uiText('前往此处')}
                 </button>
               </div>
               <div className="jn-tab">
                 <button type="button" aria-pressed={saved} onClick={() => tab(true)}>
-                  定位点
+                  {uiText('定位点')}
                 </button>
                 <button type="button" aria-pressed={!saved} onClick={() => tab(false)}>
-                  对象 · {list.length}
+                  {uiText('对象 ·')} {list.length}
                 </button>
               </div>
             </>
@@ -141,24 +142,24 @@ export function InkNavigator({
               <div className="jn-row">
                 <MapPin size={18} />
                 <input
-                  aria-label="定位点名称"
+                  aria-label={uiText('定位点名称')}
                   maxLength={36}
                   value={text}
                   onChange={(e) => rename(e.target.value)}
-                  placeholder="给当前位置取名"
+                  placeholder={uiText('给当前位置取名')}
                 />
                 <button
                   type="button"
                   disabled={!name || !safe || views.length >= 24 || views.some((item) => item.name === name)}
                   onClick={() => update([...views, { ...pointer, name }])}
                 >
-                  保存
+                  {uiText('保存')}
                 </button>
               </div>
-              {views.length === 0 && <p>把常用位置存下来，下次打开就能直接跳到这里。</p>}
-              {views.length >= 24 && <p>本页最多保存 24 个定位点。</p>}
-              {!safe && <p>请先回到笔迹附近再保存定位点。</p>}
-              {views.some((item) => item.name === name) && <p>请换个名称，定位点已存在。</p>}
+              {views.length === 0 && <p>{uiText('把常用位置存下来，下次打开就能直接跳到这里。')}</p>}
+              {views.length >= 24 && <p>{uiText('本页最多保存 24 个定位点。')}</p>}
+              {!safe && <p>{uiText('请先回到笔迹附近再保存定位点。')}</p>}
+              {views.some((item) => item.name === name) && <p>{uiText('请换个名称，定位点已存在。')}</p>}
               {views.map((slot, i) => (
                 <div className="jn-row" key={i}>
                   <button type="button" className="jn-link" onClick={() => locate([], slot)}>
@@ -167,7 +168,7 @@ export function InkNavigator({
                   </button>
                   <button
                     type="button"
-                    aria-label={'移除定位点 ' + slot.name}
+                    aria-label={uiText('移除定位点 ') + slot.name}
                     onClick={() => update(views.filter((_, j) => j !== i))}
                   >
                     <MinusCircle size={18} />
@@ -181,8 +182,8 @@ export function InkNavigator({
                 <Search size={17} />
                 <input
                   type="search"
-                  aria-label="查找画布对象"
-                  placeholder="搜索文字、组合或图层"
+                  aria-label={uiText('查找画布对象')}
+                  placeholder={uiText('搜索文字、组合或图层')}
                   value={query}
                   onChange={(e) => {
                     search(e.target.value)
@@ -190,7 +191,7 @@ export function InkNavigator({
                   }}
                 />
               </label>
-              {!filtered.length && <p>{query ? '没有匹配的对象。' : '本页还没有笔迹。'}</p>}
+              {!filtered.length && <p>{query ? uiText('没有匹配的对象。') : uiText('本页还没有笔迹。')}</p>}
               {filtered.slice(0, limit).map(({ strokes, label, layer, locked }, i) => {
                 const s = strokes[0]
                 const Glyph = strokes.length > 1 ? Group : s.text ? Type : s.marker ? Highlighter : PenLine
@@ -209,7 +210,7 @@ export function InkNavigator({
                       {label}
                       <small>
                         {layer}
-                        {locked ? ' · 已锁定' : ''}
+                        {locked ? uiText(' · 已锁定') : ''}
                       </small>
                     </span>
                     {locked ? <LockKeyhole size={16} /> : <ChevronRight size={16} />}
@@ -218,7 +219,7 @@ export function InkNavigator({
               })}
               {limit < filtered.length && (
                 <button type="button" onClick={() => more(limit + 80)}>
-                  显示更多对象
+                  {uiText('显示更多对象')}
                 </button>
               )}
             </>

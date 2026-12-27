@@ -10,7 +10,7 @@ try {
   for (const kit of [webkit, chromium]) {
     const b = await kit.launch(kit === chromium && process.platform === 'win32' ? { channel: 'msedge' } : {})
     try {
-      const page = await b.newPage({ ...devices['iPhone 15 Pro'], deviceScaleFactor: 1 })
+      const page = await b.newPage({ ...devices['iPhone 15 Pro'], locale: 'zh-CN', deviceScaleFactor: 1 })
       page.setDefaultTimeout(14500)
       await page.addInitScript(() => {
         window.moves = []

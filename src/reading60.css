@@ -277,7 +277,7 @@
 .reader .read-ink-tools button[aria-pressed='true'] {
   background: var(--phone-fill);
 }
-.reader .read-ink-tools button[aria-label='保存原页手写'] {
+.reader .read-ink-tools button[data-ui-label='保存原页手写'] {
   color: var(--phone-paper);
   background: var(--fg);
 }

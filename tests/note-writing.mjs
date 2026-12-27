@@ -1,7 +1,7 @@
 import { chromium } from 'playwright'
 import { strict as assert } from 'node:assert'
 const browser = await chromium.launch(process.platform === 'win32' ? { channel: 'msedge' } : {})
-const page = await browser.newPage({ viewport: { width: 1280, height: 750 } })
+const page = await browser.newPage({ locale: 'zh-CN', viewport: { width: 1280, height: 750 } })
 page.setDefaultTimeout(25000)
 const errors = []
 page.on('pageerror', (e) => errors.push(e))

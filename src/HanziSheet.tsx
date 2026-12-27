@@ -1,3 +1,4 @@
+import { uiText } from './i18n'
 import { useEffect, useRef, useState } from 'react'
 import { around, type Word, type WordResult } from './word-lookup'
 import { ArrowRightLeft, ChevronRight, Copy, NotebookPen, Search } from 'lucide-react'
@@ -13,7 +14,7 @@ function Senses({ word }: { word: Word }) {
       <p>{word.senses[0]}</p>
       {word.senses.length > 1 && (
         <details key={word.term}>
-          <summary>另有 {word.senses.length - 1} 个义项</summary>
+          <summary>{uiText('另有')} {word.senses.length - 1} {uiText('个义项')}</summary>
           {word.senses.slice(1).map((line, i) => (
             <p key={i}>
               {i + 2}. {line}
@@ -21,7 +22,7 @@ function Senses({ word }: { word: Word }) {
           ))}
         </details>
       )}
-      <small>维基词典 · {word.head}</small>
+      <small>{uiText('维基词典 ·')} {word.head}</small>
     </div>
   )
 }
@@ -200,10 +201,10 @@ export default function HanziSheet({
     }
   }
   return (
-    <Drawer title="离线查字" kind="dictionary" close={close} short>
+    <Drawer title={uiText('离线查字')} kind="dictionary" close={close} short>
       <section className="han-sheet">
         {list.length > 1 && (
-          <div className="han-strip" role="group" aria-label="选择单字">
+          <div className="han-strip" role="group" aria-label={uiText('选择单字')}>
             {list.map((g) => (
               <button type="button" key={g} aria-pressed={target === g} onClick={() => select(g)}>
                 {g}
@@ -212,39 +213,39 @@ export default function HanziSheet({
           </div>
         )}
         {!target ? (
-          <p>选文中没有汉字</p>
+          <p>{uiText('选文中没有汉字')}</p>
         ) : fail ? (
-          <button onClick={() => retry((n) => n + 1)}>字表读取失败，轻点重试</button>
+          <button onClick={() => retry((n) => n + 1)}>{uiText('字表读取失败，轻点重试')}</button>
         ) : !data ? (
           <div className="han-line" role="status">
-            正在查字…
+            {uiText('正在查字…')}
           </div>
         ) : (
           <>
             {word && (
-              <section className="han-word" aria-label="词组释义">
+              <section className="han-word" aria-label={uiText('词组释义')}>
                 <div className="word-heading">
                   <div>
                     <strong lang="zh-CN">{word.term}</strong>
                     {word.sounds.length > 0 && (
                       <div>
                         {word.sounds.join(' / ')}
-                        {word.inferred && <small> · 推读</small>}
+                        {word.inferred && <small> {uiText('· 推读')}</small>}
                       </div>
                     )}
                   </div>
-                  <button aria-label="记入生词笔记" onClick={() => void remember(word)} disabled={busy}>
+                  <button aria-label={uiText('记入生词笔记')} onClick={() => void remember(word)} disabled={busy}>
                     <NotebookPen size={20} />
                   </button>
                 </div>
                 <Senses word={word} />
-                {!word.senses.length && <small>词典暂无释义，可查看下方单字。</small>}
+                {!word.senses.length && <small>{uiText('词典暂无释义，可查看下方单字。')}</small>}
               </section>
             )}
             <div className="han-line">
               <strong lang="zh-CN">{target}</strong>
               <div>
-                <b>{data.sound || '暂缺可靠读音'}</b>
+                <b>{data.sound || uiText('暂缺可靠读音')}</b>
                 <small>
                   {[
                     data.radical && data.radical + '部',
@@ -255,7 +256,7 @@ export default function HanziSheet({
                     .join(' · ')}
                 </small>
               </div>
-              <button aria-label="记入生字笔记" onClick={() => void remember()} disabled={busy}>
+              <button aria-label={uiText('记入生字笔记')} onClick={() => void remember()} disabled={busy}>
                 <NotebookPen size={20} />
               </button>
             </div>
@@ -272,11 +273,11 @@ export default function HanziSheet({
               </p>
             )}
             {!old && !gloss && !data.definition && !single?.senses.length && words?.target === target && (
-              <p className="han-translation">暂无释义，可查本书中的用法。</p>
+              <p className="han-translation">{uiText('暂无释义，可查本书中的用法。')}</p>
             )}
             {data.fanqie && !data.sound && (
               <p>
-                反切　
+                {uiText('反切')}　
                 {data.fanqie
                   .split(' ')
                   .map((f) => f + '切')
@@ -285,9 +286,9 @@ export default function HanziSheet({
             )}
             {data.forms.length > 0 && (
               <div className="han-forms">
-                <small>相关字形</small>
+                <small>{uiText('相关字形')}</small>
                 {data.forms.map((g) => (
-                  <button key={g} aria-label={'查看' + g} onClick={() => select(g)}>
+                  <button key={g} aria-label={uiText('查看') + g} onClick={() => select(g)}>
                     {g}
                   </button>
                 ))}
@@ -296,7 +297,7 @@ export default function HanziSheet({
           </>
         )}
         {words?.target === target && words.partial && (
-          <small role="status">词组查询暂不可用，仍可查单字。</small>
+          <small role="status">{uiText('词组查询暂不可用，仍可查单字。')}</small>
         )}
         <div className="han-versions">
           <ArrowRightLeft size={17} />
@@ -305,11 +306,11 @@ export default function HanziSheet({
               {['原文', '简体', '繁体'][i]}
             </button>
           ))}
-          <button aria-label="复制转换结果" disabled={!variants[version]} onClick={() => void copy()}>
+          <button aria-label={uiText('复制转换结果')} disabled={!variants[version]} onClick={() => void copy()}>
             <Copy size={17} />
           </button>
         </div>
-        <blockquote>{!variants[version] ? '转换中…' : variants[version]}</blockquote>
+        <blockquote>{!variants[version] ? uiText('转换中…') : variants[version]}</blockquote>
         <div className="han-examples">
           {word && (
             <button
@@ -317,13 +318,13 @@ export default function HanziSheet({
               onClick={() => search(query === word.term ? '' : word.term)}
             >
               <Search size={17} />
-              <span>在本书中查「{word.term}」</span>
+              <span>{uiText('在本书中查「')}{word.term}」</span>
               <ChevronRight size={16} />
             </button>
           )}
           <button aria-expanded={query === target} onClick={() => search(query === target ? '' : target)}>
             <Search size={17} />
-            <span>在本书中查「{target}」</span>
+            <span>{uiText('在本书中查「')}{target}」</span>
             <ChevronRight size={16} />
           </button>
           {query &&
@@ -331,10 +332,10 @@ export default function HanziSheet({
               <>
                 <small>
                   {examples.length === 30
-                    ? '显示前 30 处'
+                    ? uiText('显示前 30 处')
                     : examples.length
-                      ? '找到 ' + examples.length + ' 处'
-                      : '本书没有匹配的文字'}
+                      ? uiText('找到 ') + examples.length + uiText(' 处')
+                      : uiText('本书没有匹配的文字')}
                 </small>
                 {examples.map((hit, i) => (
                   <button key={i} className="han-hit" onClick={() => jump(hit)}>
@@ -348,29 +349,25 @@ export default function HanziSheet({
                 ))}
               </>
             ) : (
-              <small role="status">正在搜索…</small>
+              <small role="status">{uiText('正在搜索…')}</small>
             ))}
         </div>
         <span role="status" ref={status}>
-          {message}
+          {uiText(message)}
         </span>
         <details>
-          <summary>字表与用法</summary>
+          <summary>{uiText('字表与用法')}</summary>
           <p>
-            优先查询选中的词，选单字可联查原文中的词组。词组读音取自 phrase-pinyin-data。标有「推读」的读音由
-            pinyin-pro 推断，古音、人名与地名可能不同。
+            {uiText('优先查询选中的词，选单字可联查原文中的词组。词组读音取自 phrase-pinyin-data。标有「推读」的读音由 pinyin-pro 推断，古音、人名与地名可能不同。')}
           </p>
           <p>
-            中文词义来自中文维基词典贡献者，经 Wiktextract 和 koreader-dicts 整理，并转换为简体。词义沿用 CC
-            BY-SA 4.0 许可，详见「关于 latice」。
+            {uiText('中文词义来自中文维基词典贡献者，经 Wiktextract 和 koreader-dicts 整理，并转换为简体。词义沿用 CC BY-SA 4.0 许可，详见「关于 latice」。')}
           </p>
           <p>
-            读音来自 Unicode Unihan 17.0 和 pinyin-data
-            0.16.2。多音字请结合原文判断。部首和笔画采用字表首列数据，异体写法可能不同。
+            {uiText('读音来自 Unicode Unihan 17.0 和 pinyin-data 0.16.2。多音字请结合原文判断。部首和笔画采用字表首列数据，异体写法可能不同。')}
           </p>
           <p>
-            古义摘自许慎《说文解字》，电子资料由 shuowenjiezi/shuowen 项目整理。英文释义来自
-            Unihan。简繁转换使用 OpenCC-JS，仅转换所选文字，不修改原书或标记。
+            {uiText('古义摘自许慎《说文解字》，电子资料由 shuowenjiezi/shuowen 项目整理。英文释义来自 Unihan。简繁转换使用 OpenCC-JS，仅转换所选文字，不修改原书或标记。')}
           </p>
         </details>
       </section>

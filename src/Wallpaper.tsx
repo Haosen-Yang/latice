@@ -1,3 +1,4 @@
+import { uiText } from './i18n'
 import { openDB } from 'idb'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { ChevronRight, ImagePlus, Trash2, RotateCcw } from 'lucide-react'
@@ -114,13 +115,13 @@ export function WallpaperPicker({
     }
   }
   return (
-    <section className="wallpaper-settings" aria-label="书架与笔记背景" aria-busy={pending}>
+    <section className="wallpaper-settings" aria-label={uiText('书架与笔记背景')} aria-busy={pending}>
       <input
         ref={input}
         type="file"
         accept="image/jpeg,image/png,image/webp"
         hidden
-        aria-label="选择界面背景图片"
+        aria-label={uiText('选择界面背景图片')}
         onChange={(e) => {
           const file = e.target.files?.[0]
           e.target.value = ''
@@ -129,10 +130,10 @@ export function WallpaperPicker({
       />
       <button className="wallpaper-row" disabled={pending} onClick={() => input.current?.click()}>
         <ImagePlus />
-        界面背景<span>{pending ? '处理中…' : design.wallpaper ? '更换图片' : '从相册选择'}</span>
+        {uiText('界面背景')}<span>{pending ? uiText('处理中…') : design.wallpaper ? uiText('更换图片') : uiText('从相册选择')}</span>
         <ChevronRight />
       </button>
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{uiText(error)}</p>}
       {!!design.wallpaper && (
         <>
           {source && (
@@ -140,7 +141,7 @@ export function WallpaperPicker({
               <div
                 className="wallpaper-preview"
                 style={settings(design)}
-                aria-label="书架背景预览"
+                aria-label={uiText('书架背景预览')}
                 onPointerDown={(e) => {
                   if (e.isPrimary && e.button === 0) {
                     e.currentTarget.setPointerCapture(e.pointerId)
@@ -159,8 +160,8 @@ export function WallpaperPicker({
               >
                 <img src={source} alt="" />
                 <div>
-                  <strong>书库</strong>
-                  <span>{books.length} 本书</span>
+                  <strong>{uiText('书库')}</strong>
+                  <span>{books.length} {uiText('本书')}</span>
                 </div>
                 {books.slice(0, 2).map((b) => (
                   <Cover key={b.id} book={b} variant={variant} />
@@ -174,9 +175,9 @@ export function WallpaperPicker({
                 ] as const
               ).map(([key, label, min, max, unit]) => (
                 <label className="wallpaper-range" key={key}>
-                  {label}
+                  {uiText(label)}
                   <input
-                    aria-label={'背景' + label}
+                    aria-label={uiText('背景') + uiText(label)}
                     type="range"
                     min={min}
                     style={
@@ -207,16 +208,16 @@ export function WallpaperPicker({
               onClick={() => patch({ wallpaperFocus: 50, wallpaperBlur: 0, wallpaperOpacity: 22 })}
             >
               <RotateCcw />
-              还原调整
+              {uiText('还原调整')}
             </button>
             <button className="wallpaper-remove" disabled={pending} onClick={() => choose()}>
               <Trash2 />
-              移除背景图片
+              {uiText('移除背景图片')}
             </button>
           </div>
         </>
       )}
-      <p className="hint">{design.wallpaper ? '左右拖动预览图调整取景。' : '用于首页、书库和笔记。'}</p>
+      <p className="hint">{design.wallpaper ? uiText('左右拖动预览图调整取景。') : uiText('用于首页、书库和笔记。')}</p>
     </section>
   )
 }

@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { PdfBook } from './index'
 import type { ReadingPage } from './reading-order'
@@ -115,8 +116,8 @@ export function Reflow({
             restore(!original)
           }}
         >
-          {original ? '按原始顺序阅读' : (data.columns === 2 ? '双栏' : '三栏') + ' · 先左后右'}
-          <span>{original ? '切换到分栏顺序' : '使用原顺序'}</span>
+          {original ? uiText('按原始顺序阅读') : (data.columns === 2 ? uiText('双栏') : uiText('三栏')) + uiText(' · 先左后右')}
+          <span>{original ? uiText('切换到分栏顺序') : uiText('使用原顺序')}</span>
         </button>
       )}
       {lines?.length ? (
@@ -127,14 +128,14 @@ export function Reflow({
         </div>
       ) : lines || failed ? (
         <div className="pdf-reflow-empty">
-          <p>{failed ? '本页文字层读取失败' : '本页没有文字层'}</p>
+          <p>{failed ? uiText('本页文字层读取失败') : uiText('本页没有文字层')}</p>
           <button
             onClick={(e) => {
               e.stopPropagation()
               window.dispatchEvent(new Event('latice-pdf-ocr'))
             }}
           >
-            离线识别本页文字
+            {uiText('离线识别本页文字')}
           </button>
           <button
             onClick={(e) => {
@@ -142,11 +143,11 @@ export function Reflow({
               window.dispatchEvent(new Event('latice-pdf-layout'))
             }}
           >
-            更改版式
+            {uiText('更改版式')}
           </button>
         </div>
       ) : (
-        <p role="status">正在提取文字…</p>
+        <p role="status">{uiText('正在提取文字…')}</p>
       )}
     </div>
   )

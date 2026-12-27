@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { useEffect, useRef, useState, type ReactNode, type CSSProperties } from 'react'
 import { FolderInput, Pin, PinOff, Trash2 } from 'lucide-react'
 
@@ -133,7 +134,7 @@ export function SwipeNote({ children, enabled, pinned, pin, choose }: Props) {
           }}
         >
           {pinned ? <PinOff /> : <Pin />}
-          {pinned ? '取消置顶' : '置顶'}
+          {pinned ? uiText('取消置顶') : uiText('置顶')}
         </button>
         <button
           tabIndex={open ? 0 : -1}
@@ -143,7 +144,7 @@ export function SwipeNote({ children, enabled, pinned, pin, choose }: Props) {
           }}
         >
           <FolderInput />
-          移动
+          {uiText('移动')}
         </button>
         <button
           tabIndex={open ? 0 : -1}
@@ -153,7 +154,7 @@ export function SwipeNote({ children, enabled, pinned, pin, choose }: Props) {
           }}
         >
           <Trash2 />
-          删除
+          {uiText('删除')}
         </button>
       </div>
     </div>

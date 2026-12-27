@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { useRef, type PointerEvent } from 'react'
 import { MoveDiagonal2 } from 'lucide-react'
 
@@ -28,8 +29,8 @@ export function WidthGrip({
       type="button"
       disabled={disabled}
       className="en-width"
-      aria-label={'缩放图片 ' + (index + 1)}
-      title="左右拖动缩放，轻点切换宽度"
+      aria-label={uiText('缩放图片 ') + (index + 1)}
+      title={uiText('左右拖动缩放，轻点切换宽度')}
       onPointerDown={(e) => {
         if (pointer.current || e.button !== 0) return
         e.preventDefault()

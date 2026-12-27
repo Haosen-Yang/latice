@@ -35,7 +35,7 @@
 .mobile-ink .mi-grab > button:last-child {
   justify-self: end;
 }
-.mobile-ink .mi-grab button[aria-label='拖动工具栏'] {
+.mobile-ink .mi-grab button[data-ui-label='拖动工具栏'] {
   width: 100%;
   touch-action: none;
   cursor: grab;

@@ -45,6 +45,7 @@ const types = {
 const browser = await chromium.launch(process.platform === 'win32' ? { channel: 'msedge' } : {})
 const context = await browser.newContext({
   ...devices['Pixel 7'],
+  locale: 'zh-CN',
   viewport: { width: 360, height: 800 },
   reducedMotion: 'reduce',
 })

@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Check, X, SlidersHorizontal, Trash2 } from 'lucide-react'
 import { drawPaper, templates, tints, portraitHeight, validGuide, type PaperGuide } from './paper'
@@ -104,7 +105,7 @@ export function PaperPicker({
   return (
     <dialog
       className="paper-chooser"
-      aria-label="选择纸张"
+      aria-label={uiText('选择纸张')}
       ref={ref}
       onClick={(e) => {
         if (e.target === e.currentTarget) custom ? cancelEdit() : close()
@@ -121,16 +122,16 @@ export function PaperPicker({
           <button
             type="button"
             className="phone-bubble"
-            aria-label="取消"
+            aria-label={uiText('取消')}
             onClick={() => (custom ? cancelEdit() : close())}
           >
             <X />
           </button>
-          <strong>{custom ? '自定义模板' : '纸张'}</strong>
+          <strong>{custom ? uiText('自定义模板') : uiText('纸张')}</strong>
           <button
             type="button"
             className="phone-bubble solid"
-            aria-label="完成"
+            aria-label={uiText('完成')}
             onClick={() => apply(paper, tint, guide)}
           >
             <Check />
@@ -141,7 +142,7 @@ export function PaperPicker({
             <div className="mi-guide-preview">
               <PaperLayer paper={pattern} tint={tint} height={470} guide={sample} />
             </div>
-            <div className="mi-guide-kinds" role="group" aria-label="模板版式">
+            <div className="mi-guide-kinds" role="group" aria-label={uiText('模板版式')}>
               {templates.slice(0, 4).map((label, id) => (
                 <button
                   type="button"
@@ -149,15 +150,15 @@ export function PaperPicker({
                   aria-pressed={id === pattern}
                   onClick={() => choose({ paper: id, tint, guide: sample })}
                 >
-                  {label}
+                  {uiText(label)}
                 </button>
               ))}
             </div>
             <label>
-              纸张颜色
+              {uiText('纸张颜色')}
               <input
                 type="color"
-                aria-label="纸张颜色"
+                aria-label={uiText('纸张颜色')}
                 value={sample.fill}
                 onChange={(e) => setGuide({ fill: e.target.value })}
               />
@@ -165,19 +166,19 @@ export function PaperPicker({
             {pattern !== 0 && (
               <>
                 <label>
-                  格线颜色
+                  {uiText('格线颜色')}
                   <input
                     type="color"
-                    aria-label="格线颜色"
+                    aria-label={uiText('格线颜色')}
                     value={sample.rule}
                     onChange={(e) => setGuide({ rule: e.target.value })}
                   />
                 </label>
                 <label>
-                  格线间距
+                  {uiText('格线间距')}
                   <input
                     type="range"
-                    aria-label="格线间距"
+                    aria-label={uiText('格线间距')}
                     min={24}
                     max={120}
                     step={2}
@@ -188,10 +189,10 @@ export function PaperPicker({
                   <output>{sample.spacing}</output>
                 </label>
                 <label>
-                  格线深浅
+                  {uiText('格线深浅')}
                   <input
                     type="range"
-                    aria-label="格线深浅"
+                    aria-label={uiText('格线深浅')}
                     min={5}
                     max={80}
                     value={sample.strength}
@@ -203,9 +204,9 @@ export function PaperPicker({
               </>
             )}
             <button className="mi-template-save" type="button" onClick={saveTemplate}>
-              存为我的模板
+              {uiText('存为我的模板')}
             </button>
-            <p>点右上角直接应用。保存的模板可在其他笔记里复用，最多保留最近 12 款。</p>
+            <p>{uiText('点右上角直接应用。保存的模板可在其他笔记里复用，最多保留最近 12 款。')}</p>
           </div>
         ) : (
           <>
@@ -220,12 +221,12 @@ export function PaperPicker({
               }}
             >
               <SlidersHorizontal size={18} />
-              自定义模板
+              {uiText('自定义模板')}
             </button>
             {!!saved.length && (
               <>
                 <div className="jp-label">
-                  <strong>我的模板</strong>
+                  <strong>{uiText('我的模板')}</strong>
                   <span>{saved.length}</span>
                 </div>
                 <div className="mi-template-list">
@@ -233,7 +234,7 @@ export function PaperPicker({
                     <div key={i}>
                       <button
                         type="button"
-                        aria-label={'使用模板 ' + (i + 1)}
+                        aria-label={uiText('使用模板 ') + (i + 1)}
                         aria-pressed={paper === s.paper && JSON.stringify(s.guide) === JSON.stringify(guide)}
                         onClick={() => choose(s)}
                       >
@@ -241,7 +242,7 @@ export function PaperPicker({
                       </button>
                       <button
                         type="button"
-                        aria-label={'移除模板 ' + (i + 1)}
+                        aria-label={uiText('移除模板 ') + (i + 1)}
                         onClick={() => update(saved.filter((item) => item !== s))}
                       >
                         <Trash2 size={15} />
@@ -252,8 +253,8 @@ export function PaperPicker({
               </>
             )}
             <div className="jp-label">
-              <strong>底色</strong>
-              <span>{tints[tintIndex]?.[0] ?? '自定'}</span>
+              <strong>{uiText('底色')}</strong>
+              <span>{tints[tintIndex]?.[0] ?? uiText('自定')}</span>
             </div>
             <div className="paper-tints">
               {tints.map(([name, fill], i) => (
@@ -271,9 +272,9 @@ export function PaperPicker({
               ))}
             </div>
             <div className="jp-label">
-              <strong>版式</strong>
+              <strong>{uiText('版式')}</strong>
               <span>
-                {guide ? '自定 · ' : ''}
+                {guide ? uiText('自定 · ') : ''}
                 {templates[paper]}
               </span>
             </div>
@@ -297,7 +298,7 @@ export function PaperPicker({
                 </button>
               ))}
             </div>
-            <p>只更换当前页。新建纸张会沿用这次的选择。</p>
+            <p>{uiText('只更换当前页。新建纸张会沿用这次的选择。')}</p>
           </>
         )}
       </div>

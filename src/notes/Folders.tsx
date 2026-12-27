@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import {
@@ -66,8 +67,8 @@ export function FolderPicker(props: Picker) {
     <>
       <button
         type="button"
-        title={props.value || '选择笔记本'}
-        aria-label="选择笔记本"
+        title={props.value || uiText('选择笔记本')}
+        aria-label={uiText('选择笔记本')}
         aria-haspopup="dialog"
         aria-pressed={!!props.value}
         onClick={() => show(true)}
@@ -88,7 +89,7 @@ export function FolderSheet({ books, value, change, close }: Picker & { close: (
     close()
   }
   return panel(
-    <Drawer title="选择笔记本" short kind="note-folders" close={close}>
+    <Drawer title={uiText('选择笔记本')} short kind="note-folders" close={close}>
       <form
         className="nb-create"
         onSubmit={(e) => {
@@ -98,26 +99,26 @@ export function FolderSheet({ books, value, change, close }: Picker & { close: (
       >
         <FolderPlus size={21} />
         <input
-          aria-label="新笔记本名称"
-          placeholder="新建笔记本"
+          aria-label={uiText('新笔记本名称')}
+          placeholder={uiText('新建笔记本')}
           maxLength={40}
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
         <button type="submit" disabled={!validName(name.trim())}>
-          使用
+          {uiText('使用')}
         </button>
       </form>
       <div className="nb-rows">
         {[['', 0] as [string, number], ...rows].map(([n]) => (
           <button type="button" key={n} onClick={() => pick(n)}>
             {n ? <Folder /> : <Inbox />}
-            <span className="cut">{n || '未归类'}</span>
+            <span className="cut">{n || uiText('未归类')}</span>
             {n === (value || '') && <Check />}
           </button>
         ))}
       </div>
-      <p className="nb-caption">用 / 创建子笔记本，如“读书/古籍”。移动会保留原文位置。</p>
+      <p className="nb-caption">{uiText('用 / 创建子笔记本，如“读书/古籍”。移动会保留原文位置。')}</p>
     </Drawer>,
   )
 }
@@ -161,10 +162,11 @@ export const smart = [
   ['trash', '最近删除', Trash2],
 ] as const
 export function scopeName(scope: Scope) {
-  if (scope === 'linked') return '有关联'
-  if (scope === 'recent') return '近七天编辑'
+  if (scope === 'linked') return uiText('有关联')
+  if (scope === 'recent') return uiText('近七天编辑')
   if (scope.startsWith('rule:')) return scope.slice(5)
-  return smart.find(([id]) => scope === id)?.[1] || scope.slice(7) || '未归类'
+  if (scope.startsWith('folder:')) return scope.slice(7) || uiText('未归类')
+  return uiText(smart.find(([id]) => scope === id)?.[1] || '未归类')
 }
 export function FolderNav({
   scope,
@@ -203,37 +205,37 @@ export function FolderNav({
         {smart.map(([id, label, Icon]) =>
           id === 'trash' && !removed
             ? null
-            : row(id, label, id === 'trash' ? removed : all.filter((e) => inScope(e.mark, id)).length, Icon),
+            : row(id, uiText(label), id === 'trash' ? removed : all.filter((e) => inScope(e.mark, id)).length, Icon),
         )}
       </div>
-      {!!all.length && <h4>笔记本</h4>}
+      {!!all.length && <h4>{uiText('笔记本')}</h4>}
       <div className="nb-rows">
         {names(books).map(([name, count]) =>
-          row(`folder:${name}`, name || '未归类', count, name ? Folder : Inbox),
+          row(`folder:${name}`, name || uiText('未归类'), count, name ? Folder : Inbox),
         )}
       </div>
-      <p className="nb-caption">写笔记时轻点文件夹图标，或多选后一起移动。</p>
+      <p className="nb-caption">{uiText('写笔记时轻点文件夹图标，或多选后一起移动。')}</p>
     </>
   )
   return (
     <>
-      <nav className="nb-side" aria-label="笔记本与筛选">
+      <nav className="nb-side" aria-label={uiText('笔记本与筛选')}>
         {list}
       </nav>
       <button
         className="nb-browse"
         type="button"
-        aria-label="笔记本与筛选"
+        aria-label={uiText('笔记本与筛选')}
         aria-haspopup="dialog"
         onClick={() => show(true)}
       >
         <Folder size={19} />
-        <span className="cut">{scope === 'all' ? '笔记本与筛选' : scopeName(scope)}</span>
+        <span className="cut">{scope === 'all' ? uiText('笔记本与筛选') : scopeName(scope)}</span>
         <ChevronDown size={14} />
       </button>
       {shown &&
         panel(
-          <Drawer kind="note-folders" short title="笔记本与筛选" close={() => show(false)}>
+          <Drawer kind="note-folders" short title={uiText('笔记本与筛选')} close={() => show(false)}>
             {list}
           </Drawer>,
         )}
@@ -265,40 +267,40 @@ export function Batch({
     ? chosen[0]?.mark.folder
     : undefined
   return (
-    <div className="nb-batch" role="group" aria-label="整理所选记录">
-      {!share && <span>已选 {chosen.length} 条</span>}
+    <div className="nb-batch" role="group" aria-label={uiText('整理所选记录')}>
+      {!share && <span>{uiText('已选')} {chosen.length} {uiText('条')}</span>}
       {!trash && share && (
         <button disabled={disabled} onClick={share}>
           <Share />
-          导出
+          {uiText('导出')}
         </button>
       )}
       {!trash && share && (
         <button disabled={disabled || !review} onClick={review}>
           <Layers />
-          复习
+          {uiText('复习')}
         </button>
       )}
       {trash ? (
         <button disabled={disabled} onClick={() => run({ kind: 'restore' })}>
           <RotateCcw />
-          恢复
+          {uiText('恢复')}
         </button>
       ) : (
         <>
           <button disabled={disabled} onClick={() => setMode('move')}>
             <FolderInput />
-            移动
+            {uiText('移动')}
           </button>
           <button disabled={disabled} onClick={() => run({ kind: 'pin', pinned: !pinned })}>
             {pinned ? <PinOff /> : <Pin />}
-            {pinned ? '取消置顶' : '置顶'}
+            {pinned ? uiText('取消置顶') : uiText('置顶')}
           </button>
         </>
       )}
       <button className="nb-warning" disabled={disabled} onClick={() => setMode('confirm')}>
         <Trash2 />
-        {trash ? '永久删除' : '删除'}
+        {trash ? uiText('永久删除') : uiText('删除')}
       </button>
       {mode === 'move' && (
         <FolderSheet
@@ -311,15 +313,15 @@ export function Batch({
       {mode === 'confirm' &&
         panel(
           <Drawer
-            title={trash ? '永久删除所选记录？' : '移至最近删除？'}
+            title={trash ? uiText('永久删除所选记录？') : uiText('移至最近删除？')}
             short
             kind="note-folders"
             close={() => setMode(undefined)}
           >
             <p className="nb-caption">
               {trash
-                ? '所选的 ' + chosen.length + ' 条记录和其中的附件将从本机永久移除，无法撤销。'
-                : '这 ' + chosen.length + ' 条记录可以在「最近删除」中恢复。'}
+                ? uiText('所选的 ') + chosen.length + uiText(' 条记录和其中的附件将从本机永久移除，无法撤销。')
+                : uiText('这 ') + chosen.length + uiText(' 条记录可以在「最近删除」中恢复。')}
             </p>
             <div className="nb-rows">
               <button
@@ -331,9 +333,9 @@ export function Batch({
                 }}
               >
                 <Trash2 />
-                {trash ? '确认永久删除' : '确认删除'}
+                {trash ? uiText('确认永久删除') : uiText('确认删除')}
               </button>
-              <button onClick={() => setMode(undefined)}>取消</button>
+              <button onClick={() => setMode(undefined)}>{uiText('取消')}</button>
             </div>
           </Drawer>,
         )}

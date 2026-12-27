@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reload_library">Recharger la bibliothèque</string>
+    <string name="file_open_unavailable">Le sélecteur de fichiers du système est indisponible.</string>
+    <string name="file_save_unavailable">La fenêtre d’enregistrement du système est indisponible.</string>
+    <string name="file_save_failed">Impossible d’enregistrer le fichier. Vérifiez l’espace disponible et l’emplacement choisi.</string>
+    <string name="file_saved">Fichier enregistré à l’emplacement choisi</string>
+    <string name="find_installation_file">Retrouvez le fichier d’installation téléchargé dans le gestionnaire de fichiers.</string>
+    <string name="browser_required">Installez un navigateur pour ouvrir les pages web.</string>
+    <string name="listen">Lecture à voix haute</string>
+    <string name="listen_previous">Paragraphe précédent</string>
+    <string name="listen_pause">Pause</string>
+    <string name="listen_resume">Reprendre</string>
+    <string name="listen_next">Paragraphe suivant</string>
+    <string name="listen_stop">Arrêter la lecture</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reload_library">Recargar biblioteca</string>
+    <string name="file_open_unavailable">El selector de archivos del sistema no está disponible.</string>
+    <string name="file_save_unavailable">El cuadro de diálogo del sistema para guardar archivos no está disponible.</string>
+    <string name="file_save_failed">No se pudo guardar el archivo. Comprueba el espacio disponible y la ubicación elegida.</string>
+    <string name="file_saved">Guardado en la ubicación elegida</string>
+    <string name="find_installation_file">Puedes buscar el instalador descargado en el gestor de archivos.</string>
+    <string name="browser_required">Instala un navegador para abrir páginas web.</string>
+    <string name="listen">Lectura en voz alta</string>
+    <string name="listen_previous">Párrafo anterior</string>
+    <string name="listen_pause">Pausar</string>
+    <string name="listen_resume">Reanudar</string>
+    <string name="listen_next">Párrafo siguiente</string>
+    <string name="listen_stop">Detener lectura</string>
+</resources>

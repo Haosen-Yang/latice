@@ -1,3 +1,4 @@
+import { uiText, interfaceLocale } from '../i18n'
 import { useRef, useLayoutEffect } from 'react'
 import { Ellipsis, Circle, CircleCheck, Pin, Image as Photo, PenLine } from 'lucide-react'
 import { render, sheetHeight, type Stroke, type InkSheet } from './ink'
@@ -66,14 +67,14 @@ export function NoteTile({
           {mark.folder ||
             (!free
               ? book.title
-              : new Date(mark.modifiedAt || mark.id).toLocaleDateString('zh-CN', {
+              : new Date(mark.modifiedAt || mark.id).toLocaleDateString(interfaceLocale(), {
                   month: 'short',
                   day: 'numeric',
                 }))}
         </small>
       </button>
       {checked === undefined && (
-        <button type="button" aria-label={'整理「' + title + '」'} onClick={menu}>
+        <button type="button" aria-label={uiText('整理「') + title + '」'} onClick={menu}>
           <Ellipsis />
         </button>
       )}

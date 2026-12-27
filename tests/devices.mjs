@@ -7,7 +7,12 @@ const root = new URL(process.env.READER_URL || 'http://localhost:4173/')
 let page
 const errors = []
 async function device(width, height) {
-  const context = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true })
+  const context = await browser.newContext({
+    locale: 'zh-CN',
+    viewport: { width, height },
+    isMobile: true,
+    hasTouch: true,
+  })
   page = await context.newPage()
   page.setDefaultTimeout(6000)
   page.on('pageerror', (e) => {

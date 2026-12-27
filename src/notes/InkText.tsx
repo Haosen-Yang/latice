@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { Check } from 'lucide-react'
 import { useState, useRef, useLayoutEffect } from 'react'
 import { Drawer } from '../Drawer'
@@ -72,14 +73,14 @@ export function InkText({ original, seed, origin, height, free, color, add, clos
     <div onKeyDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}>
       <Drawer
         kind="ink-text"
-        title={original ? '编辑文本框' : '添加文本框'}
+        title={original ? uiText('编辑文本框') : uiText('添加文本框')}
         short
         close={close}
         action={
           <button
             type="button"
             className="note-save"
-            aria-label="确定文本框"
+            aria-label={uiText('确定文本框')}
             disabled={!value.trim()}
             onClick={submit}
           >
@@ -97,8 +98,8 @@ export function InkText({ original, seed, origin, height, free, color, add, clos
                 submit()
               }
             }}
-            aria-label="文本框内容"
-            placeholder="输入文字…"
+            aria-label={uiText('文本框内容')}
+            placeholder={uiText('输入文字…')}
             maxLength={600}
             rows={5}
             onChange={(e) => {
@@ -107,7 +108,7 @@ export function InkText({ original, seed, origin, height, free, color, add, clos
             }}
           />
           <small role="status">
-            {overflow ? '内容超过 40 行，请拆成多个文本框。' : '用套索点选文字可拖动、调色或修改。'}
+            {overflow ? uiText('内容超过 40 行，请拆成多个文本框。') : uiText('用套索点选文字可拖动、调色或修改。')}
           </small>
         </div>
       </Drawer>

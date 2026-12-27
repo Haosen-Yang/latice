@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { useRef, useState } from 'react'
 import type { Undo } from './operations'
 import { People } from './People'
@@ -28,7 +29,7 @@ function Cite({ source, jump }: { source: Source; jump: Jump }) {
   return (
     <button
       className="ai-cite"
-      aria-label={'查看引用 ' + source.id + '，' + source.label}
+      aria-label={uiText('查看引用 ') + source.id + '，' + source.label}
       title={source.label + ' · ' + (source.quote || source.note)}
       onClick={() => jump(source)}
     >
@@ -59,11 +60,11 @@ function Response({ turn, jump }: { turn: Turn; jump: Jump }) {
           <button
             key={i}
             className="ai-cite ai-web-cite"
-            aria-label={'打开网页引用 ' + index + '，' + url.hostname}
+            aria-label={uiText('打开网页引用 ') + index + '，' + url.hostname}
             title={url.hostname}
             onClick={() => openWebSource(url.href)}
           >
-            网{index}
+            {uiText('网')}{index}
           </button>
         )
       }
@@ -71,7 +72,7 @@ function Response({ turn, jump }: { turn: Turn; jump: Jump }) {
       if (!source)
         return (
           <small key={i} className="ai-unverified">
-            {x} 未核实
+            {x} {uiText('未核实')}
           </small>
         )
       cited.add(source.id)
@@ -96,7 +97,7 @@ function Response({ turn, jump }: { turn: Turn; jump: Jump }) {
       {!!turn.relations?.length && <People edges={turn.relations} sources={turn.sources} jump={jump} />}
       {turn.web && (
         <>
-          <small className="source-distinction">[数字] 可回到书中，[网数字] 可打开网页。</small>
+          <small className="source-distinction">{uiText('[数字] 可回到书中，[网数字] 可打开网页。')}</small>
           <WebCheck answer={turn.answer} web={turn.web} />
         </>
       )}
@@ -104,30 +105,30 @@ function Response({ turn, jump }: { turn: Turn; jump: Jump }) {
         <details className="ai-refs ai-web-refs">
           <summary>
             {engines[turn.web.engine]} ·{' '}
-            {websites.size ? '网页引用 ' + websites.size + ' 处' : '回答未标明网页出处'}
+            {websites.size ? uiText('网页引用 ') + websites.size + uiText(' 处') : uiText('回答未标明网页出处')}
           </summary>
-          <small>检索词　{turn.web.query}</small>
+          <small>{uiText('检索词')}　{turn.web.query}</small>
           {turn.web.sources.map((place, i) => {
             const url = sourceUrl(place.url)
             return (
               url && (
                 <button key={url.href} onClick={() => openWebSource(url.href)}>
                   <strong className="cut">
-                    网{i + 1}　{place.title}
+                    {uiText('网')}{i + 1}　{place.title}
                   </strong>
                   <small>
-                    {url.hostname} {place.date} {websites.has(i + 1) ? ' · 已引用' : ''}
+                    {url.hostname} {place.date} {websites.has(i + 1) ? uiText(' · 已引用') : ''}
                     <ArrowUpRight size={14} />
                   </small>
                   {place.passages?.length ? (
                     place.passages.map((p) => (
                       <span className="a7-article" key={p.number}>
-                        <small>正文节选 · 第 {p.number} 段</small>
+                        <small>{uiText('正文节选 · 第')} {p.number} {uiText('段')}</small>
                         {p.text}
                       </span>
                     ))
                   ) : (
-                    <span>摘要　{place.text}</span>
+                    <span>{uiText('摘要')}　{place.text}</span>
                   )}
                 </button>
               )
@@ -137,20 +138,20 @@ function Response({ turn, jump }: { turn: Turn; jump: Jump }) {
       )}
       {turn.report?.scope === 'library' && turn.report.books > 1 && citedBooks < turn.report.books && (
         <small className="ai-unverified">
-          回答标注了 {citedBooks} / {turn.report.books} 本书的出处，未标注的内容请再核对。
+          {uiText('回答标注了')} {citedBooks} / {turn.report.books} {uiText('本书的出处，未标注的内容请再核对。')}
         </small>
       )}
       {list.length > 0 && (
         <details className="ai-refs">
           <summary>
-            {cited.size ? '查看引用' : '参考片段，回答未标出处'} · {list.length}
+            {cited.size ? uiText('查看引用') : uiText('参考片段，回答未标出处')} · {list.length}
           </summary>
           {list.map((s) => (
             <button key={s.id} onClick={() => jump(s)}>
               <strong className="cut">
                 {s.id}　{s.title} · {s.label}
               </strong>
-              <span>{s.note ? '笔记 · ' + s.note : s.text}</span>
+              <span>{s.note ? uiText('笔记 · ') + s.note : s.text}</span>
             </button>
           ))}
         </details>
@@ -298,18 +299,18 @@ export function Result({
           <strong className="inline">
             {a.kind === 'layout' ? <SlidersHorizontal size={16} /> : <NotebookPen size={16} />}
             {a.kind === 'layout'
-              ? '排版建议 · ' + (own ? '仅本书' : '全局设置')
+              ? uiText('排版建议 · ') + (own ? uiText('仅本书') : uiText('全局设置'))
               : a.kind === 'card'
-                ? '复习卡'
+                ? uiText('复习卡')
                 : a.learning
                   ? a.learning.kind === 'quiz'
-                    ? '自测练习'
-                    : '知识提纲'
+                    ? uiText('自测练习')
+                    : uiText('知识提纲')
                   : a.table
-                    ? '对照表草稿'
+                    ? uiText('对照表草稿')
                     : a.note
-                      ? '笔记草稿'
-                      : '添加书签'}
+                      ? uiText('笔记草稿')
+                      : uiText('添加书签')}
           </strong>
           {a.kind === 'layout' ? (
             <p>{preview(a.patch)}</p>
@@ -321,7 +322,7 @@ export function Result({
                 onClick={() => jump(a.source)}
               >
                 <span className="cut">
-                  {a.kind === 'note' && a.learning ? '保存到 ' : ''}[{a.source.id}] {a.source.title} ·{' '}
+                  {a.kind === 'note' && a.learning ? uiText('保存到 ') : ''}[{a.source.id}] {a.source.title} ·{' '}
                   {a.source.label}
                 </span>
                 <ChevronRight size={17} />
@@ -334,7 +335,7 @@ export function Result({
                     disabled={busy || disabled || !!a.status}
                     onChange={(e) => replace(a, { ...a, detached: !e.target.checked })}
                   />
-                  关联 {a.links.length} 条原笔记，保留原文
+                  {uiText('关联')} {a.links.length} {uiText('条原笔记，保留原文')}
                 </label>
               )}
               {a.kind === 'card' ? (
@@ -344,7 +345,7 @@ export function Result({
                   ) : (
                     <textarea
                       className="field"
-                      aria-label="修改卡片问题"
+                      aria-label={uiText('修改卡片问题')}
                       rows={2}
                       value={a.question}
                       maxLength={500}
@@ -352,13 +353,13 @@ export function Result({
                     />
                   )}
                   <details>
-                    <summary>揭晓答案</summary>
+                    <summary>{uiText('揭晓答案')}</summary>
                     {a.status ? (
                       <p>{a.answer}</p>
                     ) : (
                       <textarea
                         className="field"
-                        aria-label="修改卡片答案"
+                        aria-label={uiText('修改卡片答案')}
                         rows={4}
                         value={a.answer}
                         maxLength={1500}
@@ -401,8 +402,8 @@ export function Result({
               ) : (
                 <textarea
                   className="field"
-                  aria-label="修改 AI 笔记"
-                  placeholder="留空保存书签"
+                  aria-label={uiText('修改 AI 笔记')}
+                  placeholder={uiText('留空保存书签')}
                   rows={a.note ? 4 : 2}
                   value={a.note}
                   onChange={(e) => replace(a, { ...a, note: e.target.value })}
@@ -415,15 +416,15 @@ export function Result({
               {a.status === 'saved' ? (
                 <>
                   <Check size={17} />
-                  {a.kind === 'layout' ? '已应用' : '已保存到书签笔记'}
+                  {a.kind === 'layout' ? uiText('已应用') : uiText('已保存到书签笔记')}
                   {receipts.current.has(i + ':') && (
                     <button className="a7-undo" disabled={disabled || busy} onClick={() => void undo(a)}>
-                      {a.kind === 'layout' ? '撤销排版' : '撤销保存'}
+                      {a.kind === 'layout' ? uiText('撤销排版') : uiText('撤销保存')}
                     </button>
                   )}
                 </>
               ) : (
-                '已忽略'
+                uiText('已忽略')
               )}
             </small>
           ) : (
@@ -439,27 +440,27 @@ export function Result({
                 onClick={() => apply(a)}
               >
                 {a.kind === 'layout'
-                  ? '确认应用'
+                  ? uiText('确认应用')
                   : a.kind === 'card'
-                    ? '保存为问答笔记'
+                    ? uiText('保存为问答笔记')
                     : a.table
-                      ? '保存表格笔记'
+                      ? uiText('保存表格笔记')
                       : a.learning
-                        ? '整份存为笔记'
-                        : '确认保存'}
+                        ? uiText('整份存为笔记')
+                        : uiText('确认保存')}
               </button>
               <button
                 disabled={busy || disabled}
                 className="secondary"
                 onClick={() => replace(a, { ...a, status: 'dismissed' })}
               >
-                忽略
+                {uiText('忽略')}
               </button>
             </div>
           )}
         </div>
       ))}
-      {error && <p className="error">{error}</p>}
+      {error && <p className="error">{uiText(error)}</p>}
       <div className="ai-turn-actions inline">
         <button
           className="inline"
@@ -474,12 +475,12 @@ export function Result({
             }
           }}
         >
-          {copied ? <Check size={17} /> : <Copy size={17} />} {copied ? '已复制' : '复制'}
+          {copied ? <Check size={17} /> : <Copy size={17} />} {copied ? uiText('已复制') : uiText('复制')}
         </button>
         {!anchor && looseNote && (
           <button className="inline" disabled={disabled || busy || saved} onClick={looseNote}>
             {saved ? <Check size={17} /> : <NotebookPen size={17} />}
-            {saved ? '已存笔记' : '转为笔记'}
+            {saved ? uiText('已存笔记') : uiText('转为笔记')}
           </button>
         )}
         {anchor && !turn.actions.some((a) => a.kind === 'note' && a.status !== 'dismissed') && (
@@ -504,17 +505,17 @@ export function Result({
             }
           >
             <NotebookPen size={17} />
-            转为笔记
+            {uiText('转为笔记')}
           </button>
         )}
         <button
           className="inline"
-          title="重新填写问题"
+          title={uiText('重新填写问题')}
           disabled={disabled}
           onClick={() => retry(turn.question)}
         >
           <RotateCcw size={17} />
-          再问
+          {uiText('再问')}
         </button>
         {pinControl}
       </div>

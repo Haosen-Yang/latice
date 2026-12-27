@@ -252,7 +252,7 @@
   color: var(--fg);
 }
 .sheet:has(.quick-note) .dismiss::before {
-  content: '取消';
+  content: attr(data-cancel);
 }
 .sheet:has(.quick-note) .dismiss svg {
   display: none;
@@ -350,7 +350,7 @@
   justify-content: center;
   gap: 0;
 }
-.quick-note .quick-end button[title='清空草稿'] {
+.quick-note .quick-end button[data-ui-title='清空草稿'] {
   color: var(--muted);
 }
 .sheet:has(.quick-note) :is(header, .quick-actions, .quick-palette) button:active:not(:disabled) {

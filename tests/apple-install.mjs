@@ -88,6 +88,7 @@ const errors = []
 async function newPage(name) {
   const context = await browser.newContext({
     ...devices[name],
+    locale: 'zh-CN',
     reducedMotion: 'reduce',
     deviceScaleFactor: 1,
   })

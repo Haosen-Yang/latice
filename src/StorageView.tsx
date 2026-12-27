@@ -1,3 +1,4 @@
+import { uiText } from './i18n'
 import { useEffect, useState } from 'react'
 import { ChevronRight, RefreshCw } from 'lucide-react'
 import { Drawer } from './Drawer'
@@ -62,25 +63,25 @@ export default function StorageView({
   const lookup = new Map(books.map((b) => [b.id, b]))
   const largest = data?.files.filter((f) => lookup.has(f.id)) || []
   return (
-    <Drawer kind="storage" back={close} close={close} title="本机存储" done>
+    <Drawer kind="storage" back={close} close={close} title={uiText('本机存储')} done>
       <div className="storage-list">
         {failed ? (
-          <p role="alert">暂时无法读取存储情况。请稍后重试。</p>
+          <p role="alert">{uiText('暂时无法读取存储情况。请稍后重试。')}</p>
         ) : !data ? (
           <p className="hint" role="status">
-            正在统计本机数据…
+            {uiText('正在统计本机数据…')}
           </p>
         ) : (
           <>
             <div className="storage-head">
               <div>
-                <small>书库数据约占</small>
+                <small>{uiText('书库数据约占')}</small>
                 <strong>{fileBytes(occupied)}</strong>
               </div>
               <button
                 type="button"
                 className="phone-bubble"
-                aria-label="重新统计"
+                aria-label={uiText('重新统计')}
                 onClick={() => reload((n) => n + 1)}
               >
                 <RefreshCw size={19} />
@@ -103,27 +104,27 @@ export default function StorageView({
             ))}
             {free !== undefined && (
               <div className="storage-row">
-                设备可用空间<span>{fileBytes(free)}</span>
+                {uiText('设备可用空间')}<span>{fileBytes(free)}</span>
               </div>
             )}
             {free !== undefined && free < 256 * 1024 * 1024 && (
-              <p role="alert">可用空间较少，建议先备份书籍和笔记，再清理不需要的文件。</p>
+              <p role="alert">{uiText('可用空间较少，建议先备份书籍和笔记，再清理不需要的文件。')}</p>
             )}
             <p className="hint">
-              按本机保存的内容估算，不含安装包、临时缓存及网盘文件。
-              {data.limited ? '此系统未提供快照和个性化资源的占用信息。' : ''}
+              {uiText('按本机保存的内容估算，不含安装包、临时缓存及网盘文件。')}
+              {data.limited ? uiText('此系统未提供快照和个性化资源的占用信息。') : ''}
             </p>
             <button type="button" className="storage-row" onClick={backup}>
-              迁移与备份<span>管理快照</span>
+              {uiText('迁移与备份')}<span>{uiText('管理快照')}</span>
               <ChevronRight />
             </button>
             <button type="button" className="storage-row" onClick={bin}>
-              图书回收站<span>查看已移除的书</span>
+              {uiText('图书回收站')}<span>{uiText('查看已移除的书')}</span>
               <ChevronRight />
             </button>
             {!!largest.length && (
               <>
-                <h3>占用较多的图书</h3>
+                <h3>{uiText('占用较多的图书')}</h3>
                 {largest.slice(0, limit).map((f) => {
                   const b = lookup.get(f.id)!
                   return (
@@ -137,7 +138,7 @@ export default function StorageView({
                 })}
                 {limit < largest.length && (
                   <button className="storage-more" onClick={() => extend((n) => n + 20)}>
-                    显示更多
+                    {uiText('显示更多')}
                   </button>
                 )}
               </>
@@ -146,7 +147,7 @@ export default function StorageView({
         )}
         {failed && (
           <button className="storage-more" onClick={() => reload((n) => n + 1)}>
-            重新统计
+            {uiText('重新统计')}
           </button>
         )}
       </div>

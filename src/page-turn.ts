@@ -6,6 +6,10 @@ import type { Prefs } from "./Panels";
 declare global {
   interface Window {
     LaticeReading?: {
+      retryLabel?: () => string;
+      systemLanguage?: () => string;
+      language?: () => string;
+      setLanguage?: (value: string) => boolean;
       lowMemory?: () => boolean;
       freeSpace?: () => number;
       runtimeInfo?: () => string;

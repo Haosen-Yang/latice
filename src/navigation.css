@@ -102,14 +102,14 @@
   width: var(--touch);
   height: var(--touch);
 }
-.app .utilities button[title='菜单'],
+.app .utilities button[data-ui-title='菜单'],
 .app .utilities .add {
   box-shadow: var(--lift-control);
   background: var(--floating);
   backdrop-filter: var(--material);
   -webkit-backdrop-filter: var(--material);
 }
-.app .utilities button[title='菜单'] svg {
+.app .utilities button[data-ui-title='菜单'] svg {
   width: 21px;
 }
 .app .utilities button[aria-expanded='true'] {

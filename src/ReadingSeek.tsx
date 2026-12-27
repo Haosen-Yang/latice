@@ -1,3 +1,4 @@
+import { uiText } from './i18n'
 import { useRef, useState, type CSSProperties } from "react";
 import { percent } from "./library";
 
@@ -32,7 +33,7 @@ export function ReadingSeek({
     <>
       <input
         type="range"
-        aria-label={compact ? "全书进度" : "阅读进度"}
+        aria-label={compact ? uiText('全书进度') : uiText('阅读进度')}
         aria-valuetext={title ? title + " · " + percent(at) : percent(at)}
         min={0}
         max={10000}

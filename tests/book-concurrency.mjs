@@ -14,7 +14,11 @@ try {
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')
   const url = 'http://127.0.0.1:' + server.address().port + '/'
-  const context = await browser.newContext({ ...devices['iPhone 15 Pro'], serviceWorkers: 'block' })
+  const context = await browser.newContext({
+    ...devices['iPhone 15 Pro'],
+    locale: 'zh-CN',
+    serviceWorkers: 'block',
+  })
   context.setDefaultTimeout(7000)
   // Keep the other tab's UI stale, just as when a background tab misses a notification.
   await context.addInitScript(() => {

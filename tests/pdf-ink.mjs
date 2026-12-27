@@ -62,11 +62,12 @@ async function check(browser, mobile) {
     mobile
       ? {
           ...devices['iPhone 15 Pro'],
+          locale: 'zh-CN',
           viewport: { width: 375, height: 812 },
           deviceScaleFactor: 2,
           reducedMotion: 'reduce',
         }
-      : { viewport: { width: 1230, height: 960 }, reducedMotion: 'reduce' },
+      : { locale: 'zh-CN', viewport: { width: 1230, height: 960 }, reducedMotion: 'reduce' },
   )
   page.setDefaultTimeout(12000)
   page.on('pageerror', (e) => {

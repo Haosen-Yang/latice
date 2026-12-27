@@ -566,12 +566,12 @@
   :is(.study-history button, .time-week button, .voice-options select) {
   font-size: 15px;
 }
-:root[data-system='android'] .reader-header button[aria-label='返回书架'],
+:root[data-system='android'] .reader-header button[data-ui-label='返回书架'],
 :root[data-system='android'] .reader-header button[aria-expanded='true'] {
   box-shadow: var(--lift-control);
   background: none !important;
 }
-:root[data-system='android'] .reader-header button[aria-label='阅读菜单'] svg {
+:root[data-system='android'] .reader-header button[data-ui-label='阅读菜单'] svg {
   stroke-width: 2.55;
 }
 :root[data-system='android'] .reader-header .running-title {
@@ -991,7 +991,7 @@
 :root[data-system='android'] .reader:has(.moyu-pdf) .turn-coach {
   bottom: calc(148px + var(--safe-bottom));
 }
-:root[data-system='android'] .reader-header button[aria-label='阅读菜单'][aria-expanded='true'] {
+:root[data-system='android'] .reader-header button[data-ui-label='阅读菜单'][aria-expanded='true'] {
   background: transparent;
   box-shadow: none;
 }

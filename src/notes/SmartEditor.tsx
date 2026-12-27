@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { useState } from 'react'
 import {
   FolderCog,
@@ -57,13 +58,13 @@ export function SmartEditor({
     <Drawer
       kind="notebook"
       short
-      title={initial.name ? '编辑智能笔记本' : '新建智能笔记本'}
+      title={initial.name ? uiText('编辑智能笔记本') : uiText('新建智能笔记本')}
       close={close}
       back={back}
       action={
         <button
           type="button"
-          aria-label="保存智能笔记本"
+          aria-label={uiText('保存智能笔记本')}
           className="note-save"
           disabled={!valid}
           onClick={submit}
@@ -82,9 +83,9 @@ export function SmartEditor({
         <label className="nt-name">
           <FolderCog />
           <input
-            aria-label="智能笔记本名称"
+            aria-label={uiText('智能笔记本名称')}
             autoFocus
-            placeholder="名称"
+            placeholder={uiText('名称')}
             maxLength={40}
             value={name}
             onChange={(e) => rename(e.target.value)}
@@ -94,15 +95,15 @@ export function SmartEditor({
           <Search />
           <input
             type="search"
-            aria-label="智能笔记本关键词"
-            placeholder="关键词或 #标签，空格分隔"
+            aria-label={uiText('智能笔记本关键词')}
+            placeholder={uiText('关键词或 #标签，空格分隔')}
             maxLength={120}
             value={query}
             onChange={(e) => search(e.target.value)}
           />
         </label>
-        {existing && <p role="alert">请换一个名称。</p>}
-        <h3>同时满足 · {count} 条</h3>
+        {existing && <p role="alert">{uiText('请换一个名称。')}</p>}
+        <h3>{uiText('同时满足 ·')} {count} {uiText('条')}</h3>
         {types.map(([type, label, Icon]) => (
           <button
             type="button"
@@ -113,11 +114,11 @@ export function SmartEditor({
             }
           >
             <Icon />
-            {label}
+            {uiText(label)}
             {chosen.includes(type) && <Check className="nt-check" />}
           </button>
         ))}
-        <p>输入关键词或选择条件，自动归集匹配的笔记。规则保存在本机，原笔记位置不变。</p>
+        <p>{uiText('输入关键词或选择条件，自动归集匹配的笔记。规则保存在本机，原笔记位置不变。')}</p>
         {!!initial.name && (
           <button
             type="button"
@@ -125,7 +126,7 @@ export function SmartEditor({
             onClick={() => save(rules.filter((r) => r !== initial))}
           >
             <Trash2 />
-            移除规则，保留笔记
+            {uiText('移除规则，保留笔记')}
           </button>
         )}
       </form>

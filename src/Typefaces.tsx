@@ -1,3 +1,4 @@
+import { uiText } from './i18n'
 import { android } from './android'
 import { useState } from 'react'
 import { Check, ChevronDown, Search, X } from 'lucide-react'
@@ -116,9 +117,9 @@ export function Typefaces({ p, patch }: Props) {
   const label = (lang: 'en' | 'zh') => {
     const name = lang === 'zh' ? p.font : p.latin || '跟随正文'
     const src = lang === 'zh' ? cn : en
-    if (name === '本地') return src.fontName?.replace(/\.(otf|ttf|woff2?)$/i, '') || '系统'
-    if (name === '自定') return (lang === 'zh' ? p.customFont : p.latinCustom) || name
-    return name
+    if (name === '本地') return src.fontName?.replace(/\.(otf|ttf|woff2?)$/i, '') || uiText('系统')
+    if (name === '自定') return (lang === 'zh' ? p.customFont : p.latinCustom) || uiText(name)
+    return uiText(name)
   }
   return (
     <div className="typefaces">
@@ -134,8 +135,8 @@ export function Typefaces({ p, patch }: Props) {
             }}
           >
             <span>
-              {lang === 'zh' ? '中文字体' : '英文与数字'}{' '}
-              <small>{catalog.filter((f) => f.lang === lang).length} 款</small>
+              {lang === 'zh' ? uiText('中文字体') : uiText('英文与数字')}{' '}
+              <small>{catalog.filter((f) => f.lang === lang).length} {uiText('款')}</small>
             </span>
             <b className="cut">{label(lang)}</b>
             <ChevronDown size={16} />
@@ -148,19 +149,19 @@ export function Typefaces({ p, patch }: Props) {
             <Search />
             <input
               type="search"
-              placeholder={english ? '搜索英文字体' : '搜索中文字体'}
+              placeholder={english ? uiText('搜索英文字体') : uiText('搜索中文字体')}
               value={term}
               onChange={(e) => search(e.target.value)}
             />
           </label>
-          <div className="face-filters" role="group" aria-label="字体分类">
+          <div className="face-filters" role="group" aria-label={uiText('字体分类')}>
             {[
               ['all', '内置'],
               ...Array.from(new Set(subset.map((f) => f.category)), (key) => [key, categories[key]]),
               ['system', '设备'],
             ].map(([key, text]) => (
               <button key={key} aria-pressed={category === key} onClick={() => filter(key)}>
-                {text}
+                {uiText(text)}
               </button>
             ))}
           </div>
@@ -171,38 +172,38 @@ export function Typefaces({ p, patch }: Props) {
                 aria-pressed={picked === (english ? '跟随正文' : '系统')}
                 onClick={() => choose(english ? '跟随正文' : '系统')}
               >
-                <span>{english ? 'Aa 123' : '默认字样'}</span>
-                <small>{english ? '跟随正文' : '系统'}</small>
+                <span>{english ? 'Aa 123' : uiText('默认字样')}</span>
+                <small>{english ? uiText('跟随正文') : uiText('系统')}</small>
               </button>
             )}
             {choices
-              .filter(({ name, family }) => matching(name + ' ' + family))
+              .filter(({ name, family }) => matching(name + ' ' + uiText(name) + ' ' + family))
               .map(({ name, family }) => (
                 <button
                   key={name}
                   className="face-tile"
-                  aria-label={name}
+                  aria-label={uiText(name)}
                   aria-pressed={picked === name}
                   onClick={() => choose(name)}
                 >
                   <span style={{ fontFamily: installed ? family : built[name] }}>
-                    {english ? (android ? 'Chapter 1' : 'Read 123') : android ? '月上柳梢' : '阅读时光'}
+                    {english ? (android ? 'Chapter 1' : 'Read 123') : android ? uiText('月上柳梢') : uiText('阅读时光')}
                   </span>
-                  <small>{name}</small>
+                  <small>{uiText(name)}</small>
                   {picked === name && <Check size={13} />}
                 </button>
               ))}
-            {!choices.some(({ name, family }) => matching(name + ' ' + family)) && (
-              <p className="hint">此分类没有匹配的字体。</p>
+            {!choices.some(({ name, family }) => matching(name + ' ' + uiText(name) + ' ' + family)) && (
+              <p className="hint">{uiText('此分类没有匹配的字体。')}</p>
             )}
           </div>
-          {installed && <p className="hint">设备字体需要本机已安装，缺失时浏览器会替换为可用字体。</p>}
+          {installed && <p className="hint">{uiText('设备字体需要本机已安装，缺失时浏览器会替换为可用字体。')}</p>}
           <div className="row">
             <button className="text-btn" onClick={() => choose('自定')}>
-              输入设备字体名
+              {uiText('输入设备字体名')}
             </button>
             <button className="secondary" onClick={() => expand(null)}>
-              收起 <X size={14} />
+              {uiText('收起')} <X size={14} />
             </button>
           </div>
         </div>
@@ -215,7 +216,7 @@ export function Typefaces({ p, patch }: Props) {
               key={name}
               onClick={() => choose(name)}
             >
-              {name}
+              {uiText(name)}
             </button>
           ))}
         </div>
@@ -223,7 +224,7 @@ export function Typefaces({ p, patch }: Props) {
       {picked === '自定' && (
         <input
           className="field"
-          placeholder="输入设备已安装的字体名称"
+          placeholder={uiText('输入设备已安装的字体名称')}
           value={english ? p.latinCustom : p.customFont}
           onChange={(e) => patch(english ? { latinCustom: e.target.value } : { customFont: e.target.value })}
         />
@@ -240,7 +241,7 @@ export function Typefaces({ p, patch }: Props) {
           })
         }
       />
-      {english && <p className="hint">当前选择仅应用于英文和数字。选择「跟随正文」可恢复统一字体。</p>}
+      {english && <p className="hint">{uiText('当前选择仅应用于英文和数字。选择「跟随正文」可恢复统一字体。')}</p>}
     </div>
   )
 }

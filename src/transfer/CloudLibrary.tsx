@@ -1,3 +1,4 @@
+import { uiText, interfaceLocale } from '../i18n'
 import { useEffect, useRef, useState } from 'react'
 import {
   BookOpen,
@@ -33,7 +34,7 @@ const scopeRows = [
   ['prefs', TextCursorInput, '阅读设置', '通用排版、配色与手势，不含本地字体'],
 ] as const
 const short = (time: number) =>
-  new Date(time).toLocaleString('zh-CN', {
+  new Date(time).toLocaleString(interfaceLocale(), {
     year: 'numeric',
     month: 'numeric',
     day: 'numeric',
@@ -130,7 +131,7 @@ export default function CloudLibrary({
   const toggle = (key: Scope) => choose({ ...selection, [key]: !selection[key] })
   return (
     <div className="dav vault" ref={body}>
-      <div className="choices" role="group" aria-label="网盘操作">
+      <div className="choices" role="group" aria-label={uiText('网盘操作')}>
         <button
           className={!versions ? 'chosen' : ''}
           aria-pressed={!versions}
@@ -140,7 +141,7 @@ export default function CloudLibrary({
             setVersions(undefined)
           }}
         >
-          备份本机
+          {uiText('备份本机')}
         </button>
         <button
           className={versions ? 'chosen' : ''}
@@ -151,14 +152,14 @@ export default function CloudLibrary({
             list()
           }}
         >
-          从网盘恢复
+          {uiText('从网盘恢复')}
         </button>
       </div>
       {versions && !chosen ? (
         <>
-          <h3>历史备份</h3>
+          <h3>{uiText('历史备份')}</h3>
           <p className="hint">
-            {versions.length ? '选择一个版本，预览后再导入。' : '当前空间还没有已完成的备份。'}
+            {versions.length ? uiText('选择一个版本，预览后再导入。') : uiText('当前空间还没有已完成的备份。')}
           </p>
           {versions.map((v) => (
             <button
@@ -187,10 +188,10 @@ export default function CloudLibrary({
         </>
       ) : (
         <>
-          <h3>{chosen ? short(chosen.at) : '备份内容'}</h3>
+          <h3>{chosen ? short(chosen.at) : uiText('备份内容')}</h3>
           {chosen && (
             <button className="vault-back" disabled={!!busy} onClick={reset}>
-              返回历史备份
+              {uiText('返回历史备份')}
             </button>
           )}
           {!plan && (
@@ -205,13 +206,13 @@ export default function CloudLibrary({
                     type="button"
                     className="dav-row"
                     aria-pressed={selection[key]}
-                    aria-label={title}
+                    aria-label={uiText(title)}
                     disabled={!!busy}
                     onClick={() => toggle(key)}
                   >
                     <Icon />
                     <span>
-                      {title}
+                      {uiText(title)}
                       <small>{detail}</small>
                     </span>
                     <On />
@@ -228,19 +229,19 @@ export default function CloudLibrary({
                   onClick={() => check(!verify)}
                 >
                   <span>
-                    上传时校验
-                    <small>回读所选内容，缺失时从本机补回。会增加流量。</small>
+                    {uiText('上传时校验')}
+                    <small>{uiText('回读所选内容，缺失时从本机补回。会增加流量。')}</small>
                   </span>
                   {verify ? <CircleCheck /> : <Circle />}
                 </button>
               )}
               <p className="hint">
                 {chosen
-                  ? '预览会下载并校验所选内容。确认前不会改动本机。'
+                  ? uiText('预览会下载并校验所选内容。确认前不会改动本机。')
                   : (profile.secure
-                      ? '勾选内容在本机加密后上传。'
-                      : '仅上传勾选内容到当前网盘，未额外加密。') +
-                    '每次限 96 MiB，最多保留 32 个版本，优先保留各类最近备份。旧文件块不会自动删除。'}
+                      ? uiText('勾选内容在本机加密后上传。')
+                      : uiText('仅上传勾选内容到当前网盘，未额外加密。')) +
+                    uiText('每次限 96 MiB，最多保留 32 个版本，优先保留各类最近备份。旧文件块不会自动删除。')}
               </p>
               {busy ? null : chosen ? (
                 <button
@@ -252,7 +253,7 @@ export default function CloudLibrary({
                     )
                   }
                 >
-                  预览恢复内容
+                  {uiText('预览恢复内容')}
                 </button>
               ) : (
                 <button
@@ -265,7 +266,7 @@ export default function CloudLibrary({
                     })
                   }
                 >
-                  立即备份
+                  {uiText('立即备份')}
                 </button>
               )}
             </>
@@ -276,16 +277,16 @@ export default function CloudLibrary({
                 <BookScope items={candidates} selected={receiving} choose={receive} busy={!!busy} />
               )}
               <p className="vault-total">
-                新增 {plan.added} 本图书 · {plan.notes} 条笔记与书签
+                {uiText('新增')} {plan.added} {uiText('本图书 ·')} {plan.notes} {uiText('条笔记与书签')}
               </p>
               <p className="hint">
-                保留本机已有图书、阅读进度和笔记，不恢复回收站中的记录。
+                {uiText('保留本机已有图书、阅读进度和笔记，不恢复回收站中的记录。')}
                 {plan.organizer &&
-                  '另合并 ' + plan.organizer.folders + ' 个笔记本、' + plan.organizer.rules + ' 条智能规则。'}
-                {plan.skipped > 0 && '跳过 ' + plan.skipped + ' 条已有编号。'}
-                {plan.copies > 0 && '其中 ' + plan.copies + ' 条与本机版本不同，将另存为副本。'}
-                {plan.missing > 0 && '缺少 ' + plan.missing + ' 本关联图书，请先导入相同文件。'}
-                {plan.settings && '所选阅读设置将覆盖当前设置，可撤销一次。'}
+                  uiText('另合并 ') + plan.organizer.folders + uiText(' 个笔记本、') + plan.organizer.rules + uiText(' 条智能规则。')}
+                {plan.skipped > 0 && uiText('跳过 ') + plan.skipped + uiText(' 条已有编号。')}
+                {plan.copies > 0 && uiText('其中 ') + plan.copies + uiText(' 条与本机版本不同，将另存为副本。')}
+                {plan.missing > 0 && uiText('缺少 ') + plan.missing + uiText(' 本关联图书，请先导入相同文件。')}
+                {plan.settings && uiText('所选阅读设置将覆盖当前设置，可撤销一次。')}
               </p>
               <button
                 className="primary full"
@@ -299,7 +300,7 @@ export default function CloudLibrary({
                   })
                 }
               >
-                确认导入
+                {uiText('确认导入')}
               </button>
               <button
                 className="dav-row"
@@ -308,45 +309,44 @@ export default function CloudLibrary({
                   preview(undefined)
                 }}
               >
-                重新选择
+                {uiText('重新选择')}
               </button>
             </>
           )}
         </>
       )}
       <p ref={message} className="vault-status" role={error ? 'alert' : 'status'}>
-        {error || busy || notice}
+        {error || busy || uiText(notice)}
       </p>
       {busy && (saving || (!plan && chosen)) && (
         <button className="dav-row" onClick={() => (saving ? stopBackup() : controller.current?.abort())}>
-          停止传输
+          {uiText('停止传输')}
         </button>
       )}
       {!versions && (
         <>
           <button className="dav-row" disabled={!!busy} onClick={() => (daily ? auto(false) : confirm(!ask))}>
             <span>
-              每天自动备份笔记
-              <small>{daily ? '已开启 · 轻点停用' : '仅限此设备 · 默认关闭'}</small>
+              {uiText('每天自动备份笔记')}
+              <small>{daily ? uiText('已开启 · 轻点停用') : uiText('仅限此设备 · 默认关闭')}</small>
             </span>
             {daily ? <Check /> : <ChevronRight />}
           </button>
           {ask && (
             <>
               <p className="hint">
-                使用应用时，每 24
-                小时将已保存的笔记、书签、批注及笔记图片备份到此网盘。可能使用移动数据。草稿和回收站不会上传。
+                {uiText('使用应用时，每 24 小时将已保存的笔记、书签、批注及笔记图片备份到此网盘。可能使用移动数据。草稿和回收站不会上传。')}
               </p>
               <div className="dav-split">
-                <button onClick={() => confirm(false)}>取消</button>
-                <button onClick={() => auto(true)}>开启自动备份</button>
+                <button onClick={() => confirm(false)}>{uiText('取消')}</button>
+                <button onClick={() => auto(true)}>{uiText('开启自动备份')}</button>
               </div>
             </>
           )}
           {daily && (
             <p className="hint">
-              {checked ? '最近检查 ' + short(checked) + ' · ' : ''}
-              {last || '下次在前台检查时自动备份。'}
+              {checked ? uiText('最近检查 ') + short(checked) + ' · ' : ''}
+              {last || uiText('下次在前台检查时自动备份。')}
             </p>
           )}
           {applyPrefs && localStorage.getItem('latice-before-restore') && (
@@ -356,11 +356,11 @@ export default function CloudLibrary({
               onClick={() =>
                 void run(async () => {
                   undoPrefs(applyPrefs)
-                  notify('已撤销上次阅读设置恢复')
+                  notify(uiText('已撤销上次阅读设置恢复'))
                 })
               }
             >
-              撤销上次阅读设置恢复
+              {uiText('撤销上次阅读设置恢复')}
             </button>
           )}
         </>

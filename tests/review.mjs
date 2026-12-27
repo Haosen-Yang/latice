@@ -19,11 +19,11 @@ try {
     )
     try {
       const phone = kit === webkit
-      const page = await browser.newPage(
-        phone
-          ? { ...devices['iPhone 15 Pro'], deviceScaleFactor: 1, viewport: { width: 320, height: 650 } }
-          : { viewport: { width: 1240, height: 850 } },
-      )
+      const page = await browser.newPage({
+        ...(phone ? { ...devices['iPhone 15 Pro'], deviceScaleFactor: 1 } : {}),
+        locale: 'zh-CN',
+        viewport: phone ? { width: 320, height: 650 } : { width: 1240, height: 850 },
+      })
       const errors = []
       page.on('pageerror', (e) => errors.push(e.message))
       page.setDefaultTimeout(15000)

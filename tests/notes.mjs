@@ -3,7 +3,11 @@ import { strict as assert } from 'node:assert'
 import { readFileSync, mkdirSync } from 'node:fs'
 mkdirSync('.verify', { recursive: true })
 const browser = await chromium.launch(process.platform === 'win32' ? { channel: 'msedge' } : {})
-const page = await browser.newPage({ viewport: { width: 1280, height: 875 }, hasTouch: true })
+const page = await browser.newPage({
+  locale: 'zh-CN',
+  viewport: { width: 1280, height: 875 },
+  hasTouch: true,
+})
 const origin = process.env.READER_URL || 'http://localhost:4173/'
 const errors = []
 page.on('pageerror', (e) => {

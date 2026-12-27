@@ -118,6 +118,7 @@ const browser = await chromium.launch(process.platform === 'win32' ? { channel: 
 async function device(invite = '') {
   const ctx = await browser.newContext({
     ...devices['Pixel 7'],
+    locale: 'zh-CN',
     viewport: { width: 360, height: 800 },
     reducedMotion: 'reduce',
     serviceWorkers: 'block',

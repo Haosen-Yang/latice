@@ -166,7 +166,8 @@ public final class LaticeAi {
             try {
                 web.getContext().startActivity(new Intent(Intent.ACTION_VIEW, target).addCategory(Intent.CATEGORY_BROWSABLE));
             } catch (ActivityNotFoundException | SecurityException ex) {
-                Toast.makeText(web.getContext(), "请先安装可打开网页的浏览器", Toast.LENGTH_SHORT).show();
+                Toast.makeText(web.getContext(), InterfaceLanguage.strings(web.getContext())
+                        .getString(R.string.browser_required), Toast.LENGTH_SHORT).show();
             }
         });
     }

@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Drawer } from '../Drawer'
@@ -165,24 +166,24 @@ export function ScanText({
   }, [i, attempt])
   return createPortal(
     <Drawer
-      title="识别文字"
+      title={uiText('识别文字')}
       kind="scan"
       close={() => {
         if (!saving) close()
       }}
     >
       <div className="scan-page">
-        <p>中英文离线识别，图片仅在本机处理。{pages > 0 ? '手写和公式可能识别不准。' : ''}</p>
+        <p>{uiText('中英文离线识别，图片仅在本机处理。')}{pages > 0 ? uiText('手写和公式可能识别不准。') : ''}</p>
         {count > 1 && (
           <select
-            aria-label="识别来源"
+            aria-label={uiText('识别来源')}
             disabled={working || saving}
             value={i}
             onChange={(e) => select(+e.target.value)}
           >
             {Array.from({ length: count }, (_, j) => (
               <option key={j} value={j}>
-                {j < photos.length ? '图片 ' + (j + 1) : '手写第 ' + (j + 1 - photos.length) + ' 页'}
+                {j < photos.length ? uiText('图片 ') + (j + 1) : uiText('手写第 ') + (j + 1 - photos.length) + uiText(' 页')}
               </option>
             ))}
           </select>
@@ -190,9 +191,9 @@ export function ScanText({
         <canvas ref={preview} />
         {pdf && (
           <label className="pdf-scan-mode">
-            <span>识别顺序</span>
+            <span>{uiText('识别顺序')}</span>
             <select
-              aria-label="识别顺序"
+              aria-label={uiText('识别顺序')}
               disabled={working || saving}
               value={columns}
               onChange={(e) => {
@@ -200,21 +201,21 @@ export function ScanText({
                 report('轻点「重新识别」按所选顺序读取本页。')
               }}
             >
-              <option value={1}>整页</option>
-              <option value={2}>双栏 · 从左到右</option>
-              <option value={3}>三栏 · 从左到右</option>
+              <option value={1}>{uiText('整页')}</option>
+              <option value={2}>{uiText('双栏 · 从左到右')}</option>
+              <option value={3}>{uiText('三栏 · 从左到右')}</option>
             </select>
           </label>
         )}
         {pdf && (
           <section className="pdf-scan-tools">
-            <button type="button" disabled={working||saving} aria-label="顺时针旋转 90 度" onClick={()=>{
+            <button type="button" disabled={working||saving} aria-label={uiText('顺时针旋转 90 度')} onClick={()=>{
               rotate((angle+90)%360)
               report('轻点「重新识别」应用旋转，不改变原文件。')
             }}>
-              <RotateCw size={17}/>{angle?'旋转 '+angle+'°':'旋转'}
+              <RotateCw size={17}/>{angle?uiText('旋转 ')+angle+'°':uiText('旋转')}
             </button>
-            <label>淡字增强与纠偏
+            <label>{uiText('淡字增强与纠偏')}
               <input type="checkbox" checked={enhance} disabled={working||saving} onChange={e=>{
                 improve(e.target.checked)
                 report('轻点「重新识别」应用设置，仅处理本次识别的图像。')
@@ -222,18 +223,18 @@ export function ScanText({
             </label>
           </section>
         )}
-        <p role="status">{message}</p>
+        <p role="status">{uiText(message)}</p>
         <textarea
-          aria-label="识别结果"
+          aria-label={uiText('识别结果')}
           disabled={working || saving}
           value={result}
           onChange={(e) => edit(e.target.value)}
           rows={7}
         />
         {selection&&!!result.trim()&&result.trim().length<=32&&!!signature(ink)&&
-          <label className="jn-learn">在本机记住这个写法
+          <label className="jn-learn">{uiText('在本机记住这个写法')}
           <input type="checkbox" checked={remember} onChange={e=>toggle(e.target.checked)}/></label>}
-        {remember&&selection&&<p>仅保存选区轮廓和文字，可在手写检索中清除。</p>}
+        {remember&&selection&&<p>{uiText('仅保存选区轮廓和文字，可在手写检索中清除。')}</p>}
         <div>
           <button
             className="secondary"
@@ -243,7 +244,7 @@ export function ScanText({
               retry((n) => n + 1)
             }}
           >
-            重新识别
+            {uiText('重新识别')}
           </button>
           <button
             className="primary"
@@ -266,13 +267,13 @@ export function ScanText({
           >
             {selection
               ? result.trim().length > 600
-                ? '请缩短至 600 字'
-                : '转为文本框'
+                ? uiText('请缩短至 600 字')
+                : uiText('转为文本框')
               : pdf
                 ? correction
-                  ? '更新本页文字'
-                  : '存到本页笔记'
-                : '追加到笔记'}
+                  ? uiText('更新本页文字')
+                  : uiText('存到本页笔记')
+                : uiText('追加到笔记')}
           </button>
         </div>
         {pdf && backup && backup !== result && !working && (
@@ -285,7 +286,7 @@ export function ScanText({
               report('已恢复重新识别前的文字。')
             }}
           >
-            恢复上次文字
+            {uiText('恢复上次文字')}
           </button>
         )}
       </div>

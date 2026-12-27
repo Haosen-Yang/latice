@@ -1,4 +1,4 @@
-// node tests/android.mjs [assets-directory] or --apk [path/to/latice-Android.apk] [--page-marks | --local-epub | --han | --keyboard | --long-chapter | --margin-ink]
+// node tests/android.mjs [assets-directory] or --apk [path/to/latice-Android.apk] [--page-marks | --local-epub | --han | --keyboard | --long-chapter | --margin-ink | --language]
 // Serve only the files shipped to the WebView, without the desktop HTTP server.
 import { strict as assert } from 'node:assert'
 import { createHash } from 'node:crypto'
@@ -11,13 +11,20 @@ import { chromium, devices } from 'playwright'
 const pageMarksOnly = process.argv.includes('--page-marks')
 const localEpubOnly = process.argv.includes('--local-epub')
 const hanOnly = process.argv.includes('--han')
+const languageOnly = process.argv.includes('--language')
 const [target, file] = process.argv
   .slice(2)
   .filter(
     (arg) =>
-      !['--page-marks', '--local-epub', '--han', '--keyboard', '--long-chapter', '--margin-ink'].includes(
-        arg,
-      ),
+      ![
+        '--page-marks',
+        '--local-epub',
+        '--han',
+        '--keyboard',
+        '--long-chapter',
+        '--margin-ink',
+        '--language',
+      ].includes(arg),
   )
 const apk = target === '--apk' ? file || 'latice-Android.apk' : target?.endsWith('.apk') ? target : undefined
 const prefix = 'assets/www/'
@@ -44,6 +51,7 @@ const types = {
   '.css': 'text/css',
   '.html': 'text/html',
   '.png': 'image/png',
+  '.webp': 'image/webp',
   '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2',
   '.ttf': 'font/ttf',
@@ -56,6 +64,7 @@ const types = {
 const browser = await chromium.launch(process.platform === 'win32' ? { channel: 'msedge' } : {})
 const context = await browser.newContext({
   ...devices['Pixel 7'],
+  locale: languageOnly ? 'fr-CA' : 'zh-CN',
   viewport: { width: 360, height: 800 },
   reducedMotion: 'reduce',
 })
@@ -934,12 +943,114 @@ async function checkKeyboard() {
   )
 }
 
+async function checkLanguage() {
+  const locales = ['zh-Hans', 'zh-Hant', 'ja', 'ko', 'en', 'fr', 'de', 'es', 'ru']
+  const options = el('[data-kind="language"] .language-options')
+  const option = (tag) => options.locator('[data-language="' + tag + '"]')
+  const active = (tag) => el('html[lang="' + tag + '"]').waitFor({ state: 'attached' })
+  const selected = async (tag) => {
+    await option(tag).and(el('[aria-pressed="true"]')).waitFor()
+    assert.equal(await options.locator('[aria-pressed="true"]').count(), 1)
+  }
+  const open = async () => {
+    await el('.tabs button:visible').last().tap()
+    await personal.locator('[data-action="language"]').tap()
+    await options.waitFor()
+  }
+  const changeDevice = async (tag, expected) => {
+    await page.evaluate((tag) => {
+      Object.defineProperties(navigator, {
+        language: { configurable: true, value: tag },
+        languages: { configurable: true, value: [tag] },
+      })
+      window.dispatchEvent(new Event('languagechange'))
+    }, tag)
+    await option('system').locator('small[lang="' + expected + '"]').waitFor()
+  }
+
+  // No language methods on the mock bridge. Start with the browser locale and no saved preference.
+  await active('fr')
+  await open()
+  assert.deepEqual(
+    (await options.locator('button').evaluateAll((buttons) => buttons.map((b) => b.dataset.language))).sort(),
+    ['system', ...locales].sort(),
+  )
+  await selected('system')
+  for (const [tag, expected] of [
+    ['zh-HK', 'zh-Hant'],
+    ['zh-Hans-HK', 'zh-Hans'],
+    ['zh-Hant-CN', 'zh-Hant'],
+    ['it-IT', 'en'],
+  ]) {
+    await changeDevice(tag, expected)
+    await active(expected)
+    await selected('system')
+  }
+
+  for (const locale of locales) {
+    await option(locale).tap()
+    await active(locale)
+    await selected(locale)
+    const title = await el('[data-kind="language"] h2').innerText()
+    assert.equal(title === '界面语言', locale === 'zh-Hans', 'Language sheet title for ' + locale)
+  }
+  await changeDevice('ja-JP', 'ja')
+  await active('ru')
+  await selected('ru')
+  await page.reload()
+  await active('ru')
+  await open()
+  await selected('ru')
+  await option('system').tap()
+  await selected('system')
+  await active('fr')
+  await changeDevice('ko-KR', 'ko')
+  await active('ko')
+  await page.reload()
+  await active('fr')
+  await el('.book-grid').waitFor()
+
+  // Content can exactly match a translated control. A global text replacement would corrupt it.
+  await el('input[type=file]')
+    .first()
+    .setInputFiles({
+      name: '书库.txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.from('界面语言\n\n跟随系统\n\n书签'),
+    })
+  await el('.reader.focus article').getByText('界面语言', { exact: true }).first().waitFor()
+  await back()
+  await el('.book-body[title="书库"]').first().waitFor()
+  // Android can report a different device locale from the embedded browser.
+  await page.evaluate(() => {
+    const bridge = window.LaticeReading
+    bridge.systemLanguage = () => 'zh-TW'
+    bridge.language = () => window.nativeChoice || 'system'
+    bridge.setLanguage = (tag) => {
+      window.nativeChoice = tag
+      return true
+    }
+    window.dispatchEvent(new Event('languagechange'))
+  })
+  await active('zh-Hant')
+  await open()
+  await option('es').tap()
+  await active('es')
+  assert.equal(await page.evaluate(() => window.nativeChoice), 'es')
+  await option('system').tap()
+  await active('zh-Hant')
+  assert.equal(await page.evaluate(() => window.nativeChoice), 'system')
+  assert.deepEqual(errors, [])
+  console.log('System locale, native bridge, nine language choices, persistence, reset and original text passed')
+}
+
 async function runChecks() {
   if (process.argv.includes('--margin-ink')) return checkMarginInk()
   if (process.argv.includes('--long-chapter')) return checkLongChapter()
   const response = await page.goto(origin + '/index.html')
   assert.equal(response.headers()['content-security-policy'], policy)
   await el('.book-grid').waitFor()
+  if (languageOnly) return checkLanguage()
   if (process.argv.includes('--keyboard')) return checkKeyboard()
   if (pageMarksOnly) return checkPageMarks()
   if (hanOnly) return checkHan()

@@ -1,3 +1,4 @@
+import { uiText } from './i18n'
 import { useEffect, useRef, useState } from 'react'
 import { Search } from 'lucide-react'
 import { type Content, errorMessage } from './library'
@@ -134,12 +135,12 @@ export function Find({
         <label className="read-find">
           <Search aria-hidden="true" />
           <input
-            aria-label="搜索全文"
+            aria-label={uiText('搜索全文')}
             enterKeyHint="search"
             autoFocus
             type="search"
 
-            placeholder="搜索全文"
+            placeholder={uiText('搜索全文')}
             onCompositionStart={() => ime(true)}
             onCompositionEnd={() => ime(false)}
             value={term}
@@ -151,21 +152,21 @@ export function Find({
             }}
           />
         </label>
-        <button disabled={!term.trim() || composing}>{searching ? '停止' : error ? '重试' : '搜索'}</button>
+        <button disabled={!term.trim() || composing}>{searching ? uiText('停止') : error ? uiText('重试') : uiText('搜索')}</button>
       </form>
       <p className={error ? 'error' : 'hint'} aria-live="polite">
         {status ||
           (!term.trim()
             ? pdf
-              ? '输入关键词后点搜索。扫描页可先识别文字。'
-              : '输入人名、地名或一句原文。'
+              ? uiText('输入关键词后点搜索。扫描页可先识别文字。')
+              : uiText('输入人名、地名或一句原文。')
             : '')}
       </p>
       {status === '没有找到匹配文字。' && (
         <div className="find-empty">
           <Search size={30} strokeWidth={1.4} />
-          <strong>试试更短的词</strong>
-          <span>去掉标点或空格，或换用书里的繁简字形。</span>
+          <strong>{uiText('试试更短的词')}</strong>
+          <span>{uiText('去掉标点或空格，或换用书里的繁简字形。')}</span>
           <button
             onClick={(e) => {
               write('')
@@ -173,7 +174,7 @@ export function Find({
               e.currentTarget.closest('.passage-search')?.querySelector('input')?.focus()
             }}
           >
-            重新输入
+            {uiText('重新输入')}
           </button>
         </div>
       )}

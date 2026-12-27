@@ -377,7 +377,7 @@
   border-radius: 50%;
   flex: none;
 }
-:root[data-system='android'] .mobile-ink .mi-actions button[title='加一页'] {
+:root[data-system='android'] .mobile-ink .mi-actions button[data-ui-title='加一页'] {
   background: var(--phone-paper);
   box-shadow: var(--lift-control);
   width: 36px;
@@ -405,7 +405,7 @@
 :root[data-system='android'] .mobile-ink .mi-heading {
   gap: 8px;
 }
-:root[data-system='android'] .mi-heading button[title='选文'] {
+:root[data-system='android'] .mi-heading button[data-ui-title='选文'] {
   min-width: 30px;
 }
 :root[data-system='android'] .mobile-ink .mi-row.mi-eraser button,

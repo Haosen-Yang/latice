@@ -17,6 +17,7 @@ try {
     )
     try {
       const page = await browser.newPage({
+        locale: 'zh-CN',
         viewport: { width: 320, height: 650 },
         hasTouch: true,
         isMobile: true,

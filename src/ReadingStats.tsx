@@ -1,3 +1,4 @@
+import { uiText } from './i18n'
 import { android } from './android'
 import { Cover } from './BookCover'
 import { useState, useEffect } from 'react'
@@ -83,7 +84,7 @@ export function ReadingStats({
   }
   const target = (
     <select
-      aria-label="每日阅读目标"
+      aria-label={uiText('每日阅读目标')}
       value={goal}
       onChange={(e) => {
         setGoal(Number(e.target.value))
@@ -93,7 +94,7 @@ export function ReadingStats({
     >
       {[5, 10, 15, 20, 30, 45, 60, 90, 120].map((n) => (
         <option key={n} value={n}>
-          {n} 分钟
+          {n} {uiText('分钟')}
         </option>
       ))}
     </select>
@@ -103,7 +104,7 @@ export function ReadingStats({
     select('')
   }
   return (
-    <Drawer kind="stats" back={back} title="阅读记录" close={close} done>
+    <Drawer kind="stats" back={back} title={uiText('阅读记录')} close={close} done>
       <div className="time-log">
         <section className="day-summary">
           <div className="today-time">
@@ -111,7 +112,7 @@ export function ReadingStats({
               <svg
                 viewBox="0 0 100 100"
                 role="img"
-                aria-label={'今日目标完成 ' + Math.floor((elapsed * 100) / (goal * unit)) + '%'}
+                aria-label={uiText('今日目标完成 ') + Math.floor((elapsed * 100) / (goal * unit)) + '%'}
               >
                 <circle cx="50" cy="50" r="43" stroke="var(--soft-fill)" />
                 <circle
@@ -128,15 +129,15 @@ export function ReadingStats({
 
               {android ? (
                 <div className="goal-text">
-                  <span>今日阅读</span>
+                  <span>{uiText('今日阅读')}</span>
                   <strong data-long={elapsed >= unit * 1000} aria-label={duration(elapsed)}>
                     {elapsed && elapsed < unit
                       ? Math.max(1, Math.floor(elapsed / 1000))
                       : Math.floor(elapsed / unit)}
-                    <small>{elapsed && elapsed < unit ? '秒' : '分钟'}</small>
+                    <small>{elapsed && elapsed < unit ? uiText('秒') : uiText('分钟')}</small>
                   </strong>
                   <label>
-                    目标 {goal} 分钟 <ChevronDown size={14} />
+                    {uiText('目标')} {goal} {uiText('分钟')} <ChevronDown size={14} />
                     {target}
                   </label>
                 </div>
@@ -149,21 +150,21 @@ export function ReadingStats({
             </div>
             {!android && (
               <div>
-                <span>今天已读</span>
+                <span>{uiText('今天已读')}</span>
                 <strong>{duration(elapsed)}</strong>
-                <label>每日目标 {target}</label>
+                <label>{uiText('每日目标')} {target}</label>
               </div>
             )}
           </div>
           <div className="time-milestones">
             <div>
-              <strong>{streak(log, now)} 天</strong>连续阅读
+              <strong>{streak(log, now)} {uiText('天')}</strong>{uiText('连续阅读')}
             </div>
             <div>
-              <strong>{Object.keys(log).length} 天</strong>累计阅读
+              <strong>{Object.keys(log).length} {uiText('天')}</strong>{uiText('累计阅读')}
             </div>
             <div>
-              <strong>{books.filter((b) => b.finishedAt).length} 本</strong>已读完
+              <strong>{books.filter((b) => b.finishedAt).length} {uiText('本')}</strong>{uiText('已读完')}
             </div>
           </div>
         </section>
@@ -203,7 +204,7 @@ export function ReadingStats({
                 <>
                   <div className="time-week">
                     <button
-                      aria-label="上一月"
+                      aria-label={uiText('上一月')}
                       onClick={() => {
                         stepMonth(month - 1)
                         select('')
@@ -212,10 +213,10 @@ export function ReadingStats({
                       <ChevronLeft />
                     </button>
                     <strong>
-                      {first.getFullYear()} 年 {first.getMonth() + 1} 月
+                      {first.getFullYear()} {uiText('年')} {first.getMonth() + 1} {uiText('月')}
                     </strong>
                     <button
-                      aria-label="下一月"
+                      aria-label={uiText('下一月')}
                       disabled={!month}
                       onClick={() => {
                         stepMonth(month + 1)
@@ -259,13 +260,13 @@ export function ReadingStats({
               ) : (
                 <>
                   <div className="time-week">
-                    <button aria-label="上一周" onClick={() => step(-1)}>
+                    <button aria-label={uiText('上一周')} onClick={() => step(-1)}>
                       <ChevronLeft />
                     </button>
                     <strong>
                       {short(recent[0])} – {short(recent[6])}
                     </strong>
-                    <button aria-label="下一周" disabled={!week} onClick={() => step(1)}>
+                    <button aria-label={uiText('下一周')} disabled={!week} onClick={() => step(1)}>
                       <ChevronRight />
                     </button>
                   </div>
@@ -281,7 +282,7 @@ export function ReadingStats({
                             short(d) +
                             '，' +
                             duration(times[i]) +
-                            (android && times[i] >= goal * unit ? '，已达标' : '')
+                            (android && times[i] >= goal * unit ? uiText('，已达标') : '')
                           }
                           disabled={key > today}
                           onClick={() => select(key === focus ? '' : key)}
@@ -295,7 +296,7 @@ export function ReadingStats({
                               <Check size={13} />
                             )}
                           </i>
-                          <span>{key === today ? '今' : '一二三四五六日'[i]}</span>
+                          <span>{key === today ? uiText('今') : '一二三四五六日'[i]}</span>
                         </button>
                       )
                     })}
@@ -308,11 +309,11 @@ export function ReadingStats({
                     ? short(recent.find((d) => dayKey(d) === focus)!)
                     : calendar
                       ? month
-                        ? '该月合计'
-                        : '本月合计'
+                        ? uiText('该月合计')
+                        : uiText('本月合计')
                       : week
-                        ? '该周合计'
-                        : '本周已读'}
+                        ? uiText('该周合计')
+                        : uiText('本周已读')}
                 </span>
                 {!android && ' · '}
                 {duration(sum(accumulated))}
@@ -331,7 +332,7 @@ export function ReadingStats({
         </section>
         <div className="pref-list">
           <label className="time-toggle row">
-            记录阅读时间
+            {uiText('记录阅读时间')}
             <input
               type="checkbox"
               checked={on}
@@ -345,15 +346,15 @@ export function ReadingStats({
         </div>
         <p className="hint">
           {android
-            ? '切到后台、打开面板或闲置 3 分钟后暂停。'
-            : '仅统计本机前台阅读时间。打开面板、切到后台或 3 分钟没有操作时暂停。点柱形可按天查看，数字以分钟计。'}
+            ? uiText('切到后台、打开面板或闲置 3 分钟后暂停。')
+            : uiText('仅统计本机前台阅读时间。打开面板、切到后台或 3 分钟没有操作时暂停。点柱形可按天查看，数字以分钟计。')}
         </p>
-        {error && <p role="alert">{error}</p>}
+        {error && <p role="alert">{uiText(error)}</p>}
         {Object.keys(log).length > 0 &&
           (confirm ? (
             <div className="row">
               <button className="secondary" onClick={() => ask(false)}>
-                取消
+                {uiText('取消')}
               </button>
               <button
                 className="primary danger"
@@ -369,13 +370,13 @@ export function ReadingStats({
                   }
                 }}
               >
-                确认清空时长
+                {uiText('确认清空时长')}
               </button>
             </div>
           ) : (
             <button className="time-clear" onClick={() => ask(true)}>
               <Trash2 size={16} />
-              清空本机时长
+              {uiText('清空本机时长')}
             </button>
           ))}
       </div>

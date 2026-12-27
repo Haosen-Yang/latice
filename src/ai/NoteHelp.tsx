@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { useRef, useState, useEffect, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { ArrowUp, ChevronRight, ListTree, SpellCheck, LoaderCircle, KeyRound } from 'lucide-react'
@@ -108,31 +109,31 @@ export function NoteHelp({
           onClick={begin}
           disabled={!text.trim()}
         >
-          <Glyph name="assistant" size={20} /> AI 整理
+          <Glyph name="assistant" size={20} /> {uiText('AI 整理')}
         </button>
         {open &&
           createPortal(
             <div onKeyDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}>
-              <Drawer title={selected ? '整理选文' : '整理笔记'} kind="note-rewrite" short close={dismiss}>
+              <Drawer title={selected ? uiText('整理选文') : uiText('整理笔记')} kind="note-rewrite" short close={dismiss}>
                 <div className="ax-rewrite">
                   {!active ? (
                     <>
-                      <p>连接后可校对、整理提纲或提取待办。选择操作后才会发送文字。</p>
+                      <p>{uiText('连接后可校对、整理提纲或提取待办。选择操作后才会发送文字。')}</p>
                       <div className="ax-tasks">
                         <button type="button" onClick={() => configure(true)}>
                           <KeyRound />
-                          连接阅读助手
+                          {uiText('连接阅读助手')}
                           <ChevronRight />
                         </button>
                       </div>
                     </>
                   ) : stale || (reply && reply.input !== text) ? (
-                    <p>原文已更改，请重新选择需要整理的文字。</p>
+                    <p>{uiText('原文已更改，请重新选择需要整理的文字。')}</p>
                   ) : passage.length > 12000 ? (
-                    <p>文字超过 12,000 字。请先长按选定需要处理的段落，再打开 AI 整理。</p>
+                    <p>{uiText('文字超过 12,000 字。请先长按选定需要处理的段落，再打开 AI 整理。')}</p>
                   ) : reply ? (
                     <>
-                      <p>整理结果 · {selected ? '尚未更改选文' : '尚未更改正文'}</p>
+                      <p>{uiText('整理结果 ·')} {selected ? uiText('尚未更改选文') : uiText('尚未更改正文')}</p>
                       <div className="ax-reply">{reply.answer}</div>
                       <div className="ax-adopt">
                         <button
@@ -144,11 +145,11 @@ export function NoteHelp({
                             )
                           }
                         >
-                          {selected ? '替换选文' : '替换文字'}
+                          {selected ? uiText('替换选文') : uiText('替换文字')}
                         </button>
-                        <button onClick={() => adopt(text + '\n\n' + reply.answer)}>追加到末尾</button>
+                        <button onClick={() => adopt(text + '\n\n' + reply.answer)}>{uiText('追加到末尾')}</button>
                         <button className="back-level" onClick={() => display(undefined)}>
-                          返回
+                          {uiText('返回')}
                         </button>
                       </div>
                     </>
@@ -158,18 +159,18 @@ export function NoteHelp({
                         {passage.length > 140 ? passage.slice(0, 140) + '…' : passage}
                       </p>
                       <p>
-                        仅发送{selected ? '所选文字' : '笔记正文'}和指令至{' '}
-                        {new URL(active.config.url).hostname}，共 {Array.from(passage).length}{' '}
-                        字符。可能计费。
+                        {uiText('仅发送')}{selected ? uiText('所选文字') : uiText('笔记正文')}{uiText('和指令至')}{' '}
+                        {new URL(active.config.url).hostname}{uiText('，共')} {Array.from(passage).length}{' '}
+                        {uiText('字符。可能计费。')}
                       </p>
                       {busy ? (
                         <div className="ax-wait">
                           <span className="inline" role="status">
                             <LoaderCircle size={18} className="spin" />
-                            整理中…
+                            {uiText('整理中…')}
                           </span>
                           <button type="button" onClick={() => ctrl.current?.abort()}>
-                            停止整理
+                            {uiText('停止整理')}
                           </button>
                         </div>
                       ) : (
@@ -185,7 +186,7 @@ export function NoteHelp({
                                   onClick={() => rewrite(task)}
                                 >
                                   <Icon />
-                                  {label}
+                                  {uiText(label)}
                                   <ChevronRight />
                                 </button>
                               )
@@ -199,22 +200,22 @@ export function NoteHelp({
                             }}
                           >
                             <input
-                              aria-label="自定义整理要求"
+                              aria-label={uiText('自定义整理要求')}
                               value={custom}
                               onChange={(e) => instruct(e.target.value)}
                               maxLength={500}
-                              placeholder="自定义要求，例如翻译成英文"
+                              placeholder={uiText('自定义要求，例如翻译成英文')}
                             />
-                            <button aria-label="发送整理要求" disabled={!custom.trim() || !passage.trim()}>
+                            <button aria-label={uiText('发送整理要求')} disabled={!custom.trim() || !passage.trim()}>
                               <ArrowUp />
                             </button>
                           </form>
-                          {!selected && <p>只想处理某一段？先在正文长按选字，再点「AI 整理」。</p>}
+                          {!selected && <p>{uiText('只想处理某一段？先在正文长按选字，再点「AI 整理」。')}</p>}
                         </>
                       )}
                       {error && (
                         <p className="error" role="alert">
-                          {error}
+                          {uiText(error)}
                         </p>
                       )}
                     </>
@@ -239,7 +240,7 @@ export function NoteHelp({
           onClick={() => setOpen(!open)}
         >
           <ListChecks size={14} />
-          {open ? '收起 AI' : 'AI 整理'}
+          {open ? uiText('收起 AI') : uiText('AI 整理')}
         </button>
         {undo && undo.after === text && (
           <button
@@ -249,53 +250,53 @@ export function NoteHelp({
               remember(undefined)
             }}
           >
-            撤销整理
+            {uiText('撤销整理')}
           </button>
         )}
       </div>
       {open && (
         <div className="note-help-body">
           {!active ? (
-            <p className="hint">请先在「AI 阅读助手」里配置接口，随手记关闭后会保留草稿。</p>
+            <p className="hint">{uiText('请先在「AI 阅读助手」里配置接口，随手记关闭后会保留草稿。')}</p>
           ) : text.length > 12000 ? (
-            <p className="hint">笔记超过 12,000 字，请分段处理。</p>
+            <p className="hint">{uiText('笔记超过 12,000 字，请分段处理。')}</p>
           ) : (
             <>
               <p>
-                仅将本条文字发送至 {new URL(active.config.url).hostname}，不附笔迹或书中选文。请求可能计费。
+                {uiText('仅将本条文字发送至')} {new URL(active.config.url).hostname}{uiText('，不附笔迹或书中选文。请求可能计费。')}
               </p>
               <div className="inline">
                 {busy ? (
                   <button type="button" onClick={() => ctrl.current?.abort()}>
-                    停止整理
+                    {uiText('停止整理')}
                   </button>
                 ) : (
                   instructions.map(([label, task]) => (
                     <button type="button" key={label} disabled={!text.trim()} onClick={() => rewrite(task)}>
-                      {label}
+                      {uiText(label)}
                     </button>
                   ))
                 )}
               </div>
-              {error && <p className="error">{error}</p>}
+              {error && <p className="error">{uiText(error)}</p>}
               {reply &&
                 (reply.input === text ? (
                   <>
                     <div className="rewrite-preview">{reply.answer}</div>
                     <div className="inline">
                       <button type="button" onClick={() => adopt(reply.answer)}>
-                        替换文字
+                        {uiText('替换文字')}
                       </button>
                       <button type="button" onClick={() => adopt(text + '\n\n' + reply.answer)}>
-                        追加到末尾
+                        {uiText('追加到末尾')}
                       </button>
                       <button type="button" onClick={() => display(undefined)}>
-                        忽略
+                        {uiText('忽略')}
                       </button>
                     </div>
                   </>
                 ) : (
-                  <p>原文已更改，请重新整理。</p>
+                  <p>{uiText('原文已更改，请重新整理。')}</p>
                 ))}
             </>
           )}

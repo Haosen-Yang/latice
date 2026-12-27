@@ -37,6 +37,7 @@ const data = {
 try {
   const page = await browser.newPage({
     ...devices['iPhone 15 Pro'],
+    locale: 'zh-CN',
     viewport: { width: 393, height: 852 },
     deviceScaleFactor: 2,
     reducedMotion: 'reduce',

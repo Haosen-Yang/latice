@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as Pointer } from 'react'
 import { createPortal } from 'react-dom'
 import {
@@ -134,7 +135,7 @@ function PageLayer({
     saving((n) => n + 1)
     void saveBook(record.id, (b) => withPageInk(b, page, sheet.count, ink, next))
       .then(update)
-      .catch((e) => notify('批注未保存。' + errorMessage(e)))
+      .catch((e) => notify(uiText('批注未保存。') + errorMessage(e)))
       .finally(() => {
         if (mounted.current) saving((n) => n - 1)
       })
@@ -271,7 +272,7 @@ function PageLayer({
       show(false)
     } catch (e) {
       show(false)
-      notify('导出失败。' + errorMessage(e))
+      notify(uiText('导出失败。') + errorMessage(e))
     } finally {
       setBusy(false)
     }
@@ -281,7 +282,7 @@ function PageLayer({
       <canvas
         ref={canvas}
         className="page-ink"
-        aria-label={'第 ' + (page + 1) + ' 页的原页批注'}
+        aria-label={uiText('第 ') + (page + 1) + uiText(' 页的原页批注')}
         width={visible && dims ? dims.width : 1}
         height={visible && dims ? dims.height : 1}
         data-writing={drawing}
@@ -302,7 +303,7 @@ function PageLayer({
           <div
             className="page-ink-bar"
             role="toolbar"
-            aria-label="PDF 批注工具"
+            aria-label={uiText('PDF 批注工具')}
             onPointerDown={(e) => e.stopPropagation()}
             onTouchStart={(e) => e.stopPropagation()}
             onTouchEnd={(e) => e.stopPropagation()}
@@ -313,8 +314,8 @@ function PageLayer({
                 type="button"
                 key={id}
                 aria-pressed={tool === id}
-                aria-label={title}
-                title={title}
+                aria-label={uiText(title)}
+                title={uiText(title)}
                 onClick={() => editTool(id)}
               >
                 <Icon />
@@ -322,35 +323,35 @@ function PageLayer({
               </button>
             ))}
             <button
-              aria-label="撤销笔迹"
-              title="撤销笔迹"
+              aria-label={uiText('撤销笔迹')}
+              title={uiText('撤销笔迹')}
               disabled={!undo.current.length}
               onClick={() => step(true)}
             >
               <Undo2 />
             </button>
             <button
-              aria-label="重做笔迹"
-              title="重做笔迹"
+              aria-label={uiText('重做笔迹')}
+              title={uiText('重做笔迹')}
               disabled={!redo.current.length}
               onClick={() => step(false)}
             >
               <Redo2 />
             </button>
-            <button title="笔色与导出" aria-label="笔色与导出" onClick={() => show(true)}>
+            <button title={uiText('笔色与导出')} aria-label={uiText('笔色与导出')} onClick={() => show(true)}>
               <Ellipsis />
             </button>
             <span className="page-ink-status" role="status">
-              {pending ? '保存中…' : ink.length ? '已自动保存' : '在原页书写'}
+              {pending ? uiText('保存中…') : ink.length ? uiText('已自动保存') : uiText('在原页书写')}
             </span>
-            <button className="page-ink-done" title="完成批注" aria-label="完成批注" onClick={toggle}>
+            <button className="page-ink-done" title={uiText('完成批注')} aria-label={uiText('完成批注')} onClick={toggle}>
               <Check />
             </button>
           </div>,
           host,
         )}
       {options && active && (
-        <Drawer title="PDF 批注" close={() => show(false)} short done>
+        <Drawer title={uiText('PDF 批注')} close={() => show(false)} short done>
           <div
             className="page-ink-options"
             onPointerDown={(e) => e.stopPropagation()}
@@ -361,7 +362,7 @@ function PageLayer({
             <div className="choices">
               {(['pen', 'marker'] as const).map((k) => (
                 <button className={brush === k ? 'chosen' : ''} key={k} onClick={() => choose(k)}>
-                  {k === 'pen' ? '钢笔' : '荧光笔'}
+                  {k === 'pen' ? uiText('钢笔') : uiText('荧光笔')}
                 </button>
               ))}
             </div>
@@ -369,8 +370,8 @@ function PageLayer({
               {colors.map(([name, color]) => (
                 <button
                   key={color}
-                  title={name + '色'}
-                  aria-label={name + '色'}
+                  title={name + uiText('色')}
+                  aria-label={name + uiText('色')}
                   aria-pressed={brushes[brush].color === color}
                   style={{ color }}
                   onClick={() => {
@@ -383,7 +384,7 @@ function PageLayer({
               ))}
             </div>
             <label className="row">
-              粗细
+              {uiText('粗细')}
               <input
                 type="range"
                 min="1"
@@ -397,7 +398,7 @@ function PageLayer({
               <span>{brushes[brush].width}</span>
             </label>
             <label className="row">
-              允许手指书写
+              {uiText('允许手指书写')}
               <input
                 type="checkbox"
                 checked={finger}
@@ -408,8 +409,8 @@ function PageLayer({
               />
             </label>
             <p className="hint">
-              批注自动存入笔记，原文件保留。
-              {finger ? '选手掌可移动页面。' : '可用手指拖动页面，使用触控笔书写。'}
+              {uiText('批注自动存入笔记，原文件保留。')}
+              {finger ? uiText('选手掌可移动页面。') : uiText('可用手指拖动页面，使用触控笔书写。')}
             </p>
             <button
               className="secondary full"
@@ -417,7 +418,7 @@ function PageLayer({
               onClick={() => save(false)}
             >
               <ImageDown size={18} />
-              导出当前页 PNG
+              {uiText('导出当前页 PNG')}
             </button>
             {!harmony && (
               <button
@@ -426,10 +427,10 @@ function PageLayer({
                 onClick={() => save(true)}
               >
                 <FileDown size={18} />
-                导出带批注的 PDF
+                {uiText('导出带批注的 PDF')}
               </button>
             )}
-            {busy && <p role="status">正在生成副本…</p>}
+            {busy && <p role="status">{uiText('正在生成副本…')}</p>}
           </div>
         </Drawer>
       )}

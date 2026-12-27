@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { X, ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react'
@@ -53,13 +54,13 @@ export function JournalPicture({ sheets, ink, image, page, count, browse }: Prop
             browse((page + 1) % count)
           }}
         >
-          第 {page + 1} / {count} 页<ChevronRight size={16} />
+          {uiText('第')} {page + 1} / {count} {uiText('页')}<ChevronRight size={16} />
         </button>
       )}
       <button
         type="button"
         className="jp-open"
-        aria-label="查看手写原页"
+        aria-label={uiText('查看手写原页')}
         style={
           { '--crop': Math.max(0, Math.min(1, (center - 0.19) / 0.62)) * 100 + '%' } as React.CSSProperties
         }
@@ -78,7 +79,7 @@ export function JournalPicture({ sheets, ink, image, page, count, browse }: Prop
           <dialog
             className="jp-view"
             ref={modal}
-            aria-label="手写原页"
+            aria-label={uiText('手写原页')}
             onCancel={(e) => {
               e.preventDefault()
               e.stopPropagation()
@@ -91,12 +92,12 @@ export function JournalPicture({ sheets, ink, image, page, count, browse }: Prop
             }}
           >
             <div className="jp-title">
-              <button aria-label="关闭手写原页" type="button" onClick={close}>
+              <button aria-label={uiText('关闭手写原页')} type="button" onClick={close}>
                 <X />
               </button>
-              <strong>手写笔记</strong>
+              <strong>{uiText('手写笔记')}</strong>
               <button type="button" onClick={() => enlarge(!zoom)}>
-                {zoom ? '适合页面' : '放大'}
+                {zoom ? uiText('适合页面') : uiText('放大')}
               </button>
             </div>
             <div
@@ -112,23 +113,23 @@ export function JournalPicture({ sheets, ink, image, page, count, browse }: Prop
                 start.current = null
               }}
             >
-              <canvas ref={ref} aria-label="手写原稿" width={1500} height={height * 1.5} />
+              <canvas ref={ref} aria-label={uiText('手写原稿')} width={1500} height={height * 1.5} />
             </div>
             <div className="jp-folio">
               <button
                 type="button"
-                aria-label="上一张纸"
+                aria-label={uiText('上一张纸')}
                 disabled={page === 0}
                 onClick={() => jump(page - 1)}
               >
                 <ChevronLeft />
               </button>
               <span>
-                第 {page + 1} / {count} 页
+                {uiText('第')} {page + 1} / {count} {uiText('页')}
               </span>
               <button
                 type="button"
-                aria-label="下一张纸"
+                aria-label={uiText('下一张纸')}
                 disabled={page === count - 1}
                 onClick={() => jump(page + 1)}
               >

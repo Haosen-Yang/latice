@@ -35,6 +35,7 @@ try {
     const browser = await engine.launch(!phone && process.platform === 'win32' ? { channel: 'msedge' } : {})
     const page = await browser.newPage({
       ...(phone ? devices['iPhone 15 Pro'] : devices['Desktop Chrome']),
+      locale: 'zh-CN',
       viewport: phone ? { width: 393, height: 852 } : { width: 1270, height: 800 },
       reducedMotion: 'reduce',
       deviceScaleFactor: process.env.CAPTURE ? 2 : 1,

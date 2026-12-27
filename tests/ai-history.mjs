@@ -18,7 +18,11 @@ try {
       kit === chromium && process.platform === 'win32' ? { channel: 'msedge' } : {},
     )
     try {
-      const page = await browser.newPage({ viewport: { width: 375, height: 812 }, serviceWorkers: 'block' })
+      const page = await browser.newPage({
+        locale: 'zh-CN',
+        viewport: { width: 375, height: 812 },
+        serviceWorkers: 'block',
+      })
       const errors = []
       const calls = []
       page.setDefaultTimeout(16000)

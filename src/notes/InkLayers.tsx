@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { useState } from 'react'
 import {
   Check,
@@ -74,12 +75,12 @@ export function InkLayers({
       <Drawer
         title={
           mode === 'rename'
-            ? '重命名图层'
+            ? uiText('重命名图层')
             : mode === 'new'
-              ? '新建图层'
+              ? uiText('新建图层')
               : mode === 'move'
-                ? '选区移至'
-                : '本页图层'
+                ? uiText('选区移至')
+                : uiText('本页图层')
         }
         short
         kind="ink-layers"
@@ -90,7 +91,7 @@ export function InkLayers({
             <button
               className="note-save"
               type="button"
-              aria-label="确认图层"
+              aria-label={uiText('确认图层')}
               disabled={invalid}
               onClick={submit}
             >
@@ -104,11 +105,11 @@ export function InkLayers({
             <div className="ink-layer-name">
               <input
                 type="text"
-                aria-label="图层名称"
+                aria-label={uiText('图层名称')}
                 value={name}
                 autoFocus
                 maxLength={24}
-                placeholder={mode === 'move' ? '输入新图层名称' : '图层名称'}
+                placeholder={mode === 'move' ? uiText('输入新图层名称') : uiText('图层名称')}
                 onChange={(e) => change(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
@@ -117,7 +118,7 @@ export function InkLayers({
                   }
                 }}
               />
-              {duplicate && label !== active && <small>已有同名图层</small>}
+              {duplicate && label !== active && <small>{uiText('已有同名图层')}</small>}
             </div>
           )}
           {(!mode || mode === 'move') &&
@@ -126,7 +127,7 @@ export function InkLayers({
                 <button
                   type="button"
                   disabled={mode === 'move' && (item.locked || item.name === active)}
-                  aria-label={'切换图层 · ' + item.name}
+                  aria-label={uiText('切换图层 · ') + item.name}
                   aria-pressed={item.name === active}
                   onClick={() =>
                     mode === 'move'
@@ -136,13 +137,13 @@ export function InkLayers({
                 >
                   {item.name === active ? <Check /> : <Layers />}
                   <span>{item.name}</span>
-                  <small>{item.count} 项</small>
+                  <small>{item.count} {uiText('项')}</small>
                 </button>
                 {!mode && (
                   <button
                     type="button"
                     disabled={!item.count}
-                    aria-label={(item.locked ? '解锁' : '锁定') + '图层 · ' + item.name}
+                    aria-label={(item.locked ? uiText('解锁') : uiText('锁定')) + uiText('图层 · ') + item.name}
                     onClick={() => apply(active, lockLayer(lines, item.name, !item.locked))}
                   >
                     {item.locked ? <LockKeyhole /> : <LockKeyholeOpen />}
@@ -154,11 +155,11 @@ export function InkLayers({
             <>
               <button type="button" className="ink-layer-move" onClick={navigate}>
                 <MapPinned />
-                本页对象
+                {uiText('本页对象')}
               </button>
               <button type="button" className="ink-layer-move" onClick={find}>
                 <ScanText />
-                手写检索
+                {uiText('手写检索')}
               </button>
               <div className="ink-layer-actions">
                 <button
@@ -169,7 +170,7 @@ export function InkLayers({
                   }}
                 >
                   <Plus />
-                  新建
+                  {uiText('新建')}
                 </button>
                 <button
                   type="button"
@@ -180,7 +181,7 @@ export function InkLayers({
                   }}
                 >
                   <Pencil />
-                  改名
+                  {uiText('改名')}
                 </button>
                 <button
                   type="button"
@@ -188,7 +189,7 @@ export function InkLayers({
                   onClick={() => order(true)}
                 >
                   <ArrowUpToLine />
-                  置顶
+                  {uiText('置顶')}
                 </button>
                 <button
                   type="button"
@@ -196,7 +197,7 @@ export function InkLayers({
                   onClick={() => order(false)}
                 >
                   <ArrowDownToLine />
-                  置底
+                  {uiText('置底')}
                 </button>
               </div>
               {!!selected.length && (
@@ -209,15 +210,15 @@ export function InkLayers({
                   }}
                 >
                   <MoveRight />
-                  将选区移至其他图层
+                  {uiText('将选区移至其他图层')}
                 </button>
               )}
             </>
           )}
           <p>
             {mode === 'move'
-              ? '选择目标图层，或输入新名称后点右上角完成。'
-              : '只编辑当前层。锁定可保护笔迹和文字，页面整理仍可移除整页。空图层在写入内容后保存。'}
+              ? uiText('选择目标图层，或输入新名称后点右上角完成。')
+              : uiText('只编辑当前层。锁定可保护笔迹和文字，页面整理仍可移除整页。空图层在写入内容后保存。')}
           </p>
         </div>
       </Drawer>

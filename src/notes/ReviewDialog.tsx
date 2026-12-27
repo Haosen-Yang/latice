@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { Written } from './Writing'
 import { PhotoStrip } from './Photos'
 import { useLayoutEffect, useRef, useState } from 'react'
@@ -103,7 +104,7 @@ export function Review({ entries, close, jump }: Props) {
     <dialog
       ref={dialog}
       className="mk-review"
-      aria-label="复习笔记"
+      aria-label={uiText('复习笔记')}
       onCancel={(event) => {
         event.preventDefault()
         event.stopPropagation()
@@ -140,14 +141,14 @@ export function Review({ entries, close, jump }: Props) {
       <div className="rv-panel">
         <div className="rv-toolbar">
           <div className="rv-left">
-            <button className="icon" aria-label="结束复习" onClick={close}>
+            <button className="icon" aria-label={uiText('结束复习')} onClick={close}>
               <X size={19} />
             </button>
             {undo && (
               <button
                 className="icon"
-                title="撤销评分"
-                aria-label="撤销评分"
+                title={uiText('撤销评分')}
+                aria-label={uiText('撤销评分')}
                 aria-keyshortcuts="Control+z Meta+z"
                 onClick={ungrade}
               >
@@ -155,25 +156,25 @@ export function Review({ entries, close, jump }: Props) {
               </button>
             )}
           </div>
-          <strong>{practice ? '自由练习' : '复习笔记'}</strong>
+          <strong>{practice ? uiText('自由练习') : uiText('复习笔记')}</strong>
           <span>{current && total - queue.length + 1 + ' / ' + total}</span>
         </div>
         {current && (
           <progress
             className="rv-progress"
-            aria-label="本轮复习进度"
+            aria-label={uiText('本轮复习进度')}
             max={total}
             value={total - queue.length + 1}
           />
         )}
-        {warning && <p role="alert">本机无法保存复习进度，本轮仍可继续。</p>}
-        {changed && <p role="alert">复习进度已在别处更新，保留了新进度。</p>}
+        {warning && <p role="alert">{uiText('本机无法保存复习进度，本轮仍可继续。')}</p>}
+        {changed && <p role="alert">{uiText('复习进度已在别处更新，保留了新进度。')}</p>}
         {current ? (
           <>
             <div className="rv-body" ref={body} aria-live="polite">
               <div className="rv-source">
                 {source && jump ? (
-                  <button title="回到原文" onClick={() => jump(current.entry)}>
+                  <button title={uiText('回到原文')} onClick={() => jump(current.entry)}>
                     <span className="cut">
                       {current.entry.book.title} · {current.entry.mark.label}
                     </span>
@@ -183,7 +184,7 @@ export function Review({ entries, close, jump }: Props) {
                   <span>
                     {source
                       ? current.entry.book.title
-                      : '随手记 · ' + shortDate.format(current.entry.mark.id)}
+                      : uiText('随手记 · ') + shortDate.format(current.entry.mark.id)}
                   </span>
                 )}
               </div>
@@ -192,7 +193,7 @@ export function Review({ entries, close, jump }: Props) {
               </p>
               {shown && (
                 <div className="rv-answer">
-                  <strong>答案</strong>
+                  <strong>{uiText('答案')}</strong>
                   {prompt.answer && (
                     <p>
                       <Written text={prompt.answer} />
@@ -208,7 +209,7 @@ export function Review({ entries, close, jump }: Props) {
             </div>
             {shown && !practice && (
               <span className="rv-next">
-                记住后，下次复习在 {shortDate.format(nextSchedule(current.progress.level, true).due)}
+                {uiText('记住后，下次复习在')} {shortDate.format(nextSchedule(current.progress.level, true).due)}
               </span>
             )}
             <div className="rv-actions">
@@ -217,23 +218,23 @@ export function Review({ entries, close, jump }: Props) {
                   <button
                     className="secondary"
                     aria-keyshortcuts="1"
-                    title="按 1，本轮稍后再练"
+                    title={uiText('按 1，本轮稍后再练')}
                     onClick={() => grade(false)}
                   >
-                    <RotateCcw size={17} /> 重来 <kbd>1</kbd>
+                    <RotateCcw size={17} /> {uiText('重来')} <kbd>1</kbd>
                   </button>
                   <button
                     className="primary"
                     aria-keyshortcuts="2"
-                    title="按 2，移到下一张"
+                    title={uiText('按 2，移到下一张')}
                     onClick={() => grade(true)}
                   >
-                    <Check size={17} /> 记住 <kbd>2</kbd>
+                    <Check size={17} /> {uiText('记住')} <kbd>2</kbd>
                   </button>
                 </>
               ) : (
                 <button key="show" className="primary" aria-keyshortcuts="Space" onClick={() => reveal(true)}>
-                  显示答案 <kbd>空格</kbd>
+                  {uiText('显示答案')} <kbd>{uiText('空格')}</kbd>
                 </button>
               )}
             </div>
@@ -242,26 +243,26 @@ export function Review({ entries, close, jump }: Props) {
           <>
             <div className="rv-body rv-finish" aria-live="polite">
               <CircleCheck size={38} strokeWidth={1.5} />
-              <strong>{total ? '本轮完成' : '今天已复习完'}</strong>
+              <strong>{total ? uiText('本轮完成') : uiText('今天已复习完')}</strong>
               <p>
-                {total > 0 && '共 ' + total + ' 条 · '}
-                {Number.isFinite(next) ? '下次复习 ' + shortDate.format(next) : '暂时没有可复习的笔记'}
+                {total > 0 && uiText('共 ') + total + uiText(' 条 · ')}
+                {Number.isFinite(next) ? uiText('下次复习 ') + shortDate.format(next) : uiText('暂时没有可复习的笔记')}
               </p>
             </div>
             <div className="rv-actions">
               <button
                 className="secondary"
-                title="练习全部，不更改复习计划"
+                title={uiText('练习全部，不更改复习计划')}
                 disabled={!cards.length}
                 onClick={() => {
                   setUndo(undefined)
                   setRound({ cards, queue: cards, total: cards.length, practice: true })
                 }}
               >
-                全部再练
+                {uiText('全部再练')}
               </button>
               <button className="primary" onClick={close}>
-                完成
+                {uiText('完成')}
               </button>
             </div>
           </>

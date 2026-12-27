@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { useEffect, useState } from 'react'
 import { Search, ChevronRight, Copy } from 'lucide-react'
 import type { PdfBook } from './index'
@@ -58,15 +59,15 @@ export function PaperIndex({
         <input
           type="search"
           value={query}
-          aria-label="查找图表或文献"
-          placeholder="图号、作者、关键词或 DOI"
+          aria-label={uiText('查找图表或文献')}
+          placeholder={uiText('图号、作者、关键词或 DOI')}
           onChange={(e) => {
             search(e.target.value)
             show(40)
           }}
         />
       </label>
-      <nav aria-label="文献类型">
+      <nav aria-label={uiText('文献类型')}>
         {(Object.keys(labels) as (keyof typeof labels)[]).map((k) => (
           <button
             key={k}
@@ -82,21 +83,21 @@ export function PaperIndex({
       </nav>
       <div>
         <small>
-          {done ? '已检查' : '本机检索'} {data.next} / {book.count} 页 · {rows.length} 条
+          {done ? uiText('已检查') : uiText('本机检索')} {data.next} / {book.count} {uiText('页 ·')} {rows.length} {uiText('条')}
         </small>
-        {!done && <button onClick={() => pause(!paused)}>{paused ? '继续' : '暂停'}</button>}
+        {!done && <button onClick={() => pause(!paused)}>{paused ? uiText('继续') : uiText('暂停')}</button>}
       </div>
-      {capped && <p>仅列出前 {maxEntries} 条，未检查全部内容。</p>}
-      {data.skipped > 0 && <p>{data.skipped} 页文字无法读取，已跳过。</p>}
+      {capped && <p>{uiText('仅列出前')} {maxEntries} {uiText('条，未检查全部内容。')}</p>}
+      {data.skipped > 0 && <p>{data.skipped} {uiText('页文字无法读取，已跳过。')}</p>}
       {mode === 'here' && (
-        <p>按{target ? '选中标号' : '第 ' + (page + 1) + ' 页的标号'}匹配，重号时请核对章节。</p>
+        <p>{uiText('按')}{target ? uiText('选中标号') : uiText('第 ') + (page + 1) + uiText(' 页的标号')}{uiText('匹配，重号时请核对章节。')}</p>
       )}
       {rows.slice(0, limit).map((entry, i) => (
         <div className="paper-entry" key={i}>
           <button onClick={() => jump(entry.page)}>
             <span>
               <small>
-                {labels[entry.kind]}　·　第 {entry.page + 1} 页
+                {labels[entry.kind]}　{uiText('·　第')} {entry.page + 1} {uiText('页')}
               </small>
               <span>{entry.title}</span>
             </span>
@@ -104,13 +105,13 @@ export function PaperIndex({
           </button>
           {entry.kind === 'doi' && (
             <button
-              aria-label={'复制 DOI ' + entry.title}
+              aria-label={uiText('复制 DOI ') + entry.title}
               onClick={async () => {
                 try {
                   await navigator.clipboard.writeText(entry.title)
-                  notify?.('已复制 DOI')
+                  notify?.(uiText('已复制 DOI'))
                 } catch {
-                  notify?.('无法访问剪贴板。请回原文长按复制。')
+                  notify?.(uiText('无法访问剪贴板。请回原文长按复制。'))
                 }
               }}
             >
@@ -121,14 +122,14 @@ export function PaperIndex({
       ))}
       {limit < rows.length && (
         <button className="paper-more" onClick={() => show(limit + 50)}>
-          显示更多
+          {uiText('显示更多')}
         </button>
       )}
       {done && !rows.length && (
-        <p>{mode === 'here' ? '没找到对应条目。可在「全部」中按作者或编号搜索。' : '没有找到匹配项。'}</p>
+        <p>{mode === 'here' ? uiText('没找到对应条目。可在「全部」中按作者或编号搜索。') : uiText('没有找到匹配项。')}</p>
       )}
-      {done && data.empty > 0 && <p>有 {data.empty} 页缺少文字层。用「识别本页文字」校订后可重新检索。</p>}
-      <p>根据文档文字识别图表标题、参考文献与 DOI，结果可能不完整。点条目回原页。</p>
+      {done && data.empty > 0 && <p>{uiText('有')} {data.empty} {uiText('页缺少文字层。用「识别本页文字」校订后可重新检索。')}</p>}
+      <p>{uiText('根据文档文字识别图表标题、参考文献与 DOI，结果可能不完整。点条目回原页。')}</p>
     </section>
   )
 }

@@ -1,3 +1,4 @@
+import { uiText } from './i18n'
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { ChevronLeft, X, Check } from 'lucide-react'
 import { android } from './android'
@@ -80,12 +81,12 @@ export function Drawer({
         {android && !popover ? (
           <div className="phone-head" data-editor={!!action} {...drag}>
             {back && (
-              <button type="button" className="back-level" aria-label="返回上一级" onClick={back}>
+              <button type="button" className="back-level" aria-label={uiText('返回上一级')} onClick={back}>
                 <ChevronLeft />
               </button>
             )}
             {action && !back && (
-              <button type="button" className="phone-close" title="关闭" aria-label="关闭" onClick={close}>
+              <button type="button" className="phone-close" title={uiText('关闭')} aria-label={uiText('关闭')} onClick={close}>
                 <X />
               </button>
             )}
@@ -96,8 +97,8 @@ export function Drawer({
               <button
                 type="button"
                 className={done ? 'phone-done' : 'phone-close'}
-                title={done ? '完成' : '关闭'}
-                aria-label={done ? '完成' : '关闭'}
+                title={done ? uiText('完成') : uiText('关闭')}
+                aria-label={done ? uiText('完成') : uiText('关闭')}
                 onClick={close}
               >
                 {done ? <Check /> : <X />}
@@ -107,7 +108,7 @@ export function Drawer({
         ) : (
           <header className={action ? 'with-action' : undefined} {...drag}>
             {back && (
-              <button type="button" className="back-level" aria-label="返回上一级" onClick={back}>
+              <button type="button" className="back-level" aria-label={uiText('返回上一级')} onClick={back}>
                 <ChevronLeft size={24} />
               </button>
             )}
@@ -115,10 +116,11 @@ export function Drawer({
             <button
               type="button"
               className={done ? 'finish-action' : 'icon dismiss'}
-              title="关闭"
+              data-cancel={uiText('取消')}
+              title={uiText('关闭')}
               onClick={close}
             >
-              {done ? '完成' : <X />}
+              {done ? uiText('完成') : <X />}
             </button>
             {action}
           </header>

@@ -38,6 +38,7 @@ import { scheduleKey } from './notes/review'
 import { contentForSearch } from './notes/link-index'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { initializeLanguage, useLocale, uiText } from './i18n'
 import {
   BookOpen,
   Files,
@@ -146,7 +147,7 @@ const empty = [
 ]
 const jackets = ['#226457', '#283750', '#993128', '#254c79', '#a14d2b', '#4e483f']
 const tints = ['#8fcbc2', '#b0b9d1', '#eca98e', '#86badb', '#efc69e', '#c6baaa']
-const byline = (b: Book) => b.author || b.format + ' 文档'
+const byline = (b: Book) => b.author || b.format + uiText(' 文档')
 function binding(b: Book) {
   const n = b.example ?? b.id.charCodeAt(3) % covers.length
   return {
@@ -180,7 +181,7 @@ function ResumeBook({
         title={book.title}
         className="book-body reading-desk continue-reading"
         onClick={(e) => open(e.currentTarget)}
-        aria-label={'继续阅读《' + book.title + '》'}
+        aria-label={uiText('继续阅读《') + book.title + '》'}
       >
         <Cover variant={variant} book={book} />
         {book.favorite && <Heart className="heart" size={14} fill="currentColor" />}
@@ -194,8 +195,8 @@ function ResumeBook({
       </button>
       <button
         className="volume-more"
-        title={'管理' + book.title}
-        aria-label={'在读选项 · ' + book.title}
+        title={uiText('管理') + book.title}
+        aria-label={uiText('在读选项 · ') + book.title}
         onClick={manage}
       >
         <Glyph name="more" size={18} />
@@ -251,11 +252,11 @@ function Showcase({
     })
   }
   return (
-    <section className="showcase" aria-label="书库精选">
+    <section className="showcase" aria-label={uiText('书库精选')}>
       <div className="feature-title">
         <h2>
           <button onClick={go}>
-            书库精选
+            {uiText('书库精选')}
             <ChevronRight />
           </button>
         </h2>
@@ -266,7 +267,7 @@ function Showcase({
               hidden={!edges.some(Boolean)}
               disabled={!on}
               onClick={() => step(i ? 1 : -1)}
-              aria-label={i ? '下一本精选' : '上一本精选'}
+              aria-label={i ? uiText('下一本精选') : uiText('上一本精选')}
             >
               <ChevronRight />
             </button>
@@ -289,7 +290,7 @@ function Showcase({
                 data-paper-card={b.example === 4 || b.example === 1}
                 style={binding(b)}
                 onClick={(e) => open(b, e.currentTarget)}
-                aria-label={'阅读《' + b.title + '》'}
+                aria-label={uiText('阅读《') + b.title + '》'}
               >
                 <span className="feature-art" aria-hidden="true">
                   <Cover variant={variant} book={b} />
@@ -310,7 +311,7 @@ function Showcase({
                   <span className="cut">{byline(b)}</span>
                 </span>
               </button>
-              <button className="pick-more" title={'管理' + b.title} onClick={() => manage(b)}>
+              <button className="pick-more" title={uiText('管理') + b.title} onClick={() => manage(b)}>
                 <Glyph name="more" size={19} />
               </button>
             </div>
@@ -322,6 +323,7 @@ function Showcase({
 }
 
 function App() {
+  useLocale()
   const [books, setBooks] = useState<Book[]>([])
   const [journal, bind] = useState(notebook)
   const noteLibrary = useMemo(() => [journal, ...books], [journal, books])
@@ -539,7 +541,7 @@ function App() {
           bind(data.find((b) => b.id === notebook.id) || notebook)
           ready(true)
         })
-        .catch(() => toast('无法打开本地书库，请允许浏览器使用网站存储。'))
+        .catch(() => toast(uiText('无法打开本地书库，请允许浏览器使用网站存储。')))
     }
     const refreshCloud = (e: Event) => {
       const { library, prefs } = (e as CustomEvent<{ library: boolean; prefs: boolean }>).detail
@@ -631,14 +633,14 @@ function App() {
   function updateMetadata(id: string, fields: BookFields & { opened?: number }) {
     void saveBook(id, (current) => ({ ...current, ...fields }))
       .then(update)
-      .catch((e) => toast('本机存储失败，' + errorMessage(e)))
+      .catch((e) => toast(uiText('本机存储失败，') + errorMessage(e)))
   }
   async function editLibrary(ids: string[], fields: BookFields) {
     const changed = await patchBooks(ids, fields)
     const latest = new Map(changed.map((b) => [b.id, b]))
     setBooks((items) => items.map((b) => latest.get(b.id) || b))
     close()
-    toast(changed.length ? '已更新 ' + changed.length + ' 本书' : '未找到所选图书')
+    toast(changed.length ? uiText('已更新 ') + changed.length + uiText(' 本书') : uiText('未找到所选图书'))
   }
   async function addNote(b: Book, mark: Mark) {
     update(await appendMark(b, mark))
@@ -732,7 +734,7 @@ function App() {
       })
     } catch (e) {
       arrival?.stop()
-      if (!operation.signal.aborted) toast('打开失败 · ' + errorMessage(e))
+      if (!operation.signal.aborted) toast(uiText('打开失败 · ') + errorMessage(e))
     } finally {
       if (loadingBook.current === operation) {
         loadingBook.current = undefined
@@ -747,7 +749,7 @@ function App() {
     const items = Array.from(input)
     close()
     for (const [i, file] of items.entries()) {
-      wait('正在导入 ' + (i + 1) + ' / ' + items.length + ' · ' + file.name)
+      wait(uiText('正在导入 ') + (i + 1) + ' / ' + items.length + ' · ' + file.name)
       try {
         const { book, duplicate, parsed } = await importBook(file, items.length === 1)
         if (!duplicate) added.push(book)
@@ -768,7 +770,7 @@ function App() {
     toast(
       errors.length
         ? errors.join('；')
-        : '已导入 ' + added.length + ' 本' + (added.length < items.length ? '，其余文件已在书架' : ''),
+        : uiText('已导入 ') + added.length + uiText(' 本') + (added.length < items.length ? uiText('，其余文件已在书架') : ''),
     )
   }
   async function erase(book: Book) {
@@ -776,7 +778,7 @@ function App() {
       const key = await removeBook(book)
       if (android) rememberRemoved(key)
     } catch (e) {
-      toast('移除失败，' + errorMessage(e))
+      toast(uiText('移除失败，') + errorMessage(e))
       return
     }
     if (!android) localStorage.removeItem('latice-pad-' + book.id)
@@ -784,7 +786,7 @@ function App() {
     setBooks((items) => items.filter((b) => b.id !== book.id))
     if (!books.some((b) => b.id !== book.id && b.format === format)) filter('')
     close()
-    toast(android ? removedText : '已从本机书架移除《' + book.title + '》')
+    toast(android ? removedText : uiText('已从本机书架移除《') + book.title + '》')
   }
   async function restoreLast() {
     if (undoRemoval === undefined) return
@@ -792,7 +794,7 @@ function App() {
     try {
       const b = await recoverBook(undoRemoval)
       setBooks((old) => [b, ...old.filter((item) => item.id !== b.id)])
-      toast('已恢复《' + b.title + '》')
+      toast(uiText('已恢复《') + b.title + '》')
     } catch (e) {
       toast(errorMessage(e))
     }
@@ -825,7 +827,7 @@ function App() {
         case 'open': {
           const book = books.find((b) => b.id === message.id)
           if (book) await open(book)
-          else toast('这本书已经移除。')
+          else toast(uiText('这本书已经移除。'))
           break
         }
         case 'import':
@@ -901,7 +903,7 @@ function App() {
         .sort((a, b) => lastRead(b) - lastRead(a))
         .slice(0, 3)
   const home = tab === 0 && !group && !searching && !search && !format && !stateFilter
-  const title = searching && (android || tab !== 3) ? '搜索' : group || shortNames[tab]
+  const title = searching && (android || tab !== 3) ? uiText('搜索') : group || uiText(shortNames[tab])
   const matches = (text: string) => text.toLowerCase().includes(search.trim().toLowerCase())
   const matchesBook = useMemo(() => bookLookup(search), [search])
   const visible =
@@ -951,7 +953,7 @@ function App() {
           localStorage.setItem('latice-sequence', JSON.stringify(next))
           localStorage.setItem('latice-sort', 'custom')
         } catch {
-          toast('存储不足，排序仅本次有效')
+          toast(uiText('存储不足，排序仅本次有效'))
         }
       },
       density(step) {
@@ -960,7 +962,7 @@ function App() {
       },
     },
   )
-  const total = <span className="total">{visible.length} 本</span>
+  const total = <span className="total">{visible.length} {uiText('本')}</span>
   const featured = home && design.hero && recent.length > 0
   // A single entry point per book on Home. The Library always keeps the full set.
   const remaining =
@@ -1054,17 +1056,17 @@ function App() {
   ) => (
     <label
       className="opt"
-      title={label === '阅读状态' ? states[stateFilter] : label}
+      title={uiText(label === '阅读状态' ? states[stateFilter] : label)}
       data-active={label === '阅读状态' && !!stateFilter}
     >
       {icon}
-      <span>{typeof value === 'number' ? options[value] : value || first}</span>
+      <span>{typeof value === 'number' ? uiText(options[value]) : value || (first && uiText(first))}</span>
       <ChevronDown size={14} />
-      <select aria-label={label} value={value} onChange={(e) => action(e.target.value)}>
-        {first && <option value="">{first}</option>}
+      <select aria-label={uiText(label)} value={value} onChange={(e) => action(e.target.value)}>
+        {first && <option value="">{uiText(first)}</option>}
         {options.map((s, i) => (
           <option key={s} value={typeof value === 'number' ? i : s}>
-            {s}
+            {typeof value === 'number' ? uiText(s) : s}
           </option>
         ))}
       </select>
@@ -1080,20 +1082,20 @@ function App() {
     return (
       <button
         key={label}
-        aria-label={label}
+        aria-label={uiText(label)}
         aria-current={selectedTab ? 'page' : undefined}
         onClick={() => navigate(i)}
       >
         <Glyph name={glyph} solid={selectedTab} />
-        <span className="wide-tab">{i === 0 ? '首页' : label}</span>
-        <span className="small-tab">{shortNames[i]}</span>
+        <span className="wide-tab">{uiText(i === 0 ? '首页' : label)}</span>
+        <span className="small-tab">{uiText(shortNames[i])}</span>
       </button>
     )
   })
   const addGroup = (
     <button
       className="icon create-group"
-      title="新建分组"
+      title={uiText('新建分组')}
       onClick={() => {
         rename('')
         pop('group')
@@ -1105,8 +1107,8 @@ function App() {
   const searchButton = (
     <button
       className="open-search"
-      aria-label="搜索"
-      title="搜索"
+      aria-label={uiText('搜索')}
+      title={uiText('搜索')}
       aria-keyshortcuts="Control+k Meta+k"
       aria-expanded={searching}
       onClick={() => {
@@ -1115,20 +1117,20 @@ function App() {
       }}
     >
       <Glyph name="search" />
-      <span className="small-tab">搜索</span>
+      <span className="small-tab">{uiText('搜索')}</span>
     </button>
   )
   const appearanceButton = (
-    <button className="appearance-btn" title="外观主题" onClick={() => pop('appearance')}>
+    <button className="appearance-btn" title={uiText('外观主题')} onClick={() => pop('appearance')}>
       <Glyph name="appearance" />
-      {sidebar && '外观'}
+      {sidebar && uiText('外观')}
     </button>
   )
   const sidebarButton = desktop && (
     <button
       className="icon toggle-sidebar"
       aria-expanded={sidebar}
-      title={sidebar ? '隐藏边栏' : '显示边栏'}
+      title={sidebar ? uiText('隐藏边栏') : uiText('显示边栏')}
       onClick={() => {
         collapse(!collapsed)
         localStorage.setItem('moyu-collapse', String(!collapsed))
@@ -1141,35 +1143,35 @@ function App() {
     <>
       <button onClick={() => panelOpen('stats')}>
         <ChartNoAxesColumn />
-        阅读记录
+        {uiText('阅读记录')}
       </button>
       <button onClick={() => panelOpen('organize')}>
         <CircleCheck />
-        整理书库
+        {uiText('整理书库')}
       </button>
       {nativeApple ? (
         <button onClick={nativeShelf}>
           <Glyph name="shelf" />
-          返回书架
+          {uiText('返回书架')}
         </button>
       ) : android ? null : harmony ? (
         <button onClick={showShortcuts}>
           <Keyboard />
-          手写笔与键盘<small>F1</small>
+          {uiText('手写笔与键盘')}<small>F1</small>
         </button>
       ) : (
         <button onClick={() => panelOpen('sync')}>
           <Cloud />
-          设备同步{status !== 'off' && <i className={'dot ' + status} title={syncLabels[status]} />}
+          {uiText('设备同步')}{status !== 'off' && <i className={'dot ' + status} title={syncLabels[status]} />}
         </button>
       )}
       <button onClick={() => panelOpen('ai')}>
         <Glyph name="assistant" />
-        AI 阅读助手
+        {uiText('AI 阅读助手')}
       </button>
       <button onClick={() => panelOpen('settings')}>
         <Settings2 />
-        阅读设置
+        {uiText('阅读设置')}
       </button>
     </>
   )
@@ -1246,15 +1248,15 @@ function App() {
                 <strong>latice</strong>
               </div>
               {searchButton}
-              <nav aria-label="书库导航" className="tabs">
+              <nav aria-label={uiText('书库导航')} className="tabs">
                 {links}
               </nav>
               <div className="collection-nav">
                 <div className="folder-heading">
-                  <button onClick={() => pop('groups')}>藏书</button>
+                  <button onClick={() => pop('groups')}>{uiText('藏书')}</button>
                   {addGroup}
                 </div>
-                <nav aria-label="分组">
+                <nav data-ui-label="分组" aria-label={uiText('分组')}>
                   {groups.map((g) => (
                     <button
                       key={g}
@@ -1279,8 +1281,8 @@ function App() {
                   <button
                     className="icon"
                     style={{ flexShrink: 0 }}
-                    title="返回书架"
-                    aria-label="返回书架"
+                    title={uiText('返回书架')}
+                    data-ui-label="返回书架" aria-label={uiText('返回书架')}
                     onClick={nativeShelf}
                   >
                     <ChevronRight style={{ transform: 'rotate(180deg)' }} />
@@ -1291,18 +1293,18 @@ function App() {
                   <h1 className="cut">{title}</h1>
                 </div>
                 {!sidebar && (
-                  <nav className="tabs" aria-label="书库导航">
+                  <nav className="tabs" aria-label={uiText('书库导航')}>
                     <span className="tab-selection" aria-hidden="true" />
                     {links}
                     {!android && searchButton}
                   </nav>
                 )}
                 {!personalView && !librarySearch && (
-                  <div className="utilities" role="group" aria-label="书架工具" data-notes={notesView}>
+                  <div className="utilities" role="group" aria-label={uiText('书架工具')} data-notes={notesView}>
                     {(harmony || (android && notesView)) && (
                       <button
                         className={android ? 'jot write-now' : 'tablet-write'}
-                        title={android ? '手写笔记' : '全屏手写 (Ctrl+Shift+P)'}
+                        title={android ? uiText('手写笔记') : uiText('全屏手写 (Ctrl+Shift+P)')}
                         onClick={() => {
                           writeWithPen(true)
                           pop('note')
@@ -1313,30 +1315,30 @@ function App() {
                     )}
                     <button
                       className="jot"
-                      aria-label={notesView ? '随手记' : '新建随手记'}
-                      title="新建随手记 (N)"
+                      aria-label={notesView ? uiText('随手记') : uiText('新建随手记')}
+                      title={uiText('新建随手记 (N)')}
                       onClick={() => pop('note')}
                     >
                       <Glyph name="newNote" />
                     </button>
                     <button
                       className="add"
-                      aria-label="导入书籍"
-                      title="导入书籍"
+                      aria-label={uiText('导入书籍')}
+                      title={uiText('导入书籍')}
                       onClick={() => pop('import')}
                     >
                       <Glyph name="add" />
                     </button>
                     {android && !notesView && tab === 4 && (
-                      <button aria-label="整理书库" title="整理书库" onClick={() => panelOpen('organize')}>
+                      <button aria-label={uiText('整理书库')} data-ui-title="整理书库" title={uiText('整理书库')} onClick={() => panelOpen('organize')}>
                         <CircleCheck />
                       </button>
                     )}
                     {!android && !sidebar && appearanceButton}
                     {!android && (
                       <button
-                        title="菜单"
-                        aria-label="菜单"
+                        data-ui-title="菜单" title={uiText('菜单')}
+                        aria-label={uiText('菜单')}
                         aria-haspopup="dialog"
                         aria-expanded={panel === 'menu'}
                         onClick={() => pop('menu')}
@@ -1359,13 +1361,13 @@ function App() {
                       }}
                       aria-keyshortcuts="Control+k Meta+k"
                       ref={searchBar}
-                      aria-label="搜索内容"
+                      aria-label={uiText('搜索内容')}
                       placeholder={
                         featureView
-                          ? '搜索功能或设置'
+                          ? uiText('搜索功能或设置')
                           : notesView
-                            ? '搜索书签、摘录和笔记'
-                            : '搜索书名、作者、标签或书号'
+                            ? uiText('搜索书签、摘录和笔记')
+                            : uiText('搜索书名、作者、标签或书号')
                       }
                       value={search}
                       onChange={(e) => query(e.target.value)}
@@ -1373,18 +1375,18 @@ function App() {
                   </div>
                   {!android && tab !== 3 && (
                     <button className="full-text" onClick={() => pop('allText')}>
-                      {android && <FileText size={17} />}搜正文
+                      {android && <FileText size={17} />}{uiText('搜正文')}
                     </button>
                   )}
                   {searching && (
                     <button className="text-btn" onClick={endSearch}>
-                      取消
+                      {uiText('取消')}
                     </button>
                   )}
                 </div>
               )}
               {librarySearch && (
-                <nav className="find-scope" aria-label="搜索范围">
+                <nav className="find-scope" aria-label={uiText('搜索范围')}>
                   {(['书籍', '笔记', '功能'] as const).map((item) => (
                     <button
                       key={item}
@@ -1397,14 +1399,14 @@ function App() {
                       {item}
                     </button>
                   ))}
-                  <button onClick={() => pop('allText')}>搜正文</button>
+                  <button onClick={() => pop('allText')}>{uiText('搜正文')}</button>
                 </nav>
               )}
               {featured && (
-                <section className="continue" aria-label="继续阅读">
+                <section className="continue" aria-label={uiText('继续阅读')}>
                   <h2>
                     <button onClick={() => navigate(1)}>
-                      继续阅读
+                      {uiText('继续阅读')}
                       <ChevronRight />
                     </button>
                   </h2>
@@ -1435,14 +1437,14 @@ function App() {
                 <div className="home-library" data-summary={!shelf.length}>
                   <h2>
                     <button onClick={() => navigate(4)}>
-                      {shelf.length ? (picks.length || featured ? '更多图书' : '我的书库') : '全部图书'}
-                      {!shelf.length && <span className="shelf-size">{books.length} 本</span>}
+                      {shelf.length ? (picks.length || featured ? uiText('更多图书') : uiText('我的书库')) : uiText('全部图书')}
+                      {!shelf.length && <span className="shelf-size">{books.length} {uiText('本')}</span>}
                       <ChevronRight />
                     </button>
                   </h2>
                   {!sidebar && (
                     <div className="collection-nav">
-                      <nav aria-label="分组">
+                      <nav data-ui-label="分组" aria-label={uiText('分组')}>
                         {groups.map((g) => (
                           <button title={g} key={g} onClick={() => navigate(4, g)}>
                             <span className="cut">{g}</span>
@@ -1461,19 +1463,19 @@ function App() {
                       <button
                         className="shelf-name"
                         aria-haspopup="dialog"
-                        title="书架分组"
+                        title={uiText('书架分组')}
                         onClick={() => pop('groups')}
                       >
-                        <span className="cut">{group || '全部书籍'}</span>
+                        <span className="cut">{group || uiText('全部书籍')}</span>
                         {total}
                         <ChevronDown size={16} />
                       </button>
                       {!sidebar && (
                         <>
                           {' '}
-                          <nav aria-label="分组">
+                          <nav data-ui-label="分组" aria-label={uiText('分组')}>
                             {' '}
-                            {group && <button onClick={() => navigate(android ? 4 : 0)}>全部书籍</button>}
+                            {group && <button onClick={() => navigate(android ? 4 : 0)}>{uiText('全部书籍')}</button>}
                             {groups
                               .filter((g) => g !== group)
                               .map((g) => (
@@ -1517,14 +1519,14 @@ function App() {
                         android ? [...sortNames, '自定顺序'] : sortNames,
                         '排序方式',
                       )}
-                    <div className="switch" role="group" aria-label="书库视图">
+                    <div className="switch" role="group" aria-label={uiText('书库视图')}>
                       {(['grid', 'rows'] as const).map((glyph, i) => (
                         <button
                           key={i}
                           aria-pressed={list === !!i}
                           className={list === !!i ? 'chosen' : ''}
-                          aria-label={i ? '列表视图' : '网格视图'}
-                          title={i ? '列表视图' : '网格视图'}
+                          aria-label={i ? uiText('列表视图') : uiText('网格视图')}
+                          title={i ? uiText('列表视图') : uiText('网格视图')}
                           onClick={() => {
                             view(!!i)
                             localStorage.setItem('moyu-list', String(!!i))
@@ -1540,32 +1542,32 @@ function App() {
               {librarySearch && scope === '书籍' && !!search.trim() && searchFeatures(search).length > 0 && (
                 <button className="find-proposal" onClick={() => setScope('功能')}>
                   <Settings2 />
-                  <span>在功能中查找「{search}」</span>
+                  <span>{uiText('在功能中查找「')}{search}」</span>
                   <ChevronRight />
                 </button>
               )}
               {librarySearch && scope === '书籍' && !!visible.length && (
                 <h2 className="find-caption">
-                  {search.trim() ? '匹配的图书' : '全部图书'}
-                  <small>{visible.length} 本</small>
+                  {search.trim() ? uiText('匹配的图书') : uiText('全部图书')}
+                  <small>{visible.length} {uiText('本')}</small>
                 </h2>
               )}
               {librarySearch && scope === '书籍' && !visible.length && !!search.trim() ? (
                 <div className="find-empty">
-                  <h2>没有匹配的书名或作者</h2>
+                  <h2>{uiText('没有匹配的书名或作者')}</h2>
                   <button onClick={() => pop('allText')}>
                     <FileText />
-                    在正文中查找
+                    {uiText('在正文中查找')}
                     <ChevronRight />
                   </button>
                   <button onClick={() => setScope('笔记')}>
                     <SquarePen />
-                    在笔记中查找
+                    {uiText('在笔记中查找')}
                     <ChevronRight />
                   </button>
                   <button onClick={() => pop('import')}>
                     <Folder />
-                    从手机导入书籍
+                    {uiText('从手机导入书籍')}
                     <ChevronRight />
                   </button>
                 </div>
@@ -1589,25 +1591,25 @@ function App() {
                     )}
                     <h2>
                       {search || format || stateFilter
-                        ? '没有搜索结果'
+                        ? uiText('没有搜索结果')
                         : group
-                          ? '分组为空'
+                          ? uiText('分组为空')
                           : tab === 2
-                            ? '还没有收藏'
+                            ? uiText('还没有收藏')
                             : tab === 1
-                              ? '还没有阅读记录'
-                              : '书库为空'}
+                              ? uiText('还没有阅读记录')
+                              : uiText('书库为空')}
                     </h2>
                     <p>
                       {search || format || stateFilter
-                        ? '试试其他关键词，或清除当前筛选条件。'
+                        ? uiText('试试其他关键词，或清除当前筛选条件。')
                         : group
-                          ? '选中图书，点「移到」并选择这个分组。'
-                          : empty[tab] || empty[0]}
+                          ? uiText('选中图书，点「移到」并选择这个分组。')
+                          : uiText(empty[tab] || empty[0])}
                     </p>
                     {android && group && !search && !format && !stateFilter && (
                       <button className="text-btn" onClick={() => panelOpen('organize')}>
-                        整理书库
+                        {uiText('整理书库')}
                       </button>
                     )}
                     {!search && !format && !stateFilter && !group && (
@@ -1615,7 +1617,7 @@ function App() {
                         className="text-btn"
                         onClick={() => (tab === 1 || tab === 2 ? navigate(4) : pop('import'))}
                       >
-                        {tab === 1 || tab === 2 ? '浏览书库' : '选择文件'}
+                        {tab === 1 || tab === 2 ? uiText('浏览书库') : uiText('选择文件')}
                       </button>
                     )}
                     {!!(search || format || stateFilter) && (
@@ -1627,7 +1629,7 @@ function App() {
                           filterState(0)
                         }}
                       >
-                        清除筛选
+                        {uiText('清除筛选')}
                       </button>
                     )}
                   </div>
@@ -1710,7 +1712,7 @@ function App() {
                           <Cover variant={variant} book={b} />
                           {b.favorite && <Heart size={18} className="heart" fill="currentColor" />}
                           {(b.want || b.finishedAt) && (
-                            <span className="book-state-badge">{b.finishedAt ? '已读完' : '想读'}</span>
+                            <span className="book-state-badge">{b.finishedAt ? uiText('已读完') : uiText('想读')}</span>
                           )}
                           {info(b) && (
                             <div className="read-progress">
@@ -1731,7 +1733,7 @@ function App() {
                               )}
                               {list && !home && !b.finishedAt && !b.want && (
                                 <small className="book-percent">
-                                  {info(b) ? percent(info(b)!.percent) : '未读'}
+                                  {info(b) ? percent(info(b)!.percent) : uiText('未读')}
                                 </small>
                               )}
                             </div>
@@ -1741,7 +1743,7 @@ function App() {
                       {android && list && !home && (
                         <div className="swipe-actions">
                           <button
-                            aria-label={(b.finishedAt ? '标为在读' : '标为已读') + ' ' + b.title}
+                            aria-label={(b.finishedAt ? uiText('标为在读') : uiText('标为已读')) + ' ' + b.title}
                             onClick={() => {
                               updateMetadata(b.id, {
                                 finishedAt: b.finishedAt ? undefined : Date.now(),
@@ -1750,22 +1752,22 @@ function App() {
                             }}
                           >
                             <BookCheck />
-                            {b.finishedAt ? '在读' : '已读'}
+                            {b.finishedAt ? uiText('在读') : uiText('已读')}
                           </button>
-                          <button aria-label={'移除 ' + b.title} onClick={() => void erase(b)}>
+                          <button aria-label={uiText('移除 ') + b.title} onClick={() => void erase(b)}>
                             <Trash2 />
-                            移除
+                            {uiText('移除')}
                           </button>
                         </div>
                       )}
-                      <button className="icon more" title={'管理' + b.title} onClick={() => manage(b)}>
+                      <button className="icon more" title={uiText('管理') + b.title} onClick={() => manage(b)}>
                         <Glyph name="more" />
                       </button>
                     </div>
                   ))}
                   {android && shelf.length > visibleCount && (
                     <button type="button" className="shelf-more" ref={moreBooks} onClick={more}>
-                      继续浏览 · 还有 {shelf.length - visibleCount} 本
+                      {uiText('继续浏览 · 还有')} {shelf.length - visibleCount} {uiText('本')}
                     </button>
                   )}
                 </div>
@@ -1861,20 +1863,20 @@ function App() {
             <FeatureGuide state={guide} update={setGuide} go={goFeature} close={close} back={close} />
           )}
           {panel === 'menu' && !android && (
-            <Drawer short title="设置" close={close} popover>
+            <Drawer short title={uiText('设置')} close={close} popover>
               <nav className="library-tools">
                 <button onClick={() => panelOpen('appearance')}>
                   <Glyph name="appearance" />
-                  外观主题
+                  {uiText('外观主题')}
                   <ChevronRight />
                 </button>
                 <button onClick={() => night(!dark)}>
                   {dark ? <Sun /> : <Moon />}
-                  {dark ? '切换到浅色' : '切换到深色'}
+                  {dark ? uiText('切换到浅色') : uiText('切换到深色')}
                 </button>
                 <button onClick={() => panelOpen('note')}>
                   <Glyph name="newNote" />
-                  随手记<small>N</small>
+                  {uiText('随手记')}<small>N</small>
                 </button>
                 {nativeReader && (
                   <button
@@ -1884,18 +1886,18 @@ function App() {
                     }}
                   >
                     <Glyph name="nib" />
-                    全屏手写<small>{nativeApple ? '⇧⌘P' : 'Ctrl + Shift + P'}</small>
+                    {uiText('全屏手写')}<small>{nativeApple ? '⇧⌘P' : 'Ctrl + Shift + P'}</small>
                   </button>
                 )}
                 <button onClick={() => panelOpen('devices')}>
                   <Smartphone />
-                  {nativeReader ? '导入和备份笔记' : '手机、平板与笔记备份'}
+                  {nativeReader ? uiText('导入和备份笔记') : uiText('手机、平板与笔记备份')}
                   <ChevronRight />
                 </button>
                 {!sidebar && (
                   <button onClick={() => navigate(1)}>
                     <Glyph name="recent" />
-                    最近阅读
+                    {uiText('最近阅读')}
                   </button>
                 )}
                 {statusButtons}
@@ -1906,14 +1908,14 @@ function App() {
             <Drawer
               kind="groups"
               short
-              title="书架分组"
+              title={uiText('书架分组')}
               back={guide ? returnToSettings : undefined}
               close={close}
             >
               <nav className="library-tools group-list">
                 <button onClick={() => navigate(4)}>
                   <Glyph name="shelf" />
-                  全部书籍<small>{books.length}</small>
+                  {uiText('全部书籍')}<small>{books.length}</small>
                 </button>
                 {groups.map((g) => (
                   <div className="folder-item" key={g}>
@@ -1923,7 +1925,7 @@ function App() {
                       <small>{books.filter((b) => b.group === g).length}</small>
                     </button>
                     <button
-                      title={'管理' + g}
+                      title={uiText('管理') + g}
                       className="icon"
                       onClick={() => {
                         filterGroup(g)
@@ -1942,7 +1944,7 @@ function App() {
                   }}
                 >
                   <FolderPlus />
-                  新建分组
+                  {uiText('新建分组')}
                 </button>
               </nav>
             </Drawer>
@@ -1980,7 +1982,7 @@ function App() {
             <Drawer
               kind="import"
               short
-              title="导入书籍"
+              title={uiText('导入书籍')}
               back={guide ? returnToSettings : undefined}
               close={close}
             >
@@ -1988,7 +1990,7 @@ function App() {
                 <button className="phone-file" onClick={() => files.current?.click()}>
                   <Folder />
                   <span>
-                    选择文件<small>从本机选择一个或多个文件</small>
+                    {uiText('选择文件')}<small>{uiText('从本机选择一个或多个文件')}</small>
                   </span>
                   <ChevronRight />
                 </button>
@@ -1998,13 +2000,13 @@ function App() {
                     <Files />
                     <Upload />
                   </span>
-                  <b>点击选择文件</b>
+                  <b>{uiText('点击选择文件')}</b>
                   <span>
                     {nativeApple || android
-                      ? '从「文件」导入'
+                      ? uiText('从「文件」导入')
                       : harmony
-                        ? '从平板的文件管理中导入'
-                        : '也可以拖入多个文件'}
+                        ? uiText('从平板的文件管理中导入')
+                        : uiText('也可以拖入多个文件')}
                   </span>
                 </button>
               )}
@@ -2019,36 +2021,36 @@ function App() {
                 >
                   <LibraryBig />
                   <span>
-                    从旧设备迁移<small>导入书库包，保留进度和笔记</small>
+                    {uiText('从旧设备迁移')}<small>{uiText('导入书库包，保留进度和笔记')}</small>
                   </span>
                   <ChevronRight />
                 </button>
               )}
-              {android && <h3 className="phone-section">支持的格式</h3>}
+              {android && <h3 className="phone-section">{uiText('支持的格式')}</h3>}
               <div className="file-types">
                 <div>
                   <BookOpen />
-                  电子书<small>EPUB、FB2、TXT、无加密 MOBI 和 AZW3</small>
+                  {uiText('电子书')}<small>{uiText('EPUB、FB2、TXT、无加密 MOBI 和 AZW3')}</small>
                 </div>
                 <div>
                   <Presentation />
-                  办公文档<small>PDF、Word、PPT、XLSX、ODT、ODP</small>
+                  {uiText('办公文档')}<small>PDF、Word、PPT、XLSX、ODT、ODP</small>
                 </div>
                 <div>
                   <FileText />
-                  文本与数据<small>Markdown、HTML、CSV、TSV</small>
+                  {uiText('文本与数据')}<small>Markdown、HTML、CSV、TSV</small>
                 </div>
                 <div>
                   <Images />
-                  图片与漫画<small>CBZ、图片 ZIP</small>
+                  {uiText('图片与漫画')}<small>{uiText('CBZ、图片 ZIP')}</small>
                 </div>
               </div>
               <p className="hint">
                 {android
-                  ? '书籍副本仅保存在本机。卸载或清除应用数据会移除书库，请保留原文件。'
+                  ? uiText('书籍副本仅保存在本机。卸载或清除应用数据会移除书库，请保留原文件。')
                   : nativeReader
-                    ? '副本保存在此设备的应用数据中。卸载或清除数据会移除书库，请保留原文件。'
-                    : '文件仅保存在当前浏览器。清除网站数据会移除书库，请保留原文件。'}
+                    ? uiText('副本保存在此设备的应用数据中。卸载或清除数据会移除书库，请保留原文件。')
+                    : uiText('文件仅保存在当前浏览器。清除网站数据会移除书库，请保留原文件。')}
               </p>
             </Drawer>
           )}
@@ -2056,7 +2058,7 @@ function App() {
             <Drawer
               kind="manage"
               short
-              title={deleting ? '移除图书' : '图书选项'}
+              title={deleting ? uiText('移除图书') : uiText('图书选项')}
               close={close}
               back={deleting ? () => confirmDelete(false) : undefined}
             >
@@ -2067,11 +2069,11 @@ function App() {
                   <p>{[selected.author, selected.format].filter(Boolean).join('  ·  ')}</p>
                   <small>
                     {selected.finishedAt
-                      ? '已读完'
+                      ? uiText('已读完')
                       : info(selected)
-                        ? '已读 ' + percent(info(selected)!.percent)
-                        : '未读'}
-                    {selected.marks?.length ? '  ·  ' + selected.marks.length + ' 条笔记' : ''}
+                        ? uiText('已读 ') + percent(info(selected)!.percent)
+                        : uiText('未读')}
+                    {selected.marks?.length ? '  ·  ' + selected.marks.length + uiText(' 条笔记') : ''}
                   </small>
                 </div>
               </div>
@@ -2079,15 +2081,15 @@ function App() {
                 <>
                   <p className="detail">
                     {android
-                      ? '移到图书回收站？原书、书签和笔记会一并保留，可在「我的」中恢复。'
-                      : '从本机移除这本书及其书签笔记？「最近删除」中属于这本书的记录也会清除，原文件不受影响。'}
+                      ? uiText('移到图书回收站？原书、书签和笔记会一并保留，可在「我的」中恢复。')
+                      : uiText('从本机移除这本书及其书签笔记？「最近删除」中属于这本书的记录也会清除，原文件不受影响。')}
                   </p>
                   <div className="row">
                     <button className="secondary" onClick={() => confirmDelete(false)}>
-                      取消
+                      {uiText('取消')}
                     </button>
                     <button className="primary danger" onClick={() => erase(selected)}>
-                      确认移除
+                      {uiText('确认移除')}
                     </button>
                   </div>
                 </>
@@ -2097,7 +2099,7 @@ function App() {
                     <div className="book-quick">
                       <button onClick={() => open(selected)}>
                         <BookOpen />
-                        打开阅读
+                        {uiText('打开阅读')}
                       </button>
                       <button
                         onClick={() => {
@@ -2106,12 +2108,12 @@ function App() {
                         }}
                       >
                         <Heart fill={android && selected.favorite ? 'currentColor' : 'none'} />
-                        {selected.favorite ? '取消收藏' : '加入收藏'}
+                        {selected.favorite ? uiText('取消收藏') : uiText('加入收藏')}
                       </button>
                     </div>
                     <label>
                       <Folder />
-                      书架分组
+                      {uiText('书架分组')}
                       <select
                         className="field"
                         value={selected.group || ''}
@@ -2120,7 +2122,7 @@ function App() {
                           close()
                         }}
                       >
-                        <option value="">未分组</option>
+                        <option value="">{uiText('未分组')}</option>
                         {groups.map((g) => (
                           <option key={g}>{g}</option>
                         ))}
@@ -2128,9 +2130,9 @@ function App() {
                     </label>
                     <button onClick={() => pop('bookInfo')}>
                       <SquarePen />
-                      图书信息{android && <ChevronRight className="book-disclose" size={18} />}
+                      {uiText('图书信息')}{android && <ChevronRight className="book-disclose" size={18} />}
                     </button>
-                    <div className="read-tags" role="group" aria-label="修改阅读状态">
+                    <div className="read-tags" role="group" aria-label={uiText('修改阅读状态')}>
                       <button
                         aria-pressed={!!selected.want}
                         onClick={() => {
@@ -2139,7 +2141,7 @@ function App() {
                         }}
                       >
                         <Clock3 />
-                        想读
+                        {uiText('想读')}
                       </button>
                       <button
                         aria-pressed={!!selected.finishedAt}
@@ -2152,23 +2154,23 @@ function App() {
                         }}
                       >
                         <BookCheck />
-                        已读完
+                        {uiText('已读完')}
                       </button>
                     </div>
                     <button className="remove" onClick={() => confirmDelete(true)}>
                       <Trash2 />
-                      从书架移除
+                      {uiText('从书架移除')}
                     </button>
                   </div>
                   {selected.example !== undefined && (
-                    <p className="hint">简体试读版，依据公版底本整理，保留部分缺字、异文和删略，未作校勘。</p>
+                    <p className="hint">{uiText('简体试读版，依据公版底本整理，保留部分缺字、异文和删略，未作校勘。')}</p>
                   )}
                 </>
               )}
             </Drawer>
           )}
           {(panel === 'group' || panel === 'rename') && (
-            <Drawer short kind="folder" title={panel === 'rename' ? '管理分组' : '新建分组'} close={close}>
+            <Drawer short kind="folder" title={panel === 'rename' ? uiText('管理分组') : uiText('新建分组')} close={close}>
               <form
                 onSubmit={(e) => {
                   e.preventDefault()
@@ -2190,11 +2192,11 @@ function App() {
                   maxLength={24}
                   value={name}
                   onChange={(e) => rename(e.target.value)}
-                  placeholder="分组名称"
+                  placeholder={uiText('分组名称')}
                 />
                 <button className="primary full" disabled={!name.trim() || groups.includes(name.trim())}>
                   <Check />
-                  保存分组
+                  {uiText('保存分组')}
                 </button>
               </form>
               {panel === 'rename' && (
@@ -2207,7 +2209,7 @@ function App() {
                     close()
                   }}
                 >
-                  删除分组并保留书籍
+                  {uiText('删除分组并保留书籍')}
                 </button>
               )}
             </Drawer>
@@ -2239,7 +2241,7 @@ function App() {
           {drag && (
             <div className="drag">
               <Upload />
-              松开以加入书架
+              {uiText('松开以加入书架')}
             </div>
           )}
         </div>
@@ -2272,24 +2274,24 @@ function App() {
         <div className="busy" data-opening={android && busy.startsWith('正在打开')}>
           <div>
             <LoaderCircle className="spin" />
-            {busy}
+            {busy.startsWith('正在打开《') ? uiText('正在打开') + ' ' + busy.slice(4) : uiText(busy)}
           </div>
         </div>
       )}
       {!busy && !notice && resumeBook && !session && !panel && (
         <div className="toast restore-reading" role="status">
-          <span>阅读意外中断</span>
+          <span>{uiText('阅读意外中断')}</span>
           <button
             className="resume-page"
-            aria-label={'继续阅读《' + resumeBook.title + '》'}
+            aria-label={uiText('继续阅读《') + resumeBook.title + '》'}
             onClick={() => {
               clearInterrupted(undefined)
               void open(resumeBook)
             }}
           >
-            从上次位置继续
+            {uiText('从上次位置继续')}
           </button>
-          <button aria-label="留在书库" onClick={() => clearInterrupted(undefined)}>
+          <button aria-label={uiText('留在书库')} onClick={() => clearInterrupted(undefined)}>
             <X size={15} />
           </button>
         </div>
@@ -2299,13 +2301,13 @@ function App() {
           className={notice === removedText ? 'toast restore-reading undo-removal' : 'toast'}
           role="status"
         >
-          {notice}
+          {uiText(notice)}
           {notice === removedText && undoRemoval !== undefined && (
-            <button className="resume-page" aria-label="撤销移除图书" onClick={() => void restoreLast()}>
-              撤销
+            <button className="resume-page" aria-label={uiText('撤销移除图书')} onClick={() => void restoreLast()}>
+              {uiText('撤销')}
             </button>
           )}
-          <button aria-label="关闭提示" onClick={() => toast('')}>
+          <button aria-label={uiText('关闭提示')} onClick={() => toast('')}>
             <X size={15} />
           </button>
         </div>
@@ -2319,4 +2321,6 @@ if (!nativeReader && import.meta.env.PROD && window.isSecureContext && 'serviceW
     .catch(() => console.warn('离线资源未就绪，仍可在线阅读。'))
 }
 if (!nativeApple && !android) installLaunch(() => readJson<Partial<Design>>('moyu-design', {}))
-createRoot(document.getElementById('root')!).render(<App />)
+void initializeLanguage().then(() => {
+  createRoot(document.getElementById('root')!).render(<App />)
+})

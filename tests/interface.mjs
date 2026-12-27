@@ -12,7 +12,11 @@ server.listen(0, '127.0.0.1')
 await once(server, 'listening')
 const url = 'http://127.0.0.1:' + server.address().port + '/'
 const browser = await chromium.launch({ channel: 'msedge' })
-const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, hasTouch: true })
+const page = await browser.newPage({
+  locale: 'zh-CN',
+  viewport: { width: 1280, height: 800 },
+  hasTouch: true,
+})
 const $ = (s) => page.locator(s)
 const icon = (t) => $('button[title="' + t + '"]')
 const btn = (t) => page.getByRole('button', { name: t, exact: true })

@@ -1,3 +1,4 @@
+import { uiText } from './i18n'
 import { useRef, type Touch } from 'react'
 
 // Keep a direct connection to the finger until the tick. After that, resistance
@@ -83,7 +84,7 @@ export function useBookmarkPull() {
       if (node.hidden || next !== ready) {
         node.hidden = false
         node.dataset.ready = String(next)
-        node.lastElementChild!.textContent = (next ? '松手' : '下拉') + (flag ? '取消书签' : '添加书签')
+        node.lastElementChild!.textContent = uiText((next ? '松手' : '下拉') + (flag ? '取消书签' : '添加书签'))
       }
       ready = next
       distance = displacement(dy, threshold)

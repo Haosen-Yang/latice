@@ -1,3 +1,4 @@
+import { uiText, interfaceLocale } from '../i18n'
 import { createPortal } from 'react-dom'
 import { SheetArt } from './SheetArt'
 import { ScanText } from './ScanText'
@@ -158,13 +159,13 @@ function Versions({
     }
   }, [book, id, selected])
   return (
-    <Drawer kind="versions" title="版本历史" back={selected ? () => read(undefined) : close} close={close}>
+    <Drawer kind="versions" title={uiText('版本历史')} back={selected ? () => read(undefined) : close} close={close}>
       <section className="version-list">
-        {error && <p role="alert">{error}</p>}
+        {error && <p role="alert">{uiText(error)}</p>}
         {!selected && (
           <>
             <p>
-              {list?.length === 0 ? '还没有旧版本。' : ''}每次保存修改时，会在本机保留之前的内容，最多 8 版。
+              {list?.length === 0 ? uiText('还没有旧版本。') : ''}{uiText('每次保存修改时，会在本机保留之前的内容，最多 8 版。')}
             </p>
             {list?.map((stamp, i) => (
               <button
@@ -176,23 +177,23 @@ function Versions({
                   read(stamp)
                 }}
               >
-                {new Date(stamp).toLocaleString('zh-CN', { hour12: false })}
-                <small>{i === 0 ? '上一版' : '查看'}</small>
+                {new Date(stamp).toLocaleString(interfaceLocale(), { hour12: false })}
+                <small>{i === 0 ? uiText('上一版') : uiText('查看')}</small>
               </button>
             ))}
           </>
         )}
-        {selected && !preview && !error && <p role="status">读取中…</p>}
+        {selected && !preview && !error && <p role="status">{uiText('读取中…')}</p>}
         {selected && preview && (
           <>
-            <p>{new Date(selected).toLocaleString('zh-CN', { hour12: false })}</p>
+            <p>{new Date(selected).toLocaleString(interfaceLocale(), { hour12: false })}</p>
             <p>
               {dirty
-                ? '恢复将替换当前草稿，继续编辑前可以撤销。'
-                : '先恢复到草稿，保存后依然可以找回当前版本。'}
+                ? uiText('恢复将替换当前草稿，继续编辑前可以撤销。')
+                : uiText('先恢复到草稿，保存后依然可以找回当前版本。')}
             </p>
             <button className="primary" onClick={() => apply(preview)}>
-              恢复到草稿
+              {uiText('恢复到草稿')}
             </button>
             {preview.ink && (preview.ink.length || preview.sheets?.some((s) => s.photo)) ? (
               <Thumbnail ink={preview.ink} sheets={preview.sheets} />
@@ -282,7 +283,7 @@ export function QuickNote({
   const anchored = !!existing?.ink?.some((s) => s.margin) || !!draft.restoredOrigin?.marginInk
   const onOriginal = !!existing?.pdfInk || anchored
   const guide = anchored ? (
-    <p className="margin-retain">回到原页即可修改画线。要擦除旧笔迹，在橡皮擦中开启「含已保存」。</p>
+    <p className="margin-retain">{uiText('回到原页即可修改画线。要擦除旧笔迹，在橡皮擦中开启「含已保存」。')}</p>
   ) : null
   const history = useRef(new TextHistory())
   const heading = useRef<HTMLInputElement>(null)
@@ -604,7 +605,7 @@ export function QuickNote({
     const offset = runStart(input)
     const start = input ? input.selectionStart + offset : note.length
     const now = new Date()
-    const stamp = now.toLocaleDateString('zh-CN') + ' ' + now.toTimeString().slice(0, 5)
+    const stamp = now.toLocaleDateString(interfaceLocale()) + ' ' + now.toTimeString().slice(0, 5)
     modify({ note: note.slice(0, start) + stamp + note.slice(input ? input.selectionEnd + offset : start) })
     requestAnimationFrame(() => {
       selectBody(editor.current, start + stamp.length)
@@ -620,7 +621,7 @@ export function QuickNote({
         report('无法删除本机草稿。')
         return
       }
-    } else if (latest.current.revision) notify('已暂存，重新打开可继续编辑')
+    } else if (latest.current.revision) notify(uiText('已暂存，重新打开可继续编辑'))
     close()
   }
   function leave() {
@@ -717,7 +718,7 @@ export function QuickNote({
       await persisted
       await clearDraft()
         .then(setCount)
-        .catch(() => notify('已保存，旧草稿清除失败。'))
+        .catch(() => notify(uiText('已保存，旧草稿清除失败。')))
       if (again) {
         reset((x) => x + 1)
         retain(undefined)
@@ -734,15 +735,15 @@ export function QuickNote({
         notify(
           android
             ? existing
-              ? '笔记已更新'
+              ? uiText('笔记已更新')
               : content
-                ? '笔记已保存'
+                ? uiText('笔记已保存')
                 : anchor.quote
-                  ? '已在原文划线'
-                  : '书签已保存'
+                  ? uiText('已在原文划线')
+                  : uiText('书签已保存')
             : free
-              ? '已存到书签笔记 · 随手记'
-              : '已加入书签笔记',
+              ? uiText('已存到书签笔记 · 随手记')
+              : uiText('已加入书签笔记'),
         )
         close()
       }
@@ -769,10 +770,10 @@ export function QuickNote({
   }
   const warning = (
     <>
-      {error}
+      {uiText(error)}
       {error === draftWarning && (
         <button className="jn-retry" type="button" disabled={busy} onClick={() => void flushDraft()}>
-          重试暂存
+          {uiText('重试暂存')}
         </button>
       )}
     </>
@@ -780,9 +781,9 @@ export function QuickNote({
   if (compact)
     return (
       <Drawer
-        title={anchor.quote ? '原文笔记' : '本页笔记'}
+        title={anchor.quote ? uiText('原文笔记') : uiText('本页笔记')}
         kind="page-note"
-        heading={busy ? '正在保存…' : status || undefined}
+        heading={busy ? uiText('正在保存…') : status || undefined}
         short
         close={leave}
         back={leave}
@@ -790,7 +791,7 @@ export function QuickNote({
           <>
             {remove && (
               <button
-                aria-label="移除标记"
+                aria-label={uiText('移除标记')}
                 disabled={!ready || busy || stale}
                 onClick={() => setRemoving(!removing)}
               >
@@ -798,7 +799,7 @@ export function QuickNote({
               </button>
             )}
             <button
-              aria-label="展开编辑器"
+              aria-label={uiText('展开编辑器')}
               disabled={busy || removing}
               onClick={() => {
                 setCompact(false)
@@ -810,11 +811,11 @@ export function QuickNote({
             {(content || anchor.quote) && (
               <button
                 className="note-save"
-                aria-label={removingText ? '仅保留划线' : content || existing ? '保存笔记' : '保存划线'}
+                aria-label={removingText ? uiText('仅保留划线') : content || existing ? uiText('保存笔记') : uiText('保存划线')}
                 disabled={!ready || busy || stale || removing}
                 onClick={() => void commit()}
               >
-                {removingText ? '仅划线' : content || existing ? '完成' : '划线'}
+                {removingText ? uiText('仅划线') : content || existing ? uiText('完成') : uiText('划线')}
               </button>
             )}
           </>
@@ -828,8 +829,8 @@ export function QuickNote({
           )}
           {removing && remove ? (
             <div className="margin-remove" role="alert">
-              <p>移除这条标记{draft.revision ? '并放弃刚才的改动' : ''}？</p>
-              <button onClick={() => setRemoving(false)}>取消</button>
+              <p>{uiText('移除这条标记')}{draft.revision ? uiText('并放弃刚才的改动') : ''}？</p>
+              <button onClick={() => setRemoving(false)}>{uiText('取消')}</button>
               <button
                 className="danger"
                 disabled={busy}
@@ -840,7 +841,7 @@ export function QuickNote({
                   try {
                     await flushDraft()
                     await remove()
-                    await clearDraft().catch(() => notify('旧草稿清除失败'))
+                    await clearDraft().catch(() => notify(uiText('旧草稿清除失败')))
                   } catch (e) {
                     report(errorMessage(e))
                     setBusy(false)
@@ -849,7 +850,7 @@ export function QuickNote({
                   }
                 }}
               >
-                移到最近删除
+                {uiText('移到最近删除')}
               </button>
             </div>
           ) : (
@@ -862,7 +863,7 @@ export function QuickNote({
                   {pickSentence && !existing && ready && !content && (
                     <button type="button" onClick={() => pickSentence(color)}>
                       <TextSelect size={17} />
-                      选一句
+                      {uiText('选一句')}
                     </button>
                   )}
                 </div>
@@ -870,16 +871,16 @@ export function QuickNote({
               {guide}
               {(ink.length > 0 || art || !!photos?.length || !!links?.length) && (
                 <button className="text-btn" onClick={() => setCompact(false)}>
-                  展开查看手写或附件
+                  {uiText('展开查看手写或附件')}
                 </button>
               )}
               <textarea
                 ref={editor}
-                aria-label="笔记内容"
+                aria-label={uiText('笔记内容')}
                 rows={2}
                 readOnly={!ready}
                 disabled={busy}
-                placeholder={anchor.quote ? '写下想法，留空只划线' : '写下本页的想法…'}
+                placeholder={anchor.quote ? uiText('写下想法，留空只划线') : uiText('写下本页的想法…')}
                 value={note}
                 onChange={(e) => modify({ note: e.target.value }, e.target.selectionStart)}
                 onKeyDown={(e) => {
@@ -893,7 +894,7 @@ export function QuickNote({
                   }
                 }}
               />
-              {removingText && <p className="margin-retain">返回将保留原笔记。点「仅划线」删除文字。</p>}
+              {removingText && <p className="margin-retain">{uiText('返回将保留原笔记。点「仅划线」删除文字。')}</p>}
               <div className="margin-options">
                 <MarkColors value={color} change={(value) => modify({ color: value })} />
                 {!onOriginal && (
@@ -904,7 +905,7 @@ export function QuickNote({
                     onClick={() => startInk()}
                   >
                     <Glyph name="nib" size={20} />
-                    手写
+                    {uiText('手写')}
                   </button>
                 )}
               </div>
@@ -915,8 +916,8 @@ export function QuickNote({
     )
   return (
     <Drawer
-      title={free ? '随手记' : '读书笔记'}
-      heading={android && free && existing ? '编辑笔记' : undefined}
+      title={free ? uiText('随手记') : uiText('读书笔记')}
+      heading={android && free && existing ? uiText('编辑笔记') : undefined}
       kind={android ? 'quick-note' : undefined}
       close={android ? leave : close}
       back={android ? leave : undefined}
@@ -925,20 +926,20 @@ export function QuickNote({
         <>
           <span className="quick-state" role="status">
             {busy
-              ? '正在保存…'
+              ? uiText('正在保存…')
               : loading
-                ? '正在处理图片…'
+                ? uiText('正在处理图片…')
                 : feedback ||
                   status ||
                   (android && !ink.length
-                    ? draft.folder || (existing ? '本机已保存' : seed ? '来自 AI 回答' : '返回即保存')
+                    ? draft.folder || (existing ? uiText('本机已保存') : seed ? uiText('来自 AI 回答') : uiText('返回即保存'))
                     : '')}
-            {ink.length > 0 && (status || feedback || busy || loading ? ' · ' : '') + ink.length + ' 笔'}
+            {ink.length > 0 && (status || feedback || busy || loading ? ' · ' : '') + ink.length + uiText(' 笔')}
           </span>
           {android && (
             <>
               <button
-                aria-label="撤销文字"
+                aria-label={uiText('撤销文字')}
                 className="en-history"
                 type="button"
                 disabled={!history.current.past.length || busy}
@@ -948,7 +949,7 @@ export function QuickNote({
                 <Undo2 />
               </button>
               <button
-                aria-label="重做文字"
+                aria-label={uiText('重做文字')}
                 className="en-history"
                 type="button"
                 disabled={!history.current.future.length || busy}
@@ -963,7 +964,7 @@ export function QuickNote({
             className="finish-action note-save"
             title={saveHint}
             aria-label={
-              content || free ? '保存笔记' : anchor.quote ? '保存划线' : onPage ? '保存笔记' : '保存书签'
+              content || free ? uiText('保存笔记') : anchor.quote ? uiText('保存划线') : onPage ? uiText('保存笔记') : uiText('保存书签')
             }
             aria-keyshortcuts="Control+Enter Meta+Enter Control+s Meta+s"
             disabled={!ready || busy || loading || stale || ((free || (onPage && !anchor.quote)) && !content)}
@@ -976,9 +977,9 @@ export function QuickNote({
                 <Bookmark />
               )
             ) : content || free ? (
-              '保存'
+              uiText('保存')
             ) : (
-              '存书签'
+              uiText('存书签')
             )}
           </button>
         </>
@@ -1058,7 +1059,7 @@ export function QuickNote({
         )}
         {beforeRestore && (
           <div className="en-revert" role="status">
-            <span>已恢复到草稿</span>
+            <span>{uiText('已恢复到草稿')}</span>
             <button
               type="button"
               onClick={() => {
@@ -1074,20 +1075,20 @@ export function QuickNote({
                 flash('已撤销恢复')
               }}
             >
-              撤销恢复
+              {uiText('撤销恢复')}
             </button>
           </div>
         )}
-        {removingText && <p className="margin-retain">返回会保留原笔记。点保存仅保留划线。</p>}
+        {removingText && <p className="margin-retain">{uiText('返回会保留原笔记。点保存仅保留划线。')}</p>}
         {(count > 1 || (count > 0 && !content && !existing)) && (
           <button
             type="button"
             className="text-btn nb-switch"
-            aria-label="切换草稿"
+            aria-label={uiText('切换草稿')}
             disabled={loading || !!error}
             onClick={() => void nextDraft()}
           >
-            切换草稿 · {count}
+            {uiText('切换草稿 ·')} {count}
           </button>
         )}
         {!free && (
@@ -1162,12 +1163,12 @@ export function QuickNote({
         </WritingTools>
         {android && free && !preview && (
           <div className="en-heading">
-            {draft.pinned && <Pin aria-label="已置顶" fill="currentColor" size={18} />}
+            {draft.pinned && <Pin aria-label={uiText('已置顶')} fill="currentColor" size={18} />}
             <input
               ref={heading}
               className="en-title"
-              aria-label="笔记标题"
-              placeholder="标题"
+              aria-label={uiText('笔记标题')}
+              placeholder={uiText('标题')}
               readOnly={!ready}
               enterKeyHint="next"
               value={draft.title || ''}
@@ -1199,7 +1200,7 @@ export function QuickNote({
               data-live={live}
               autoFocus={!live && !drawing && !handwriting && !existing && !(android && seed)}
               ref={editor}
-              aria-label="笔记内容"
+              aria-label={uiText('笔记内容')}
               aria-describedby={error ? 'quick-error' : undefined}
               readOnly={!ready}
               disabled={busy}
@@ -1208,13 +1209,13 @@ export function QuickNote({
               placeholder={
                 free
                   ? android
-                    ? '写下想法…'
-                    : '第一行作为标题'
+                    ? uiText('写下想法…')
+                    : uiText('第一行作为标题')
                   : anchor.quote
-                    ? '写下想法，留空只划线'
+                    ? uiText('写下想法，留空只划线')
                     : onPage
-                      ? '写下本页的想法…'
-                      : '写下想法，或直接保存书签'
+                      ? uiText('写下本页的想法…')
+                      : uiText('写下想法，或直接保存书签')
               }
               onChange={(e) => modify({ note: e.target.value }, e.target.selectionStart)}
               onKeyDown={(e) => {
@@ -1236,8 +1237,8 @@ export function QuickNote({
             {live && (
               <LiveText
                 value={note}
-                label="笔记内容"
-                placeholder="写下想法…"
+                label={uiText('笔记内容')}
+                placeholder={uiText('写下想法…')}
                 change={(next, at) => modify({ note: next }, at)}
                 disabled={busy || !ready || loading}
               />
@@ -1266,7 +1267,7 @@ export function QuickNote({
         )}
         {android && !preview && !!photos?.length && (
           <button className="en-arrange" type="button" onClick={() => arrange(true)}>
-            图文排版
+            {uiText('图文排版')}
           </button>
         )}
         {android && (
@@ -1321,12 +1322,12 @@ export function QuickNote({
             />
           </div>
         )}
-        <div className="quick-actions" role="group" aria-label="笔记工具">
+        <div className="quick-actions" role="group" aria-label={uiText('笔记工具')}>
           {!onOriginal && (
             <button
               className="inline quick-draw"
               type="button"
-              aria-label={drawing ? '收起手写' : ink.length ? '继续手写' : '手写'}
+              aria-label={drawing ? uiText('收起手写') : ink.length ? uiText('继续手写') : uiText('手写')}
               aria-pressed={drawing}
               onClick={() => {
                 if (android && !drawing && (ink.length || art)) {
@@ -1349,13 +1350,13 @@ export function QuickNote({
               }}
             >
               <Glyph name="nib" size={20} />
-              {drawing ? '收起手写' : ink.length ? '继续手写' : '手写'}
+              {drawing ? uiText('收起手写') : ink.length ? uiText('继续手写') : uiText('手写')}
             </button>
           )}
           <button
             type="button"
-            title="标记颜色"
-            aria-label="标记颜色"
+            title={uiText('标记颜色')}
+            aria-label={uiText('标记颜色')}
             aria-expanded={showColors}
             className="quick-color"
             onClick={() => toggleColors(!showColors)}
@@ -1374,7 +1375,7 @@ export function QuickNote({
               {!content && cleared && (
                 <button
                   type="button"
-                  aria-label="撤销清空"
+                  aria-label={uiText('撤销清空')}
                   onClick={() => {
                     modify(cleared)
                     setDrawing(!!cleared.ink.length)
@@ -1386,7 +1387,7 @@ export function QuickNote({
               )}
               <button
                 type="button"
-                aria-label="笔记选项"
+                aria-label={uiText('笔记选项')}
                 aria-haspopup="dialog"
                 disabled={!ready || loading}
                 onClick={() => options(true)}
@@ -1400,8 +1401,8 @@ export function QuickNote({
                 <button
                   type="button"
                   disabled={busy || loading}
-                  title="清空草稿"
-                  aria-label="清空草稿"
+                  data-ui-title="清空草稿" title={uiText('清空草稿')}
+                  aria-label={uiText('清空草稿')}
                   onClick={() => {
                     retain(latest.current)
                     modify({
@@ -1423,8 +1424,8 @@ export function QuickNote({
               {!content && cleared && (
                 <button
                   type="button"
-                  title="撤销清空"
-                  aria-label="撤销清空"
+                  title={uiText('撤销清空')}
+                  aria-label={uiText('撤销清空')}
                   onClick={() => {
                     modify(cleared)
                     setDrawing(!!cleared.ink.length)
@@ -1435,9 +1436,9 @@ export function QuickNote({
                 </button>
               )}
               <button
-                aria-label="存后新建"
+                aria-label={uiText('存后新建')}
                 className="quick-next"
-                title={appleKeyboard ? '存后新建 (⇧⌘ Return)' : '存后新建 (Ctrl + Shift + Enter)'}
+                title={appleKeyboard ? uiText('存后新建 (⇧⌘ Return)') : uiText('存后新建 (Ctrl + Shift + Enter)')}
                 aria-keyshortcuts="Control+Shift+Enter Meta+Shift+Enter"
                 disabled={!content || busy || loading}
                 onClick={() => commit(true)}

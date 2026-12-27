@@ -1,3 +1,4 @@
+import { uiText } from './i18n'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Copy, Minus, Plus } from 'lucide-react'
 import { Drawer } from './Drawer'
@@ -30,32 +31,32 @@ export function ReadingTable({
         Array.from(r.cells, (c) => (c.textContent ?? '').trim().replace(/\s+/g, ' ')).join('\t'),
       ).join('\n')
       await navigator.clipboard.writeText(data)
-      notify('已复制表格')
+      notify(uiText('已复制表格'))
     } catch {
-      notify('请长按表格选择要复制的内容')
+      notify(uiText('请长按表格选择要复制的内容'))
     }
   }
   return (
     <Drawer
-      title="查看表格"
-      heading={source.caption?.textContent?.trim() || '表格'}
+      title={uiText('查看表格')}
+      heading={source.caption?.textContent?.trim() || uiText('表格')}
       kind="reading-table"
       close={close}
     >
       <div className="matrix-tools">
-        <button aria-label="缩小表格文字" onClick={() => set(size - 2)} disabled={size <= 12}>
+        <button aria-label={uiText('缩小表格文字')} onClick={() => set(size - 2)} disabled={size <= 12}>
           <Minus />
         </button>
-        <button aria-label="还原表格文字" onClick={() => set(16)}>
+        <button aria-label={uiText('还原表格文字')} onClick={() => set(16)}>
           {size}
         </button>
-        <button aria-label="放大表格文字" onClick={() => set(size + 2)} disabled={size >= 32}>
+        <button aria-label={uiText('放大表格文字')} onClick={() => set(size + 2)} disabled={size >= 32}>
           <Plus />
         </button>
         <button aria-pressed={fit} onClick={() => wrap(!fit)}>
-          {fit ? '展开列宽' : '适应宽度'}
+          {fit ? uiText('展开列宽') : uiText('适应宽度')}
         </button>
-        <button aria-label="复制表格" onClick={() => void copy()}>
+        <button aria-label={uiText('复制表格')} onClick={() => void copy()}>
           <Copy />
         </button>
       </div>

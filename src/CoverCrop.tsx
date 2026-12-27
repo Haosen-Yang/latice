@@ -1,3 +1,4 @@
+import { uiText } from './i18n'
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import { Check, RotateCw, ZoomIn } from 'lucide-react'
 import { Drawer } from './Drawer'
@@ -104,10 +105,10 @@ export default function CoverCrop({
       kind="bookCrop"
       close={cancel}
       back={cancel}
-      title="调整封面"
+      title={uiText('调整封面')}
       action={
         <button
-          aria-label="使用封面"
+          aria-label={uiText('使用封面')}
           type="button"
           className="phone-done"
           disabled={!image || failed}
@@ -119,14 +120,14 @@ export default function CoverCrop({
     >
       <div className="jacket-crop">
         {failed ? (
-          <p role="alert">图片读取失败，请返回重选一张尺寸较小的图片。</p>
+          <p role="alert">{uiText('图片读取失败，请返回重选一张尺寸较小的图片。')}</p>
         ) : (
           <>
             <canvas
               width={width}
               height={height}
               ref={canvas}
-              aria-label="拖动或双指缩放图片"
+              aria-label={uiText('拖动或双指缩放图片')}
               onPointerDown={(e) => {
                 if (!image || points.current.size >= 2) return
                 e.currentTarget.setPointerCapture(e.pointerId)
@@ -137,11 +138,11 @@ export default function CoverCrop({
               }}
               onPointerMove={drag}
             />
-            <p className="hint">{image ? '拖动调整位置，双指缩放。' : '正在读取图片…'}</p>
+            <p className="hint">{image ? uiText('拖动调整位置，双指缩放。') : uiText('正在读取图片…')}</p>
             <label>
               <ZoomIn size={19} />
               <input
-                aria-label="封面缩放"
+                aria-label={uiText('封面缩放')}
                 type="range"
                 min={1}
                 max={4}
@@ -161,9 +162,9 @@ export default function CoverCrop({
             <div>
               <button onClick={() => move({ ...home, turn: (pose.turn + 1) % 4 })}>
                 <RotateCw size={17} />
-                旋转
+                {uiText('旋转')}
               </button>
-              <button onClick={() => move(home)}>还原</button>
+              <button onClick={() => move(home)}>{uiText('还原')}</button>
             </div>
           </>
         )}

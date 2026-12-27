@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { useMemo, useState } from 'react'
 import { ChevronDown, History } from 'lucide-react'
 import type { Book } from '../library'
@@ -62,26 +63,26 @@ export function Insight({
           edit({ text: previous || text, existing: !!previous })
         }}
       >
-        记要点
+        {uiText('记要点')}
       </button>
       {draft && (
         <div className="a7-insight">
           <small>
-            {draft.existing ? '更新已保存的要点' : '随问题存到本书追问'} · {source.label}
+            {draft.existing ? uiText('更新已保存的要点') : uiText('随问题存到本书追问')} · {source.label}
           </small>
           <textarea
             className="field"
             rows={4}
             maxLength={180}
             disabled={disabled}
-            aria-label="阅读要点"
+            aria-label={uiText('阅读要点')}
             value={draft.text}
             onChange={(e) => edit({ ...draft, text: e.target.value })}
           />
-          <small>仅保存在本机。下次手动勾选才会附上问题和要点。</small>
+          <small>{uiText('仅保存在本机。下次手动勾选才会附上问题和要点。')}</small>
           <div>
             <button disabled={disabled} onClick={() => edit(undefined)}>
-              取消
+              {uiText('取消')}
             </button>
             <button
               disabled={disabled || !draft.text.trim()}
@@ -89,7 +90,7 @@ export function Insight({
                 if (save(book, { q, memo: draft.text.trim(), anchor: readAnchor(source) })) edit(undefined)
               }}
             >
-              {draft.existing ? '更新要点' : '保存要点'}
+              {draft.existing ? uiText('更新要点') : uiText('保存要点')}
             </button>
           </div>
         </div>
@@ -191,7 +192,7 @@ export function useMemories(
       persist(book, exists ? rows.filter((r) => r.q !== q) : [{ q, memo: '' }, ...rows])
       if (exists) setSelected(selected.filter((id) => id !== JSON.stringify([book.id, q])))
       if (editing?.item.book.id === book.id && editing.item.q === q) edit(undefined)
-      notify(exists ? '已从本书移除' : '已存到「全书」的本书追问')
+      notify(exists ? uiText('已从本书移除') : uiText('已存到「全书」的本书追问'))
     } catch {
       report('本机空间不足，问题没有保存。')
     }
@@ -206,7 +207,7 @@ export function useMemories(
       persist(book, [entry, ...remaining])
       setSelected(selected.filter((id) => id !== JSON.stringify([book.id, entry.q])))
       edit(undefined)
-      notify('已存到「全书」的本书追问，可点来源回到原文')
+      notify(uiText('已存到「全书」的本书追问，可点来源回到原文'))
       return true
     } catch {
       report('本机空间不足，要点没有保存。')
@@ -224,7 +225,7 @@ export function useMemories(
       )
       setSelected(selected.filter((key) => key !== item.uid))
       edit(undefined)
-      notify('已更新，仅保存在本机')
+      notify(uiText('已更新，仅保存在本机'))
     } catch {
       report('本机空间不足，补充没有保存。')
     }
@@ -234,32 +235,32 @@ export function useMemories(
       <div className="reading-threads">
         <button aria-expanded={open} onClick={() => expand(!open)} disabled={sending}>
           <History size={16} />
-          <span>{items.length ? (cross ? '跨书追问' : '本书追问') + ' · ' + items.length : '阅读偏好'}</span>
+          <span>{items.length ? (cross ? uiText('跨书追问') : uiText('本书追问')) + ' · ' + items.length : uiText('阅读偏好')}</span>
           <small>
             {active.length || included
-              ? '将附上 ' + (active.length + Number(!!included)) + ' 条'
-              : '仅在本机'}
+              ? uiText('将附上 ') + (active.length + Number(!!included)) + uiText(' 条')
+              : uiText('仅在本机')}
           </small>
           <ChevronDown size={15} />
         </button>
         {open && (
           <div>
-            <small>仅勾选项会随本轮对话发送。可带 4 个追问，切换范围后清空选择。</small>
+            <small>{uiText('仅勾选项会随本轮对话发送。可带 4 个追问，切换范围后清空选择。')}</small>
             {preference && (
               <div>
                 <label>
                   <input
                     type="checkbox"
-                    aria-label="带上阅读偏好"
+                    aria-label={uiText('带上阅读偏好')}
                     disabled={sending}
                     checked={prefs}
                     onChange={(e) => attachPrefs(e.target.checked)}
                   />
-                  阅读偏好 · {preference}
+                  {uiText('阅读偏好 ·')} {preference}
                 </label>
               </div>
             )}
-            {!!question.trim() && items.length > 1 && <small>按本次问题在本机排列相关追问</small>}
+            {!!question.trim() && items.length > 1 && <small>{uiText('按本次问题在本机排列相关追问')}</small>}
             {ranked.map((item) => (
               <div className="ax-memo-line" key={item.uid}>
                 <label>
@@ -279,7 +280,7 @@ export function useMemories(
                   </span>
                 </label>
                 <button disabled={sending} onClick={() => edit({ item, text: item.memo })}>
-                  补充
+                  {uiText('补充')}
                 </button>
                 {item.anchor && jump && (
                   <button
@@ -296,28 +297,28 @@ export function useMemories(
                         })
                     }}
                   >
-                    回到原文 · {item.anchor.label}
+                    {uiText('回到原文 ·')} {item.anchor.label}
                   </button>
                 )}
                 <button disabled={sending} onClick={() => toggle(item.book, item.q)}>
-                  移除
+                  {uiText('移除')}
                 </button>
                 {editing?.item.uid === item.uid && (
                   <div className="ax-memo-edit">
                     <textarea
                       value={editing.text}
                       rows={3}
-                      aria-label="补充追问"
-                      placeholder="记下线索、推测或新的疑问…"
+                      aria-label={uiText('补充追问')}
+                      placeholder={uiText('记下线索、推测或新的疑问…')}
                       maxLength={180}
                       disabled={sending}
                       onChange={(e) => edit({ item, text: e.target.value })}
                     />
                     <button disabled={sending} onClick={() => edit(undefined)}>
-                      取消
+                      {uiText('取消')}
                     </button>
                     <button disabled={sending} onClick={apply}>
-                      保存在本机
+                      {uiText('保存在本机')}
                     </button>
                   </div>
                 )}

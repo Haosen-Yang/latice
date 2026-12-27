@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reload_library">Перезагрузить библиотеку</string>
+    <string name="file_open_unavailable">Системное окно выбора файла недоступно.</string>
+    <string name="file_save_unavailable">Системное окно сохранения файла недоступно.</string>
+    <string name="file_save_failed">Не удалось сохранить файл. Проверьте свободное место и выбранную папку.</string>
+    <string name="file_saved">Файл сохранён в выбранной папке</string>
+    <string name="find_installation_file">Скачанный установочный файл можно найти в файловом менеджере.</string>
+    <string name="browser_required">Чтобы открывать веб-страницы, установите браузер.</string>
+    <string name="listen">Чтение вслух</string>
+    <string name="listen_previous">Предыдущий абзац</string>
+    <string name="listen_pause">Пауза</string>
+    <string name="listen_resume">Продолжить</string>
+    <string name="listen_next">Следующий абзац</string>
+    <string name="listen_stop">Остановить чтение</string>
+</resources>

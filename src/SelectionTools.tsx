@@ -1,3 +1,4 @@
+import { uiText } from './i18n'
 import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import { Check, Ellipsis, GripVertical, Headphones, Highlighter, NotebookPen, X } from 'lucide-react'
 import { Glyph } from './Glyph'
@@ -135,10 +136,10 @@ export function SelectionTools({
   async function copy() {
     try {
       await navigator.clipboard.writeText(value)
-      notify('已复制选文')
+      notify(uiText('已复制选文'))
       dismiss()
     } catch {
-      notify('请用系统选文菜单复制')
+      notify(uiText('请用系统选文菜单复制'))
     }
   }
   const hold = (e: PointerEvent<HTMLButtonElement>) => {
@@ -152,41 +153,41 @@ export function SelectionTools({
         className="selection-bar excerpt-actions"
         data-below={!box?.above}
         role="group"
-        aria-label="选文操作"
+        aria-label={uiText('选文操作')}
         style={{ top: box?.y, left: box?.x, visibility: !box || lens || drag ? 'hidden' : undefined }}
         onMouseDown={(e) => e.preventDefault()}
         onPointerDown={(e) => e.preventDefault()}
       >
         {mode === 'main' && (
           <>
-            <button onClick={() => void copy()}>复制</button>
-            <button onClick={() => highlight()}>划线</button>
-            {/\p{Script=Han}/u.test(value) && <button onClick={dictionary}>查字</button>}
-            <button onClick={note}>记笔记</button>
+            <button onClick={() => void copy()}>{uiText('复制')}</button>
+            <button onClick={() => highlight()}>{uiText('划线')}</button>
+            {/\p{Script=Han}/u.test(value) && <button onClick={dictionary}>{uiText('查字')}</button>}
+            <button onClick={note}>{uiText('记笔记')}</button>
             <button onClick={ai}>
-              <Glyph name="assistant" />问 AI
+              <Glyph name="assistant" />{uiText('问 AI')}
             </button>
-            <button aria-label="更多选文操作" onClick={() => show('more')}>
+            <button aria-label={uiText('更多选文操作')} onClick={() => show('more')}>
               <Ellipsis />
             </button>
           </>
         )}
         {mode === 'more' && (
           <>
-            <button aria-label="调整选文" onClick={() => show('range')}>
-              调整
+            <button aria-label={uiText('调整选文')} onClick={() => show('range')}>
+              {uiText('调整')}
             </button>
-            <button aria-label="划线颜色" onClick={() => show('color')}>
+            <button aria-label={uiText('划线颜色')} onClick={() => show('color')}>
               <Highlighter />
             </button>
-            <button aria-label="朗读选文" onClick={voice}>
+            <button aria-label={uiText('朗读选文')} onClick={voice}>
               <Headphones />
             </button>
-            <button aria-label="摘到随读笔记" onClick={pad}>
+            <button aria-label={uiText('摘到随读笔记')} onClick={pad}>
               <NotebookPen />
-              摘录
+              {uiText('摘录')}
             </button>
-            <button aria-label="返回选文操作" onClick={() => show('main')}>
+            <button aria-label={uiText('返回选文操作')} onClick={() => show('main')}>
               <X />
             </button>
           </>
@@ -195,18 +196,18 @@ export function SelectionTools({
           <>
             {root.dataset.pages === 'true' && root.querySelector('article') ? (
               <>
-                <button aria-label="向上一页扩选" onClick={() => extend(-1)}>
-                  ‹ 上页
+                <button aria-label={uiText('向上一页扩选')} onClick={() => extend(-1)}>
+                  {uiText('‹ 上页')}
                 </button>
-                <span>拖动两端</span>
-                <button aria-label="向下一页扩选" onClick={() => extend(1)}>
-                  下页 ›
+                <span>{uiText('拖动两端')}</span>
+                <button aria-label={uiText('向下一页扩选')} onClick={() => extend(1)}>
+                  {uiText('下页 ›')}
                 </button>
               </>
             ) : (
-              <span>拖动两端调整选文</span>
+              <span>{uiText('拖动两端调整选文')}</span>
             )}
-            <button aria-label="完成调整" onClick={() => show('main')}>
+            <button aria-label={uiText('完成调整')} onClick={() => show('main')}>
               <Check />
             </button>
           </>
@@ -220,11 +221,11 @@ export function SelectionTools({
               ['玫瑰', '#d97187'],
               ['紫藤', '#9765cf'],
             ].map(([name, color]) => (
-              <button key={name} aria-label={name + '划线'} onClick={() => highlight(color)}>
+              <button key={name} aria-label={name + uiText('划线')} onClick={() => highlight(color)}>
                 <i style={{ background: color }} />
               </button>
             ))}
-            <button aria-label="返回选文操作" onClick={() => show('main')}>
+            <button aria-label={uiText('返回选文操作')} onClick={() => show('main')}>
               <X />
             </button>
           </>
@@ -238,7 +239,7 @@ export function SelectionTools({
             <button
               className="excerpt-handle"
               key={String(head)}
-              aria-label={head ? '调整选文起点' : '调整选文终点'}
+              aria-label={head ? uiText('调整选文起点') : uiText('调整选文终点')}
               style={{ left: (head ? r.left : r.right) - 21, top: head ? r.top - 32 : r.bottom - 9 }}
               onPointerDown={hold}
               onPointerMove={(e) => adjust(e, head)}
@@ -258,7 +259,7 @@ export function SelectionTools({
       {inPad && box && (
         <button
           className="excerpt-drag"
-          aria-label="拖到随读笔记或轻点摘录"
+          aria-label={uiText('拖到随读笔记或轻点摘录')}
           style={{ left: drag?.x ?? box.x, top: drag?.y ?? (box.above ? box.y - 23 : box.y + 69) }}
           data-over={drag?.over}
           onPointerDown={(e) => {
@@ -284,7 +285,7 @@ export function SelectionTools({
           }}
         >
           <GripVertical size={16} />
-          {drag ? (drag.over ? '松开摘录' : Array.from(value).slice(0, 8).join('') + '…') : '拖到笔记'}
+          {drag ? (drag.over ? uiText('松开摘录') : Array.from(value).slice(0, 8).join('') + '…') : uiText('拖到笔记')}
         </button>
       )}
     </>

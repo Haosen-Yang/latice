@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { useLayoutEffect, useRef, useState, useMemo } from 'react'
 import { Check, GripVertical, Undo2 } from 'lucide-react'
 import { Drawer } from '../Panels'
@@ -115,7 +116,7 @@ export function ParagraphEditor({ article, change, close, undo, canUndo }: Props
   return (
     <Drawer
       kind="paragraphs"
-      title="图文排版"
+      title={uiText('图文排版')}
       close={() => {
         if (!loading) close()
       }}
@@ -125,10 +126,10 @@ export function ParagraphEditor({ article, change, close, undo, canUndo }: Props
       action={
         <div className="np-tools">
           <PhotoPicker editor={input} value={article.photos} change={insert} busy={busy} />
-          <button aria-label="撤销排版" disabled={!canUndo || loading} onClick={goBack}>
+          <button aria-label={uiText('撤销排版')} disabled={!canUndo || loading} onClick={goBack}>
             <Undo2 />
           </button>
-          <button className="phone-done" aria-label="完成排版" disabled={loading} onClick={close}>
+          <button className="phone-done" aria-label={uiText('完成排版')} disabled={loading} onClick={close}>
             <Check />
           </button>
         </div>
@@ -148,7 +149,7 @@ export function ParagraphEditor({ article, change, close, undo, canUndo }: Props
         }}
       >
         {article.title && <h3>{article.title}</h3>}
-        <p role="status">{loading ? '正在处理图片…' : message || '轻点段落编辑，拖动右侧手柄调整顺序。'}</p>
+        <p role="status">{loading ? uiText('正在处理图片…') : message || uiText('轻点段落编辑，拖动右侧手柄调整顺序。')}</p>
         <div className="np-rows" ref={list}>
           {visible.map((item, index) => (
             <div
@@ -187,8 +188,8 @@ export function ParagraphEditor({ article, change, close, undo, canUndo }: Props
                 <textarea
                   ref={input}
                   rows={1}
-                  aria-label={'编辑第 ' + (index + 1) + ' 段'}
-                  placeholder="输入文字…"
+                  aria-label={uiText('编辑第 ') + (index + 1) + uiText(' 段')}
+                  placeholder={uiText('输入文字…')}
                   readOnly={loading}
                   value={item.text}
                   onChange={(e) => {
@@ -222,15 +223,15 @@ export function ParagraphEditor({ article, change, close, undo, canUndo }: Props
                     say('')
                   }}
                 >
-                  {item.text || <span>空行</span>}
+                  {item.text || <span>{uiText('空行')}</span>}
                 </button>
               )}
               {index < rows.length && (
                 <button
                   type="button"
                   className="np-grip"
-                  aria-label={'移动第 ' + (index + 1) + ' 项'}
-                  title="拖动或按上下方向键移动"
+                  aria-label={uiText('移动第 ') + (index + 1) + uiText(' 项')}
+                  title={uiText('拖动或按上下方向键移动')}
                   disabled={rows.length < 2 || loading}
                   onKeyDown={(e) => {
                     if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return
@@ -278,7 +279,7 @@ export function ParagraphEditor({ article, change, close, undo, canUndo }: Props
               say('')
             }}
           >
-            继续输入…
+            {uiText('继续输入…')}
           </button>
         )}
       </div>

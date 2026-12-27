@@ -13,6 +13,7 @@ try {
     try {
       const page = await browser.newPage({
         ...devices[edge ? 'Desktop Chrome' : 'iPhone 15 Pro'],
+        locale: 'zh-CN',
         reducedMotion: 'no-preference',
         deviceScaleFactor: 1,
       })

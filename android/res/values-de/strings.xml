@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reload_library">Bibliothek neu laden</string>
+    <string name="file_open_unavailable">Die Dateiauswahl des Systems ist nicht verfügbar.</string>
+    <string name="file_save_unavailable">Der Speicherdialog des Systems ist nicht verfügbar.</string>
+    <string name="file_save_failed">Datei konnte nicht gespeichert werden. Prüfe den freien Speicherplatz und den Speicherort.</string>
+    <string name="file_saved">Am gewählten Ort gespeichert</string>
+    <string name="find_installation_file">Du findest die heruntergeladene Installationsdatei im Dateimanager.</string>
+    <string name="browser_required">Installiere einen Browser, um Webseiten zu öffnen.</string>
+    <string name="listen">Vorlesen</string>
+    <string name="listen_previous">Vorheriger Absatz</string>
+    <string name="listen_pause">Pause</string>
+    <string name="listen_resume">Fortsetzen</string>
+    <string name="listen_next">Nächster Absatz</string>
+    <string name="listen_stop">Vorlesen beenden</string>
+</resources>

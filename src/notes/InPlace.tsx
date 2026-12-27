@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { Fragment, useRef, useState, useLayoutEffect, type RefObject } from 'react'
 import { GripVertical, PenLine } from 'lucide-react'
 import { LiveText, focusText } from './LiveText'
@@ -178,12 +179,12 @@ export function InPlace({ article, live, afterInsert, editor, change, disabled, 
                   fields.current[i] = el
                 }}
                 className={'en-run' + (i === index ? ' field' : '')}
-                aria-label={i === index ? '笔记内容' : '第 ' + (i + 1) + ' 段文字'}
+                aria-label={i === index ? uiText('笔记内容') : uiText('第 ') + (i + 1) + uiText(' 段文字')}
                 data-note-run={i}
                 data-note-offset={run.offset}
                 readOnly={disabled}
                 value={run.text}
-                placeholder={!article.note ? '写下想法…' : '继续输入…'}
+                placeholder={!article.note ? uiText('写下想法…') : uiText('继续输入…')}
                 onFocus={(e) => {
                   editor.current = e.currentTarget
                   activate(i)
@@ -226,8 +227,8 @@ export function InPlace({ article, live, afterInsert, editor, change, disabled, 
               {live && (
                 <LiveText
                   value={run.text}
-                  label={i === index ? '笔记内容' : '第 ' + (i + 1) + ' 段文字'}
-                  placeholder={!article.note ? '写下想法…' : '继续输入…'}
+                  label={i === index ? uiText('笔记内容') : uiText('第 ') + (i + 1) + uiText(' 段文字')}
+                  placeholder={!article.note ? uiText('写下想法…') : uiText('继续输入…')}
                   disabled={disabled}
                   activate={(field) => {
                     editor.current = field
@@ -251,12 +252,12 @@ export function InPlace({ article, live, afterInsert, editor, change, disabled, 
           ) : (
             <button
               type="button"
-              aria-label={'在第 ' + (i + 1) + ' 处插入文字'}
+              aria-label={uiText('在第 ') + (i + 1) + uiText(' 处插入文字')}
               className="en-gap"
               data-note-run={i}
               onClick={() => focus(i, 0)}
             >
-              {i === photos.length ? '继续输入…' : ''}
+              {i === photos.length ? uiText('继续输入…') : ''}
             </button>
           )}
           {i < photos.length && (
@@ -295,7 +296,7 @@ export function InPlace({ article, live, afterInsert, editor, change, disabled, 
                   <button
                     type="button"
                     className="en-annotate"
-                    aria-label={'手写批注图片 ' + (i + 1)}
+                    aria-label={uiText('手写批注图片 ') + (i + 1)}
                     onClick={(e) => {
                       const img = e.currentTarget.closest('.en-illustration')!.querySelector('img')
                       if (img?.naturalWidth) annotate(photos[i], img.naturalHeight / img.naturalWidth)
@@ -308,8 +309,8 @@ export function InPlace({ article, live, afterInsert, editor, change, disabled, 
                   type="button"
                   className="en-grip"
                   disabled={disabled}
-                  aria-label={'移动图片 ' + (i + 1)}
-                  title="拖动或按上下方向键移动图片"
+                  aria-label={uiText('移动图片 ') + (i + 1)}
+                  title={uiText('拖动或按上下方向键移动图片')}
                   onKeyDown={(e) => {
                     if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return
                     e.preventDefault()

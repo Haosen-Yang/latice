@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronLeft, ChevronRight, ImagePlus, Trash2, X, ZoomIn, ZoomOut } from 'lucide-react'
@@ -99,8 +100,8 @@ export function PhotoPicker({
     <span className="photo-picker">
       <button
         type="button"
-        aria-label="添加图片"
-        title="添加图片，也可粘贴或拖入正文"
+        aria-label={uiText('添加图片')}
+        title={uiText('添加图片，也可粘贴或拖入正文')}
         disabled={loading}
         onClick={() => input.current?.click()}
       >
@@ -117,7 +118,7 @@ export function PhotoPicker({
           e.currentTarget.value = ''
         }}
       />
-      {(loading || warning) && <span role="status">{loading ? '正在处理图片…' : warning}</span>}
+      {(loading || warning) && <span role="status">{loading ? uiText('正在处理图片…') : uiText(warning)}</span>}
     </span>
   )
 }
@@ -173,7 +174,7 @@ export function PhotoStrip({
       {photos.map(
         (photo, i) =>
           (inline === undefined || i === inline) && (
-            <button type="button" key={i} aria-label={'查看图片 ' + (i + 1)} onClick={() => show(i)}>
+            <button type="button" key={i} aria-label={uiText('查看图片 ') + (i + 1)} onClick={() => show(i)}>
               <img alt="" src={photo} loading="lazy" draggable={false} />
             </button>
           ),
@@ -184,7 +185,7 @@ export function PhotoStrip({
           <dialog
             className="photo-viewer"
             ref={dialog}
-            aria-label="图片预览"
+            aria-label={uiText('图片预览')}
             onCancel={(e) => {
               e.stopPropagation()
               show(null)
@@ -196,7 +197,7 @@ export function PhotoStrip({
             }}
           >
             <div className="photo-navigation">
-              <button type="button" aria-label="关闭图片" onClick={() => show(null)}>
+              <button type="button" aria-label={uiText('关闭图片')} onClick={() => show(null)}>
                 <X />
               </button>
               <span aria-live="polite">
@@ -204,7 +205,7 @@ export function PhotoStrip({
               </span>
               <button
                 type="button"
-                aria-label={zoomed ? '缩小图片' : '放大图片'}
+                aria-label={zoomed ? uiText('缩小图片') : uiText('放大图片')}
                 onClick={() => zoom(!zoomed)}
               >
                 {zoomed ? <ZoomOut /> : <ZoomIn />}
@@ -213,30 +214,30 @@ export function PhotoStrip({
             <div key={index} ref={canvas} className="photo-canvas" data-zoom={zoomed}>
               <img
                 src={photos[index]}
-                alt={'图片 ' + (index + 1)}
+                alt={uiText('图片 ') + (index + 1)}
                 onClick={() => zoom(!zoomed)}
                 draggable={false}
               />
             </div>
             {(change || photos.length > 1) && (
               <div className="photo-actions">
-                <button type="button" aria-label="上一张" disabled={!index} onClick={() => show(index - 1)}>
+                <button type="button" aria-label={uiText('上一张')} disabled={!index} onClick={() => show(index - 1)}>
                   <ChevronLeft />
                 </button>
                 {change && (
                   <>
                     <button
                       type="button"
-                      title="前移图片"
-                      aria-label="前移图片"
+                      title={uiText('前移图片')}
+                      aria-label={uiText('前移图片')}
                       disabled={!index}
                       onClick={() => move(index, index - 1)}
                     >
-                      前移
+                      {uiText('前移')}
                     </button>
                     <button
                       type="button"
-                      title="移除图片"
+                      data-ui-title="移除图片" title={uiText('移除图片')}
                       onClick={() => {
                         change(
                           photos.filter((_, i) => i !== index),
@@ -249,18 +250,18 @@ export function PhotoStrip({
                     </button>
                     <button
                       type="button"
-                      title="后移图片"
-                      aria-label="后移图片"
+                      title={uiText('后移图片')}
+                      aria-label={uiText('后移图片')}
                       disabled={index === photos.length - 1}
                       onClick={() => move(index, index + 1)}
                     >
-                      后移
+                      {uiText('后移')}
                     </button>
                   </>
                 )}
                 <button
                   type="button"
-                  aria-label="下一张"
+                  aria-label={uiText('下一张')}
                   disabled={index === photos.length - 1}
                   onClick={() => show(index + 1)}
                 >

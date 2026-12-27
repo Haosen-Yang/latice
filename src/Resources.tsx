@@ -1,3 +1,4 @@
+import { uiText } from './i18n'
 import { useRef, useState } from 'react'
 import { ImagePlus, FileType2, LoaderCircle, X, Check, Plus, Trash2 } from 'lucide-react'
 import {
@@ -54,7 +55,7 @@ function FontControl({ onReady, onClear, selectedFont, onSelect }: Props) {
         ref={input}
         multiple
         accept=".ttf,.otf,.woff,.woff2"
-        aria-label="选择本地字体"
+        aria-label={uiText('选择本地字体')}
         onChange={(e) => {
           const files = Array.from(e.currentTarget.files ?? [])
           e.currentTarget.value = ''
@@ -64,7 +65,7 @@ function FontControl({ onReady, onClear, selectedFont, onSelect }: Props) {
       <div className="row">
         {fonts.length > 0 && (
           <b>
-            我的字体 <small>{fonts.length}</small>
+            {uiText('我的字体')} <small>{fonts.length}</small>
           </b>
         )}
         <button
@@ -80,7 +81,7 @@ function FontControl({ onReady, onClear, selectedFont, onSelect }: Props) {
           ) : (
             <FileType2 size={16} />
           )}
-          {busy ? '正在载入…' : fonts.length ? '添加字体' : '导入本地字体'}
+          {busy ? uiText('正在载入…') : fonts.length ? uiText('添加字体') : uiText('导入本地字体')}
         </button>
       </div>
       {fonts.length > 0 && (
@@ -106,12 +107,12 @@ function FontControl({ onReady, onClear, selectedFont, onSelect }: Props) {
                     onClick={() => void remove(id)}
                     disabled={busy}
                   >
-                    确认删除
+                    {uiText('确认删除')}
                   </button>
                   <button
                     type="button"
                     className="icon"
-                    aria-label="取消删除"
+                    aria-label={uiText('取消删除')}
                     onClick={() => setConfirm('')}
                   >
                     <X />
@@ -121,8 +122,8 @@ function FontControl({ onReady, onClear, selectedFont, onSelect }: Props) {
                 <button
                   type="button"
                   className="icon"
-                  aria-label={'删除字体 ' + name}
-                  title={'删除字体 ' + name}
+                  aria-label={uiText('删除字体 ') + name}
+                  title={uiText('删除字体 ') + name}
                   onClick={() => setConfirm(id)}
                   disabled={busy}
                 >
@@ -135,7 +136,7 @@ function FontControl({ onReady, onClear, selectedFont, onSelect }: Props) {
       )}
       {error && (
         <p className="error" role="alert">
-          {error}
+          {uiText(error)}
         </p>
       )}
     </div>
@@ -161,7 +162,7 @@ function ImageControl({ onReady, onClear }: Props) {
           hidden
           ref={input}
           accept=".jpg,.jpeg,.png,.webp,.avif,.bmp,.gif,.heic,.heif"
-          aria-label="选择本地背景图"
+          aria-label={uiText('选择本地背景图')}
           onChange={(e) => {
             const file = e.currentTarget.files?.[0]
             e.currentTarget.value = ''
@@ -176,7 +177,7 @@ function ImageControl({ onReady, onClear }: Props) {
           style={{ flexShrink: 0 }}
         >
           {busy ? <LoaderCircle className="spin" size={16} /> : <ImagePlus size={16} />}
-          {busy ? '正在载入…' : (name ? '更换' : '导入本地') + '背景图'}
+          {busy ? uiText('正在载入…') : (name ? uiText('更换') : uiText('导入本地')) + uiText('背景图')}
         </button>
         {name && (
           <>
@@ -187,19 +188,19 @@ function ImageControl({ onReady, onClear }: Props) {
               type="button"
               className="text-btn inline"
               disabled={busy}
-              aria-label="清除本地背景图"
+              aria-label={uiText('清除本地背景图')}
               onClick={() => void change(null)}
               style={{ flexShrink: 0 }}
             >
               <X size={15} />
-              清除
+              {uiText('清除')}
             </button>
           </>
         )}
       </div>
       {error && (
         <p className="error" role="alert">
-          {error}
+          {uiText(error)}
         </p>
       )}
     </>

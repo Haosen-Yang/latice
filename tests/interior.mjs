@@ -14,6 +14,7 @@ try {
     try {
       const page = await browser.newPage({
         ...(phone ? devices['iPhone 15 Pro'] : devices['Desktop Chrome']),
+        locale: 'zh-CN',
         reducedMotion: 'reduce',
         deviceScaleFactor: 1,
       })

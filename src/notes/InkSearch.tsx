@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronRight, Search, ScanText, SquarePen, Trash2 } from 'lucide-react'
 import { Drawer } from '../Drawer'
@@ -70,7 +71,7 @@ export function InkSearch({ groups, page, sheets, done }: Props) {
           .filter((i) => !draft[i].transcript?.trim() && groups[i].some((s) => !s.text && !s.marker))
       : [current]
     if (!pages.length) {
-      notify('没有待识别的手写页。')
+      notify(uiText('没有待识别的手写页。'))
       return
     }
     const task = new AbortController()
@@ -84,15 +85,15 @@ export function InkSearch({ groups, page, sheets, done }: Props) {
       for (const i of pages) {
         const { words, unknown } = knownInk(groups[i])
         const label = '第 ' + (i + 1) + ' 页 · '
-        notify(label + '正在准备本机识别')
+        notify(uiText(label) + uiText('正在准备本机识别'))
         if (unknown.length) {
           if (!worker.current) {
             const local = await inkWorker((ratio) => {
               if (!task.signal.aborted)
                 notify(
                   ratio < 0
-                    ? '识别遇到问题，可中止后重试'
-                    : '本机识别 ' + Math.round(((step + ratio) * 100) / pages.length) + '%',
+                    ? uiText('识别遇到问题，可中止后重试')
+                    : uiText('本机识别 ') + Math.round(((step + ratio) * 100) / pages.length) + '%',
                 )
             })
             if (task.signal.aborted) {
@@ -110,7 +111,7 @@ export function InkSearch({ groups, page, sheets, done }: Props) {
         if (result) {
           if (!all && draft[i].transcript?.trim() && draft[i].transcript !== result) {
             propose(result)
-            notify('原来的校订已保留。请核对新结果后再决定是否替换。')
+            notify(uiText('原来的校订已保留。请核对新结果后再决定是否替换。'))
             return
           }
           update(i, result)
@@ -118,9 +119,9 @@ export function InkSearch({ groups, page, sheets, done }: Props) {
         }
         step++
       }
-      notify(updated ? '已识别 ' + updated + ' 页，请核对。' : '未识别到清晰文字，请手动补充。')
+      notify(updated ? uiText('已识别 ') + updated + uiText(' 页，请核对。') : uiText('未识别到清晰文字，请手动补充。'))
     } catch {
-      if (!task.signal.aborted) notify('识别未完成。已保留成功的页面。')
+      if (!task.signal.aborted) notify(uiText('识别未完成。已保留成功的页面。'))
     } finally {
       canvas.width = canvas.height = 1
       if (run.current === task) {
@@ -131,14 +132,14 @@ export function InkSearch({ groups, page, sheets, done }: Props) {
   }
   return (
     <div onKeyDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}>
-      <Drawer kind="ink-search" title="手写检索" done close={() => close()}>
+      <Drawer kind="ink-search" title={uiText('手写检索')} done close={() => close()}>
         <div className="jn-search">
           <label>
             <Search size={16} />
             <input
               type="search"
-              aria-label="搜索手写页"
-              placeholder="查找手写文字或文本框"
+              aria-label={uiText('搜索手写页')}
+              placeholder={uiText('查找手写文字或文本框')}
               value={query}
               onChange={(e) => {
                 filter(e.target.value)
@@ -148,15 +149,15 @@ export function InkSearch({ groups, page, sheets, done }: Props) {
           </label>
           {!query && (
             <>
-              <h3>第 {current + 1} 页</h3>
+              <h3>{uiText('第')} {current + 1} {uiText('页')}</h3>
               <textarea
                 ref={field}
                 rows={4}
                 maxLength={50000}
                 value={text}
                 disabled={busy}
-                aria-label="本页手写文字"
-                placeholder="识别后可校订，也可输入关键字。原笔迹始终保留。"
+                aria-label={uiText('本页手写文字')}
+                placeholder={uiText('识别后可校订，也可输入关键字。原笔迹始终保留。')}
                 onChange={(e) => update(current, e.target.value)}
               />
               <div className="jn-scan-buttons">
@@ -166,10 +167,10 @@ export function InkSearch({ groups, page, sheets, done }: Props) {
                     onClick={() => {
                       cancel()
                       wait(false)
-                      notify('已停止，已完成的文字已保留。')
+                      notify(uiText('已停止，已完成的文字已保留。'))
                     }}
                   >
-                    停止识别
+                    {uiText('停止识别')}
                   </button>
                 ) : (
                   <>
@@ -179,32 +180,32 @@ export function InkSearch({ groups, page, sheets, done }: Props) {
                       onClick={() => void scan(false)}
                     >
                       <ScanText size={17} />
-                      识别本页
+                      {uiText('识别本页')}
                     </button>
                     {draft.length > 1 && (
                       <button type="button" onClick={() => void scan(true)}>
-                        识别所有空白记录
+                        {uiText('识别所有空白记录')}
                       </button>
                     )}
                   </>
                 )}
               </div>
               <p role="status">
-                {message || '使用本机中英文识别。连笔和公式可能有误，完成后可在笔记中搜索。'}
+                {message || uiText('使用本机中英文识别。连笔和公式可能有误，完成后可在笔记中搜索。')}
               </p>
               {replacement && (
                 <>
-                  <h3>新识别结果</h3>
-                  <textarea readOnly rows={3} value={replacement} aria-label="新识别结果" />
+                  <h3>{uiText('新识别结果')}</h3>
+                  <textarea readOnly rows={3} value={replacement} aria-label={uiText('新识别结果')} />
                   <div className="jn-scan-buttons">
                     <button
                       type="button"
                       onClick={() => {
                         propose('')
-                        notify('已保留原文。')
+                        notify(uiText('已保留原文。'))
                       }}
                     >
-                      保留原文
+                      {uiText('保留原文')}
                     </button>
                     <button
                       type="button"
@@ -212,20 +213,20 @@ export function InkSearch({ groups, page, sheets, done }: Props) {
                       onClick={() => {
                         update(current, text + '\n' + replacement)
                         propose('')
-                        notify('已追加，可继续校订。')
+                        notify(uiText('已追加，可继续校订。'))
                       }}
                     >
-                      追加
+                      {uiText('追加')}
                     </button>
                     <button
                       type="button"
                       onClick={() => {
                         update(current, replacement)
                         propose('')
-                        notify('已替换，可继续校订。')
+                        notify(uiText('已替换，可继续校订。'))
                       }}
                     >
-                      替换
+                      {uiText('替换')}
                     </button>
                   </div>
                 </>
@@ -233,19 +234,19 @@ export function InkSearch({ groups, page, sheets, done }: Props) {
             </>
           )}
           <h3>
-            {query ? '搜索结果' : '手写页'} · {rows.length}
+            {query ? uiText('搜索结果') : uiText('手写页')} · {rows.length}
           </h3>
           {rows.slice(0, limit).map(({ i, content }) => (
             <div className="jn-search-row" key={i}>
-              <button type="button" aria-label={'前往手写第 ' + (i + 1) + ' 页'} onClick={() => close(i)}>
+              <button type="button" aria-label={uiText('前往手写第 ') + (i + 1) + uiText(' 页')} onClick={() => close(i)}>
                 <span>
-                  第 {i + 1} 页<small>{content || '未录入'}</small>
+                  {uiText('第')} {i + 1} {uiText('页')}<small>{content || uiText('未录入')}</small>
                 </span>
                 <ChevronRight size={16} />
               </button>
               <button
                 type="button"
-                aria-label={'校订手写第 ' + (i + 1) + ' 页'}
+                aria-label={uiText('校订手写第 ') + (i + 1) + uiText(' 页')}
                 disabled={busy}
                 onClick={(e) => {
                   choose(i)
@@ -263,7 +264,7 @@ export function InkSearch({ groups, page, sheets, done }: Props) {
           ))}
           {rows.length > limit && (
             <button type="button" onClick={() => more(limit + 60)}>
-              显示更多页面
+              {uiText('显示更多页面')}
             </button>
           )}
           {learned > 0 && (
@@ -277,7 +278,7 @@ export function InkSearch({ groups, page, sheets, done }: Props) {
               }}
             >
               <Trash2 size={16} />
-              {clear ? '确认清除本机学习的笔迹？' : '清除本机学习的 ' + learned + ' 个写法'}
+              {clear ? uiText('确认清除本机学习的笔迹？') : uiText('清除本机学习的 ') + learned + uiText(' 个写法')}
             </button>
           )}
         </div>

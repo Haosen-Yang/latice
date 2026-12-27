@@ -1,3 +1,4 @@
+import { uiText } from './i18n'
 import { Component, lazy, Suspense, useEffect, useState, type ReactNode, type ComponentType } from 'react'
 // Keep styles in their original cascade before the phone theme. Split
 // the editors from the shelf and warm the chunks after the first paint.
@@ -33,7 +34,7 @@ function Pending() {
   }, [])
   return slow ? (
     <span className="panel-wait" role="status">
-      正在打开…
+      {uiText('正在打开…')}
     </span>
   ) : null
 }
@@ -45,7 +46,7 @@ class PanelGuard extends Component<{ children: ReactNode }, { failed: boolean }>
   render() {
     return this.state.failed ? (
       <div className="panel-wait" role="alert">
-        此面板未能打开，请返回后重试
+        {uiText('此面板未能打开，请返回后重试')}
       </div>
     ) : (
       this.props.children

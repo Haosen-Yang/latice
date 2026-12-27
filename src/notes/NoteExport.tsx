@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { useRef, useState } from 'react'
 import { Check, FileText, BookOpen, FileCode2 } from 'lucide-react'
 import { Drawer } from '../Drawer'
@@ -93,7 +94,7 @@ export function NoteExport({
     }
   }
   return (
-    <Drawer kind="note-export" title="导出笔记" short close={leave}>
+    <Drawer kind="note-export" title={uiText('导出笔记')} short close={leave}>
       <div className="jn-export">
         {formats.map(([type, Icon, name, hint]) => (
           <button
@@ -110,7 +111,7 @@ export function NoteExport({
             <Icon />
             <span>
               {name}
-              <small>{hint}</small>
+              <small>{uiText(hint)}</small>
             </span>
             {format === type && <Check />}
           </button>
@@ -119,7 +120,7 @@ export function NoteExport({
           ([key, label, show]) =>
             show && (
               <label key={key}>
-                {label}
+                {uiText(label)}
                 <input
                   disabled={busy}
                   type="checkbox"
@@ -129,14 +130,14 @@ export function NoteExport({
               </label>
             ),
         )}
-        {message && <p role="status">{message}</p>}
+        {message && <p role="status">{uiText(message)}</p>}
         <button
           type="button"
           className="jn-save"
           onClick={() => (busy ? (stop.current = true) : void print())}
           disabled={busy && format === 'md'}
         >
-          {busy ? '停止导出' : '导出 ' + entries.length + ' 条笔记'}
+          {busy ? uiText('停止导出') : uiText('导出 ') + entries.length + uiText(' 条笔记')}
         </button>
       </div>
     </Drawer>

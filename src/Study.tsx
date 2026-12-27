@@ -1,3 +1,4 @@
+import { uiText } from './i18n'
 import { lazy, Suspense, useState, useLayoutEffect, useEffect, useRef, useMemo } from 'react'
 import {
   Quote,
@@ -83,19 +84,19 @@ export function PickReference({
     (b.title + ' ' + (b.author || '') + ' ' + b.format).toLowerCase().includes(term.trim().toLowerCase()),
   )
   return (
-    <Drawer title="对照阅读" kind="reference" back={back} close={close}>
+    <Drawer title={uiText('对照阅读')} kind="reference" back={back} close={close}>
       <label className="read-find">
         <Search aria-hidden="true" />
         <input
-          aria-label="搜索要对照的书或文档"
+          aria-label={uiText('搜索要对照的书或文档')}
           type="search"
-          placeholder="搜索要对照的书或文档"
+          placeholder={uiText('搜索要对照的书或文档')}
           value={term}
           onChange={(e) => find(e.target.value)}
         />
       </label>
-      <p className="hint compare-hint">可选择同一本书，分别记录两处阅读位置。</p>
-      <div className="ref-list" aria-label="可对照的书籍">
+      <p className="hint compare-hint">{uiText('可选择同一本书，分别记录两处阅读位置。')}</p>
+      <div className="ref-list" aria-label={uiText('可对照的书籍')}>
         {matches.map((b) => (
           <button key={b.id} onClick={() => choose(b.id)}>
             <BookThumbnail book={b} />
@@ -108,7 +109,7 @@ export function PickReference({
             <ChevronRight size={16} />
           </button>
         ))}
-        {!matches.length && <p>未找到匹配的文档。</p>}
+        {!matches.length && <p>{uiText('未找到匹配的文档。')}</p>}
       </div>
     </Drawer>
   )
@@ -156,7 +157,7 @@ export function Reference(props: ReferenceProps) {
   return (
     <aside
       className="study-side"
-      aria-label="对照文档"
+      aria-label={uiText('对照文档')}
       onKeyDown={(e) => {
         if (e.key === 'Escape' && !composing(e.nativeEvent)) {
           e.stopPropagation()
@@ -166,20 +167,20 @@ export function Reference(props: ReferenceProps) {
       }}
     >
       <div className="study-bar">
-        <button title="更换对照文档" aria-label="更换对照文档" className="study-change" onClick={change}>
+        <button title={uiText('更换对照文档')} aria-label={uiText('更换对照文档')} className="study-change" onClick={change}>
           <strong className="cut">{book.title}</strong>
           <ChevronDown size={15} />
         </button>
         <button
-          title="搜索对照文档"
-          aria-label="搜索对照文档"
+          title={uiText('搜索对照文档')}
+          aria-label={uiText('搜索对照文档')}
           aria-pressed={searching}
           disabled={!content}
           onClick={() => search(!searching)}
         >
           <Search />
         </button>
-        <button title="关闭对照" onClick={close}>
+        <button title={uiText('关闭对照')} onClick={close}>
           <X />
         </button>
       </div>
@@ -187,7 +188,7 @@ export function Reference(props: ReferenceProps) {
         <ReferenceBody {...props} content={content} searching={searching} end={() => search(false)} />
       ) : (
         <p className="study-status" role="status">
-          {error || '正在打开对照文档…'}
+          {error || uiText('正在打开对照文档…')}
         </p>
       )}
     </aside>
@@ -284,7 +285,7 @@ function ReferenceBody({
         ...selection,
       })
       window.getSelection()?.removeAllRanges()
-      notify('摘录已保存到《' + book.title + '》')
+      notify(uiText('摘录已保存到《') + book.title + '》')
     } catch (e) {
       notify(errorMessage(e))
     } finally {
@@ -316,7 +317,7 @@ function ReferenceBody({
           style={{ fontFamily: typeface }}
         >
           {pdf ? (
-            <Suspense fallback={<span>正在显示页面…</span>}>
+            <Suspense fallback={<span>{uiText('正在显示页面…')}</span>}>
               <PdfPage book={pdf} page={chapter} scale={1} record={book} />
             </Suspense>
           ) : (
@@ -348,11 +349,11 @@ function ReferenceBody({
           onClick={() => void excerpt()}
         >
           <BookmarkPlus size={17} />
-          保存对照摘录
+          {uiText('保存对照摘录')}
         </button>
       )}
       <div className="ref-actions">
-        <button title="对照上一节" disabled={chapter === 0} onClick={() => go(chapter - 1)}>
+        <button title={uiText('对照上一节')} disabled={chapter === 0} onClick={() => go(chapter - 1)}>
           <ChevronLeft />
         </button>
         <label>
@@ -360,7 +361,7 @@ function ReferenceBody({
             {chapter + 1} / {count} {unit}
           </span>
           <ChevronDown size={15} />
-          <select aria-label="对照目录" value={chapter} onChange={(e) => go(Number(e.target.value))}>
+          <select aria-label={uiText('对照目录')} value={chapter} onChange={(e) => go(Number(e.target.value))}>
             {Array.from({ length: count }, (_, i) => (
               <option key={i} value={i}>
                 {doc ? i + 1 + ' · ' : ''}
@@ -369,21 +370,21 @@ function ReferenceBody({
             ))}
           </select>
         </label>
-        <button title="对照下一节" disabled={chapter === count - 1} onClick={() => go(chapter + 1)}>
+        <button title={uiText('对照下一节')} disabled={chapter === count - 1} onClick={() => go(chapter + 1)}>
           <ChevronRight />
         </button>
         <button
           className="ref-link"
-          title="跟随主文档翻章或翻页"
-          aria-label="联动翻页"
+          title={uiText('跟随主文档翻章或翻页')}
+          aria-label={uiText('联动翻页')}
           aria-pressed={offset !== undefined}
           onClick={() => {
             link(offset === undefined ? chapter - primaryChapter : undefined)
-            notify(offset === undefined ? '对照页将跟随主文档翻页' : '已取消联动')
+            notify(offset === undefined ? uiText('对照页将跟随主文档翻页') : uiText('已取消联动'))
           }}
         >
           <Link2 />
-          联动
+          {uiText('联动')}
         </button>
       </div>
     </>
@@ -430,7 +431,7 @@ export function ReadingPad({
           new File([await (await fetch(url)).blob()], '插图.png', { type: url.split(';')[0].slice(5) })
         const photo = await preparePhoto(source)
         await addNote(book, { ...anchor, id: Date.now(), quote: '', note: '', photos: [photo] })
-        notify('图片已存到本页笔记')
+        notify(uiText('图片已存到本页笔记'))
       } catch (error) {
         notify(errorMessage(error))
       } finally {
@@ -441,7 +442,7 @@ export function ReadingPad({
       if (excerpt === anchor.quote) include(anchor)
       else if (draft?.quote) write([draft.note, excerpt].filter(Boolean).join('\n'))
       else edit({ ...anchor, quote: excerpt, offset: undefined, note: draft?.note || '' })
-      if (text.length > 2500) notify('已摘录前 2500 字')
+      if (text.length > 2500) notify(uiText('已摘录前 2500 字'))
       field.current?.focus()
     }
   }
@@ -454,7 +455,7 @@ export function ReadingPad({
       setStored(true)
     } catch {
       setStored(false)
-      notify('本机草稿空间不足，请先保存笔记。')
+      notify(uiText('本机草稿空间不足，请先保存笔记。'))
     }
   }
   const gathered = citations(draft)
@@ -463,7 +464,7 @@ export function ReadingPad({
     try {
       const next = addCitation(draft, c)
       if (next === draft) {
-        notify('这段已经摘录')
+        notify(uiText('这段已经摘录'))
         return
       }
       edit(next)
@@ -526,7 +527,7 @@ export function ReadingPad({
           id: Date.now(),
         })
       edit(null)
-      notify(gathered.length > 1 ? '已保存 ' + gathered.length + ' 段关联摘录' : '已保存到本书笔记')
+      notify(gathered.length > 1 ? uiText('已保存 ') + gathered.length + uiText(' 段关联摘录') : uiText('已保存到本书笔记'))
       field.current?.focus()
     } catch (e) {
       notify(errorMessage(e))
@@ -547,7 +548,7 @@ export function ReadingPad({
   return (
     <aside
       className="study-side"
-      aria-label="随读笔记"
+      aria-label={uiText('随读笔记')}
       onDragOver={(e) => {
         if (android) e.preventDefault()
       }}
@@ -560,13 +561,13 @@ export function ReadingPad({
       }}
     >
       <div className="study-bar">
-        <strong>随读笔记</strong>
+        <strong>{uiText('随读笔记')}</strong>
         {android && (
-          <button style={{ marginLeft: 'auto' }} aria-label="在本页手写" onClick={() => draw(true)}>
+          <button style={{ marginLeft: 'auto' }} aria-label={uiText('在本页手写')} onClick={() => draw(true)}>
             <PenLine />
           </button>
         )}
-        <button title="关闭随读笔记" onClick={close}>
+        <button title={uiText('关闭随读笔记')} onClick={close}>
           <X />
         </button>
       </div>
@@ -592,19 +593,19 @@ export function ReadingPad({
                 <button
                   onClick={() => edit({ ...draft, at: anchor.at, label: anchor.label, offset: undefined })}
                 >
-                  改为当前页
+                  {uiText('改为当前页')}
                 </button>
               )}
           </div>
           {draft && !!gathered.length && (
-            <div ref={roll} className="pad-citations" aria-label="待保存的原文引用">
+            <div ref={roll} className="pad-citations" aria-label={uiText('待保存的原文引用')}>
               {gathered.map((item, i) => (
                 <blockquote key={i}>
                   <button
                     type="button"
                     className="pad-open-source"
                     onClick={() => jump({ ...item, note: '', id: 0 })}
-                    aria-label={'回看第 ' + (i + 1) + ' 段引用'}
+                    aria-label={uiText('回看第 ') + (i + 1) + uiText(' 段引用')}
                   >
                     {gathered.length > 1 && (
                       <small>
@@ -615,8 +616,8 @@ export function ReadingPad({
                   </button>
                   <button
                     type="button"
-                    title="移除引用"
-                    aria-label={'移除第 ' + (i + 1) + ' 段引用'}
+                    title={uiText('移除引用')}
+                    aria-label={uiText('移除第 ') + (i + 1) + uiText(' 段引用')}
                     onClick={() => edit(removeCitation(draft, i))}
                   >
                     <X size={15} />
@@ -629,8 +630,8 @@ export function ReadingPad({
           <textarea
             ref={field}
             readOnly={busy}
-            aria-label="随读笔记内容"
-            placeholder="写下此刻的想法…"
+            aria-label={uiText('随读笔记内容')}
+            placeholder={uiText('写下此刻的想法…')}
             value={draft?.note || ''}
             onChange={(e) => write(e.target.value)}
             onKeyDown={(e) => {
@@ -651,14 +652,14 @@ export function ReadingPad({
                 }}
               >
                 <Quote size={15} />
-                {draft?.quote ? '继续摘录' : '引用选文'}
+                {draft?.quote ? uiText('继续摘录') : uiText('引用选文')}
               </button>
             ) : (
               <small>
                 {draft && android
                   ? stored
-                    ? '已暂存'
-                    : '暂存失败'
+                    ? uiText('已暂存')
+                    : uiText('暂存失败')
                   : appleKeyboard
                     ? '⌘ Return'
                     : 'Ctrl + Enter'}
@@ -669,19 +670,19 @@ export function ReadingPad({
               onClick={() => void save()}
             >
               <Check size={17} />
-              保存笔记
+              {uiText('保存笔记')}
             </button>
           </div>
         </div>
         {notes.length > 0 && (
           <h3>
-            本书笔记<small>{notes.length}</small>
+            {uiText('本书笔记')}<small>{notes.length}</small>
           </h3>
         )}
         <div className="pad-list">
           {notes.map((m) => (
             <div key={m.id} className="pad-entry">
-              <button className="pad-jump cut" onClick={() => jump(m)} title="跳转原文">
+              <button className="pad-jump cut" onClick={() => jump(m)} title={uiText('跳转原文')}>
                 <small className="cut">
                   {m.label} · {percent(m.at.percent)}
                 </small>
@@ -715,7 +716,7 @@ export function ReadingPad({
                   aria-expanded={expanded === m.id}
                   onClick={() => expand(expanded === m.id ? undefined : m.id)}
                 >
-                  {expanded === m.id ? '收起' : '展开笔记'}
+                  {expanded === m.id ? uiText('收起') : uiText('展开笔记')}
                 </button>
               )}
             </div>
@@ -746,7 +747,7 @@ export function Divider() {
       role="separator"
       aria-orientation={vertical ? 'vertical' : 'horizontal'}
       tabIndex={0}
-      aria-label="调整分栏"
+      aria-label={uiText('调整分栏')}
       aria-valuemin={40}
       aria-valuemax={68}
       aria-valuenow={ratio}

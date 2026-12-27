@@ -36,7 +36,7 @@
   .reading-workspace
   .reader
   .folio-head.reader-header
-  button.icon[aria-label='阅读菜单']
+  button.icon[data-ui-label='阅读菜单']
   svg {
   stroke-width: 2.6;
 }

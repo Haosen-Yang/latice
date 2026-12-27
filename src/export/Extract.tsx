@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { useState, useEffect, useRef } from 'react'
 import { Download } from 'lucide-react'
 import { Drawer } from '../Panels'
@@ -54,15 +55,15 @@ export function Extract({ book, content, chapter, close, back }: Props) {
     }
   }
   return (
-    <Drawer kind="extract" back={back} short title="导出正文" close={close}>
+    <Drawer kind="extract" back={back} short title={uiText('导出正文')} close={close}>
       <div className="extract-panel">
         <strong className="cut">{book.title}</strong>
         <p className="hint">
-          当前第 {chapter + 1} {unit} · 共 {total} {unit}
+          {uiText('当前第')} {chapter + 1} {unit} {uiText('· 共')} {total} {unit}
         </p>
         <fieldset disabled={busy} onChange={() => message('')}>
-          <h3>导出范围</h3>
-          <div className="choices" role="group" aria-label="导出范围">
+          <h3>{uiText('导出范围')}</h3>
+          <div className="choices" role="group" aria-label={uiText('导出范围')}>
             {['本' + unit, '全部', '指定范围'].map((label, i) => (
               <button
                 disabled={i > 0 && total === 1}
@@ -74,7 +75,7 @@ export function Extract({ book, content, chapter, close, back }: Props) {
                   message('')
                 }}
               >
-                {label}
+                {uiText(label)}
               </button>
             ))}
           </div>
@@ -82,12 +83,12 @@ export function Extract({ book, content, chapter, close, back }: Props) {
             <>
               <div className="extract-range">
                 <label>
-                  从
+                  {uiText('从')}
                   <input
                     className="field"
                     type="number"
                     inputMode="numeric"
-                    aria-label={'起始' + unit}
+                    aria-label={uiText('起始') + unit}
                     min="1"
                     max={total}
                     value={from}
@@ -95,12 +96,12 @@ export function Extract({ book, content, chapter, close, back }: Props) {
                   />
                 </label>
                 <label>
-                  至
+                  {uiText('至')}
                   <input
                     type="number"
                     className="field"
                     inputMode="numeric"
-                    aria-label={'结束' + unit}
+                    aria-label={uiText('结束') + unit}
                     min={first}
                     max={total}
                     value={to}
@@ -111,16 +112,16 @@ export function Extract({ book, content, chapter, close, back }: Props) {
               </div>
               {!valid && (
                 <p className="hint" role="alert">
-                  请填写 1 至 {total} 之间的整数，结束{unit}不能早于起始{unit}。
+                  {uiText('请填写 1 至')} {total} {uiText('之间的整数，结束')}{unit}{uiText('不能早于起始')}{unit}。
                 </p>
               )}
             </>
           )}
-          <h3>文件格式</h3>
+          <h3>{uiText('文件格式')}</h3>
           {harmony ? (
             <p>Markdown</p>
           ) : (
-            <div className="choices" role="group" aria-label="导出格式">
+            <div className="choices" role="group" aria-label={uiText('导出格式')}>
               {(['txt', 'md', 'epub'] as const).map((key) => (
                 <button
                   className={format === key ? 'chosen' : ''}
@@ -139,12 +140,12 @@ export function Extract({ book, content, chapter, close, back }: Props) {
         </fieldset>
         <p className="hint">
           {content.pdf
-            ? '仅提取 PDF 文字层，不保留原排版或批注。扫描件需先识别文字。'
+            ? uiText('仅提取 PDF 文字层，不保留原排版或批注。扫描件需先识别文字。')
             : format === 'txt'
-              ? '提取纯文字，不包含图片和批注。'
+              ? uiText('提取纯文字，不包含图片和批注。')
               : format === 'md'
-                ? '保留标题与段落。部分软件不支持内嵌图片。'
-                : '保留目录、文字和插图，按章节重排。不含批注。'}
+                ? uiText('保留标题与段落。部分软件不支持内嵌图片。')
+                : uiText('保留目录、文字和插图，按章节重排。不含批注。')}
         </p>
         {busy ? (
           <button
@@ -156,12 +157,12 @@ export function Extract({ book, content, chapter, close, back }: Props) {
               message('已停止导出。')
             }}
           >
-            停止导出 · {progress} / {count}
+            {uiText('停止导出 ·')} {progress} / {count}
           </button>
         ) : (
           <button disabled={!valid} className="primary full" onClick={run}>
             <Download size={18} />
-            导出为 {labels[format]}
+            {uiText('导出为')} {labels[format]}
           </button>
         )}
         {status && (

@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { useRef, useState, type PointerEvent } from 'react'
 import { RotateCcw } from 'lucide-react'
 import { calibrated, pressureRange, stylusForce, type PressureRange } from './ink-dynamics'
@@ -72,14 +73,14 @@ export function InkCalibration({
       }}
     >
       <summary>
-        试写与压感校准 <span>{range ? '已校准' : '默认'}</span>
+        {uiText('试写与压感校准')} <span>{range ? uiText('已校准') : uiText('默认')}</span>
       </summary>
       <p>
-        请用触控笔从轻到重写几个字。试写不会存入笔记。{nib === 'ball' ? '圆珠笔等宽，试写暂用钢笔。' : ''}
+        {uiText('请用触控笔从轻到重写几个字。试写不会存入笔记。')}{nib === 'ball' ? uiText('圆珠笔等宽，试写暂用钢笔。') : ''}
       </p>
       <canvas
         ref={scratch}
-        aria-label="压感试写区"
+        aria-label={uiText('压感试写区')}
         width={720}
         height={250}
         onPointerDown={(e) => {
@@ -105,9 +106,9 @@ export function InkCalibration({
         }}
         onContextMenu={(e) => e.preventDefault()}
       />
-      <p role="status">{hint || '写完松笔，确认合适后应用。'}</p>
+      <p role="status">{hint || uiText('写完松笔，确认合适后应用。')}</p>
       <div>
-        <button type="button" onClick={clear} aria-label="清除试写">
+        <button type="button" onClick={clear} aria-label={uiText('清除试写')}>
           <RotateCcw size={17} />
         </button>
         <button
@@ -119,7 +120,7 @@ export function InkCalibration({
           }}
           disabled={!range}
         >
-          恢复默认
+          {uiText('恢复默认')}
         </button>
         <button
           type="button"
@@ -130,7 +131,7 @@ export function InkCalibration({
             say('已应用，可以继续试写。')
           }}
         >
-          应用校准
+          {uiText('应用校准')}
         </button>
       </div>
     </details>

@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { useEffect, useRef, useState } from 'react'
 import { Download } from 'lucide-react'
 import { saveFile } from '../harmony/platform'
@@ -74,14 +75,14 @@ export function InkExport({
   return (
     <Drawer
       kind="ink-export"
-      title="导出手写"
+      title={uiText('导出手写')}
       short
       close={() => {
         if (!busy) close()
       }}
     >
       <div className="ink-export">
-        <div role="group" aria-label="导出范围">
+        <div role="group" aria-label={uiText('导出范围')}>
           {(['page', 'screen', 'selection'] as const).map((kind, i) =>
             kind === 'selection' && !selected.length ? null : (
               <button
@@ -97,10 +98,10 @@ export function InkExport({
           )}
         </div>
         <div className="ink-sample" data-paper={paper}>
-          <canvas ref={canvas} aria-label="导出预览" />
+          <canvas ref={canvas} aria-label={uiText('导出预览')} />
         </div>
         <label>
-          保留纸张和底图
+          {uiText('保留纸张和底图')}
           <input
             type="checkbox"
             disabled={busy}
@@ -109,7 +110,7 @@ export function InkExport({
           />
         </label>
         <label>
-          高清图片{' '}
+          {uiText('高清图片')}{' '}
           <small>
             {width} × {tall}
           </small>
@@ -120,10 +121,10 @@ export function InkExport({
             onChange={(e) => quality(e.target.checked)}
           />
         </label>
-        {error && <p role="alert">{error}</p>}
+        {error && <p role="alert">{uiText(error)}</p>}
         <button type="button" disabled={busy || (!paper && !ink.length)} onClick={save}>
           <Download size={18} />
-          {busy ? '生成中…' : '导出 PNG'}
+          {busy ? uiText('生成中…') : uiText('导出 PNG')}
         </button>
       </div>
     </Drawer>

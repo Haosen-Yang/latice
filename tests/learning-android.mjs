@@ -19,6 +19,7 @@ const csp = java
 const browser = await chromium.launch(process.platform === 'win32' ? { channel: 'msedge' } : {})
 const ctx = await browser.newContext({
   ...devices['Pixel 7'],
+  locale: 'zh-CN',
   viewport: { width: 320, height: 680 },
   reducedMotion: 'reduce',
   serviceWorkers: 'block',

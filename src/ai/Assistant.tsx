@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { android } from '../android'
 import { ConnectionCheck } from './ConnectionCheck'
 import { QuickNote } from '../notes/QuickNote'
@@ -599,15 +600,15 @@ function AssistantPane({ close, context }: { close: () => void; context?: Omit<P
         spellCheck={false}
         autoCorrect="off"
         type={visible ? 'text' : 'password'}
-        placeholder={android ? '输入或粘贴密钥' : 'sk-…'}
+        placeholder={android ? uiText('输入或粘贴密钥') : 'sk-…'}
         value={key}
         onChange={(e) => setKey(e.target.value)}
       />
       <button
         type="button"
         className="ai-eye"
-        aria-label={visible ? '隐藏密钥' : '显示密钥'}
-        title={visible ? '隐藏密钥' : '显示密钥'}
+        aria-label={visible ? uiText('隐藏密钥') : uiText('显示密钥')}
+        title={visible ? uiText('隐藏密钥') : uiText('显示密钥')}
         onClick={() => show(!visible)}
       >
         {visible ? <EyeOff /> : <Eye />}
@@ -649,25 +650,25 @@ function AssistantPane({ close, context }: { close: () => void; context?: Omit<P
       className="ai-apply"
       type="submit"
       form="latice-assistant-settings"
-      aria-label="应用设置"
-      title="应用设置"
+      aria-label={uiText('应用设置')}
+      title={uiText('应用设置')}
     >
-      {android ? <Accept /> : '应用'}
+      {android ? <Accept /> : uiText('应用')}
     </button>
   ) : (
     <div className="ai-tools">
-      <button disabled={sending} title="对话记录" aria-label="对话记录" onClick={() => browse('对话记录')}>
+      <button disabled={sending} title={uiText('对话记录')} aria-label={uiText('对话记录')} onClick={() => browse('对话记录')}>
         <History />
       </button>
-      <button disabled={sending} title="新对话" aria-label="新对话" onClick={() => start()}>
+      <button disabled={sending} title={uiText('新对话')} aria-label={uiText('新对话')} onClick={() => start()}>
         <SquarePen />
       </button>
     </div>
   )
   return (
     <Drawer
-      title={collection || 'AI 阅读助手'}
-      heading={android && !collection && edit && active ? '接口设置' : undefined}
+      title={collection || uiText('AI 阅读助手')}
+      heading={android && !collection && edit && active ? uiText('接口设置') : undefined}
       back={android && !collection ? (edit && active && context ? cancelSettings : context?.back) : undefined}
       kind={android ? 'assistant' : undefined}
       close={close}
@@ -699,13 +700,13 @@ function AssistantPane({ close, context }: { close: () => void; context?: Omit<P
           {connected.length > 1 && <ModelList list={connected} config={config} select={selectProfile} />}
           <section>
             <div className="ai-section-title">
-              <h3>{active ? '模型与接口' : '连接阅读助手'}</h3>
+              <h3>{active ? uiText('模型与接口') : uiText('连接阅读助手')}</h3>
             </div>
             <div className="ai-cells">
               <label className="ai-choice">
-                <span>模型服务</span>
+                <span>{uiText('模型服务')}</span>
                 <select
-                  aria-label="模型服务"
+                  aria-label={uiText('模型服务')}
                   value={preset}
                   onChange={(e) => {
                     const selected = presets.find((p) => p.url === e.target.value)!
@@ -720,7 +721,7 @@ function AssistantPane({ close, context }: { close: () => void; context?: Omit<P
                 >
                   {presets.map((p) => (
                     <option key={p.label} value={p.url}>
-                      {p.label}
+                      {uiText(p.label)}
                     </option>
                   ))}
                 </select>
@@ -729,9 +730,9 @@ function AssistantPane({ close, context }: { close: () => void; context?: Omit<P
             </div>
             <div className="ai-cells ai-endpoint">
               <label>
-                <span>API 地址</span>
+                <span>{uiText('API 地址')}</span>
                 <input
-                  aria-label="API 地址"
+                  aria-label={uiText('API 地址')}
                   placeholder="https://…/v1"
                   inputMode="url"
                   autoCapitalize="none"
@@ -747,10 +748,10 @@ function AssistantPane({ close, context }: { close: () => void; context?: Omit<P
                 />
               </label>
               <label>
-                <span>模型名称</span>
+                <span>{uiText('模型名称')}</span>
                 <input
-                  aria-label="模型名称"
-                  placeholder="服务商提供的模型 ID"
+                  aria-label={uiText('模型名称')}
+                  placeholder={uiText('服务商提供的模型 ID')}
                   autoCapitalize="none"
                   spellCheck={false}
                   autoCorrect="off"
@@ -764,25 +765,25 @@ function AssistantPane({ close, context }: { close: () => void; context?: Omit<P
               {keyEditor}
             </div>
             <p className="hint">
-              密钥仅本次有效。{!active && (android ? '点右上角完成。' : '点右上角应用。')}
+              {uiText('密钥仅本次有效。')} {!active && (android ? uiText('点右上角完成。') : uiText('点右上角应用。'))}
             </p>
             <ConnectionCheck config={config} secret={key} />
             {error && (
               <p role="alert" className="error">
-                {error}
+                {uiText(error)}
               </p>
             )}
           </section>
           <section>
             <div className="ai-section-title">
-              <h3>联网搜索</h3>
-              <small>可选</small>
+              <h3>{uiText('联网搜索')}</h3>
+              <small>{uiText('可选')}</small>
             </div>
             <div className="ai-cells">
               <label className="ai-choice">
-                <span>搜索服务</span>
+                <span>{uiText('搜索服务')}</span>
                 <select
-                  aria-label="搜索服务"
+                  aria-label={uiText('搜索服务')}
                   value={engine}
                   onChange={(e) => {
                     setEngine(e.target.value as Engine)
@@ -792,7 +793,7 @@ function AssistantPane({ close, context }: { close: () => void; context?: Omit<P
                 >
                   {Object.entries(engines).map(([id, label]) => (
                     <option key={id} value={id}>
-                      {label}
+                      {uiText(label)}
                     </option>
                   ))}
                 </select>
@@ -800,27 +801,27 @@ function AssistantPane({ close, context }: { close: () => void; context?: Omit<P
               </label>
               {!shared && (
                 <label>
-                  <span>搜索密钥</span>
+                  <span>{uiText('搜索密钥')}</span>
                   <input
                     id="latice-search-key"
                     type="password"
                     value={searchKey}
                     autoComplete="off"
-                    placeholder={engines[engine] + ' API Key'}
+                    placeholder={uiText(engines[engine]) + ' API Key'}
                     onChange={(e) => setSearchKey(e.target.value)}
                   />
                 </label>
               )}
             </div>
             <p className="hint">
-              {shared ? '共用' + engines[engine] + '密钥，需有搜索权限。' : '不填搜索密钥也能对话。'}
-              点「联网」只搜一次，可能另计费。
+              {shared ? uiText('共用{engine}密钥，需有搜索权限。').replace('{engine}', uiText(engines[engine])) : uiText('不填搜索密钥也能对话。')}{' '}
+              {uiText('点「联网」只搜一次，可能另计费。')}
             </p>
           </section>
           <section>
             <div className="ai-cells">
               <label className="scope">
-                单次问答模式
+                {uiText('单次问答模式')}
                 <input
                   type="checkbox"
                   checked={config.simple}
@@ -828,7 +829,7 @@ function AssistantPane({ close, context }: { close: () => void; context?: Omit<P
                 />
               </label>
             </div>
-            <p className="hint">支持兼容 Chat Completions 的接口。模型不支持工具调用时，请开启单次问答。</p>
+            <p className="hint">{uiText('支持兼容 Chat Completions 的接口。模型不支持工具调用时，请开启单次问答。')}</p>
           </section>
           <AnswerSettings
             config={config}
@@ -845,22 +846,22 @@ function AssistantPane({ close, context }: { close: () => void; context?: Omit<P
             <div className="ai-cells ai-links">
               <button type="button" onClick={() => browse('对话记录')}>
                 <History />
-                对话记录
+                {uiText('对话记录')}
                 <ChevronRight />
               </button>
               <button type="button" onClick={() => browse('我的提示词')}>
                 <TextQuote />
-                我的提示词
+                {uiText('我的提示词')}
                 <ChevronRight />
               </button>
             </div>
-            <p className="hint">临时对话在刷新后清除。手动保留的对话和提示词以明文保存在本机。</p>
+            <p className="hint">{uiText('临时对话在刷新后清除。手动保留的对话和提示词以明文保存在本机。')}</p>
           </section>
           {active &&
             (clearing ? (
               <div className="ai-confirm inline">
                 <button type="button" onClick={() => setClearing(false)}>
-                  取消
+                  {uiText('取消')}
                 </button>
                 <button
                   type="button"
@@ -879,19 +880,19 @@ function AssistantPane({ close, context }: { close: () => void; context?: Omit<P
                     setClearing(false)
                   }}
                 >
-                  确认清除密钥和临时对话
+                  {uiText('确认清除密钥和临时对话')}
                 </button>
               </div>
             ) : (
               <button type="button" className="ai-delete" onClick={() => setClearing(true)}>
-                清除本次密钥和临时对话
+                {uiText('清除本次密钥和临时对话')}
               </button>
             ))}
         </form>
       ) : (
         <div className="ai-panel">
           <div className="ai-options" data-open={scope === 'library' && picker}>
-            <div className="ai-scopes" role="group" aria-label="发送范围">
+            <div className="ai-scopes" role="group" aria-label={uiText('发送范围')}>
               {options
                 .filter(
                   (s) =>
@@ -903,13 +904,13 @@ function AssistantPane({ close, context }: { close: () => void; context?: Omit<P
                   <button
                     aria-label={
                       android && s === 'through'
-                        ? '已读 · 防剧透'
+                        ? uiText('已读 · 防剧透')
                         : android && s === 'selection'
                           ? scopes[s]
                           : android && reading && s === 'library'
-                            ? '多书对读'
+                            ? uiText('多书对读')
                             : android && s === 'none'
-                              ? '只发问题'
+                              ? uiText('只发问题')
                               : undefined
                     }
                     key={s}
@@ -918,19 +919,19 @@ function AssistantPane({ close, context }: { close: () => void; context?: Omit<P
                     onClick={() => switchScope(s)}
                   >
                     {s === 'through' && page
-                      ? '截至本页'
+                      ? uiText('截至本页')
                       : android && reading && s === 'library'
-                        ? '对读'
+                        ? uiText('对读')
                         : android && reading && s === 'none'
-                          ? '仅问题'
+                          ? uiText('仅问题')
                           : s === 'chapter'
                             ? page
-                              ? '本页'
-                              : '本章'
+                              ? uiText('本页')
+                              : uiText('本章')
                             : android && s === 'selection'
-                              ? '选文'
+                              ? uiText('选文')
                               : android && s === 'through'
-                                ? '已读'
+                                ? uiText('已读')
                                 : scopes[s]}
                   </button>
                 ))}
@@ -944,7 +945,7 @@ function AssistantPane({ close, context }: { close: () => void; context?: Omit<P
                   onClick={() => expand(!picker)}
                 >
                   <span className="cut">
-                    {chosen.length ? chosen.map((b) => b.title).join('、') : '选择书籍'}
+                    {chosen.length ? chosen.map((b) => b.title).join('、') : uiText('选择书籍')}
                   </span>
                   <span className="ax-selected">{chosen.length}/4</span>
                   <ChevronDown size={14} />
@@ -953,19 +954,19 @@ function AssistantPane({ close, context }: { close: () => void; context?: Omit<P
                 <span className="cut">
                   {scope === 'none'
                     ? android && chat
-                      ? '不附书籍或笔记'
-                      : '不附原文、笔记或历史消息'
+                      ? uiText('不附书籍或笔记')
+                      : uiText('不附原文、笔记或历史消息')
                     : scope === 'selection'
-                      ? '选中 ' + (reading?.selection?.length || 0) + ' 字 · 最多 12,000 字'
+                      ? uiText('选中 ') + (reading?.selection?.length || 0) + uiText(' 字 · 最多 12,000 字')
                       : (scope === 'through'
                           ? page
-                            ? '截至本页 · '
+                            ? uiText('截至本页 · ')
                             : android
-                              ? '截至当前屏 · '
-                              : '含本章 · '
+                              ? uiText('截至当前屏 · ')
+                              : uiText('含本章 · ')
                           : '') +
                         (reading?.content.doc?.chapters[reading.at.chapter].title ||
-                          '第 ' + ((reading?.at.chapter || 0) + 1) + ' 页')}
+                          uiText('第 ') + ((reading?.at.chapter || 0) + 1) + uiText(' 页'))}
                 </span>
               )}
               {android && scope === 'none' && chat && (
@@ -976,7 +977,7 @@ function AssistantPane({ close, context }: { close: () => void; context?: Omit<P
                     disabled={sending}
                     onChange={(e) => followChat(e.target.checked ? chat.id : undefined)}
                   />
-                  带上近 4 轮
+                  {uiText('带上近 4 轮')}
                 </label>
               )}
               {canReadNotes && (
@@ -987,26 +988,26 @@ function AssistantPane({ close, context }: { close: () => void; context?: Omit<P
                     disabled={sending}
                     onChange={(e) => enable(e.target.checked)}
                   />
-                  可查文字笔记
+                  {uiText('可查文字笔记')}
                 </label>
               )}
             </div>
             {scope === 'library' && picker && (
-              <div className="ai-library" role="group" aria-label="选择书籍，最多四本">
+              <div className="ai-library" role="group" aria-label={uiText('选择书籍，最多四本')}>
                 {android && books.length > 4 && (
                   <div className="ax-book-find">
                     <Search size={17} />
                     <input
                       type="search"
-                      placeholder="搜索书名或作者"
-                      aria-label="搜索书名或作者"
+                      placeholder={uiText('搜索书名或作者')}
+                      aria-label={uiText('搜索书名或作者')}
                       value={query}
                       onChange={(e) => search(e.target.value)}
                     />
                   </div>
                 )}
-                {!books.length && <p className="hint">请先从首页导入书籍，或切换到「只发问题」。</p>}
-                {!!books.length && !filtered.length && <p className="hint">没有找到匹配的书籍。</p>}
+                {!books.length && <p className="hint">{uiText('请先从首页导入书籍，或切换到「只发问题」。')}</p>}
+                {!!books.length && !filtered.length && <p className="hint">{uiText('没有找到匹配的书籍。')}</p>}
                 {filtered.map((b) => (
                   <label className="inline" key={b.id}>
                     <input
@@ -1028,7 +1029,7 @@ function AssistantPane({ close, context }: { close: () => void; context?: Omit<P
               </div>
             )}
           </div>
-          <div className="ai-history" aria-label="阅读对话">
+          <div className="ai-history" aria-label={uiText('阅读对话')}>
             {memories.render(sending)}
             {!turns.length && !pending && (
               <div className="ai-start">
@@ -1039,17 +1040,17 @@ function AssistantPane({ close, context }: { close: () => void; context?: Omit<P
                   {scope === 'library'
                     ? android
                       ? chosen.length === 0
-                        ? '想读哪本书？'
+                        ? uiText('想读哪本书？')
                         : chosen.length === 1
                           ? chosen[0].title
-                          : '对读 ' + chosen.length + ' 本书'
-                      : '多书对读'
+                          : uiText('对读 ') + chosen.length + uiText(' 本书')
+                      : uiText('多书对读')
                     : scope === 'none'
                       ? android
-                        ? '想问些什么？'
-                        : '只发送问题'
+                        ? uiText('想问些什么？')
+                        : uiText('只发送问题')
                       : scope === 'selection'
-                        ? '所选原文'
+                        ? uiText('所选原文')
                         : reading?.book.title}
                 </h3>
                 {scope === 'selection' && <blockquote>{reading?.selection?.slice(0, 130)}</blockquote>}
@@ -1057,18 +1058,18 @@ function AssistantPane({ close, context }: { close: () => void; context?: Omit<P
                   {scope === 'library'
                     ? android
                       ? chosen.length
-                        ? '输入问题，或选一个提问示例。'
-                        : '在上方勾选书籍，最多可对照 4 本。'
-                      : '勾选书籍后，可以比较观点、核对说法。'
+                        ? uiText('输入问题，或选一个提问示例。')
+                        : uiText('在上方勾选书籍，最多可对照 4 本。')
+                      : uiText('勾选书籍后，可以比较观点、核对说法。')
                     : scope === 'none'
                       ? android
-                        ? '点选示例，修改后再发送。'
-                        : '输入问题，或从下方的「我的提示词」中选取。'
+                        ? uiText('点选示例，修改后再发送。')
+                        : uiText('输入问题，或从下方的「我的提示词」中选取。')
                       : scope === 'through'
                         ? android
-                          ? '防剧透已开启。仅检索已读原文，不联网，也不读取笔记。'
-                          : '检索只到本章或本页末尾，不调取后续章节。'
-                        : '轻点回答中的引文编号，可回到原文。'}
+                          ? uiText('防剧透已开启。仅检索已读原文，不联网，也不读取笔记。')
+                          : uiText('检索只到本章或本页末尾，不调取后续章节。')
+                        : uiText('轻点回答中的引文编号，可回到原文。')}
                 </p>
                 <div className="ai-prompts">
                   {examples.slice(0, android && !showAll ? 4 : examples.length).map((i) => {
@@ -1088,7 +1089,7 @@ function AssistantPane({ close, context }: { close: () => void; context?: Omit<P
                         }}
                       >
                         <Icon size={20} />
-                        {label}
+                        {uiText(label)}
                         {android && <ArrowUpLeft size={17} aria-hidden="true" />}
                       </button>
                     )
@@ -1100,7 +1101,7 @@ function AssistantPane({ close, context }: { close: () => void; context?: Omit<P
                       aria-expanded={showAll}
                       onClick={() => moreExamples(!showAll)}
                     >
-                      {showAll ? '收起' : '更多提问方式'}
+                      {showAll ? uiText('收起') : uiText('更多提问方式')}
                       <ChevronDown size={17} />
                     </button>
                   )}
@@ -1134,12 +1135,12 @@ function AssistantPane({ close, context }: { close: () => void; context?: Omit<P
                         <button
                           className="inline keep-question"
                           disabled={sending}
-                          aria-label="留到下一章再问"
+                          aria-label={uiText('留到下一章再问')}
                           aria-pressed={memories.pinned(reading.book, turn.question)}
                           onClick={() => memories.toggle(reading.book, turn.question)}
                         >
                           <History size={16} />
-                          {memories.pinned(reading.book, turn.question) ? '已留存' : '留存'}
+                          {memories.pinned(reading.book, turn.question) ? uiText('已留存') : uiText('留存')}
                         </button>
                         <Insight book={reading.book} turn={turn} save={memories.save} disabled={sending} />
                       </>
@@ -1155,8 +1156,8 @@ function AssistantPane({ close, context }: { close: () => void; context?: Omit<P
                 <div ref={partial} aria-live="off" className="ax-stream" />
                 <p className="inline hint" role="status">
                   <LoaderCircle className="spin" size={16} />
-                  {pending.steps.at(-1) || (pending.calls ? '正在分析…' : '准备原文…')}{' '}
-                  {pending.calls ? ' · 第 ' + pending.calls + ' 次请求' : ''}
+                  {pending.steps.at(-1) || (pending.calls ? uiText('正在分析…') : uiText('准备原文…'))}{' '}
+                  {pending.calls ? uiText(' · 第 ') + pending.calls + uiText(' 次请求') : ''}
                 </p>
               </>
             )}
@@ -1166,15 +1167,15 @@ function AssistantPane({ close, context }: { close: () => void; context?: Omit<P
             {android && !sending && !offerWeb && !web && wantsSearch(question) && (
               <button className="ai-web-suggest" type="button" onClick={() => setNetwork(true)}>
                 <Globe size={15} />
-                {protectedRange ? '涉及外部资料，查看联网选项' : '需要外部资料？编辑联网检索词'}
+                {protectedRange ? uiText('涉及外部资料，查看联网选项') : uiText('需要外部资料？编辑联网检索词')}
               </button>
             )}
             {offerWeb && protectedRange && !sending && (
               <div className="ai-search-offer">
-                <span>联网可能透露后续情节。切换后仅发送问题，不附原文。</span>
+                <span>{uiText('联网可能透露后续情节。切换后仅发送问题，不附原文。')}</span>
                 <div>
                   <button type="button" onClick={() => showOffer(false)}>
-                    保持防剧透
+                    {uiText('保持防剧透')}
                   </button>
                   <button
                     type="button"
@@ -1185,33 +1186,33 @@ function AssistantPane({ close, context }: { close: () => void; context?: Omit<P
                       setKeywords('')
                     }}
                   >
-                    仅用问题联网
+                    {uiText('仅用问题联网')}
                   </button>
                 </div>
               </div>
             )}
             {error && (
               <div className="error" role="alert">
-                {error}
+                {uiText(error)}
               </div>
             )}
             {web && (
               <div className="ai-web-query">
                 {needsSearchKey ? (
                   <button type="button" className="inline" onClick={openSearchSettings}>
-                    设置{engines[engine]}搜索密钥 <ChevronRight size={16} />
+                    {uiText('设置{engine}搜索密钥').replace('{engine}', uiText(engines[engine]))} <ChevronRight size={16} />
                   </button>
                 ) : (
                   <>
                     <label>
                       <Search size={16} />
                       <input
-                        aria-label="检索词"
+                        aria-label={uiText('检索词')}
                         value={keywords}
                         disabled={sending}
                         onChange={(e) => setKeywords(e.target.value)}
                         placeholder={
-                          question === suggestions[18][1] ? '输入要核对的具体说法' : '检索词，留空用本次问题'
+                          question === suggestions[18][1] ? uiText('输入要核对的具体说法') : uiText('检索词，留空用本次问题')
                         }
                       />
                     </label>
@@ -1223,15 +1224,15 @@ function AssistantPane({ close, context }: { close: () => void; context?: Omit<P
                         disabled={sending}
                         onClick={() => readArticles(!articles)}
                       >
-                        <span>核对正文</span>
-                        <span>{articles ? '最多 3 个网页' : '仅用摘要'}</span>
+                        <span>{uiText('核对正文')}</span>
+                        <span>{articles ? uiText('最多 3 个网页') : uiText('仅用摘要')}</span>
                         <i aria-hidden="true" />
                       </button>
                     )}
                     <small>
-                      {engines[engine]}仅用{keywords.trim() ? '检索词' : '问题全文'}搜一次。
-                      {scope !== 'none' && '原文只发给模型。'}
-                      {articles && engine !== 'zhipu' && '仅发相关节选，可能增加费用。'}
+                      {uiText(keywords.trim() ? '{engine}仅用检索词搜一次。' : '{engine}仅用问题全文搜一次。').replace('{engine}', uiText(engines[engine]))}{' '}
+                      {scope !== 'none' && uiText('原文只发给模型。 ')}
+                      {articles && engine !== 'zhipu' && uiText('仅发相关节选，可能增加费用。')}
                     </small>
                   </>
                 )}
@@ -1244,8 +1245,8 @@ function AssistantPane({ close, context }: { close: () => void; context?: Omit<P
               <button
                 className="ai-prompts-key"
                 disabled={sending}
-                title="我的提示词"
-                aria-label="我的提示词"
+                title={uiText('我的提示词')}
+                aria-label={uiText('我的提示词')}
                 onClick={() => browse('我的提示词')}
               >
                 <TextQuote size={19} />
@@ -1253,13 +1254,13 @@ function AssistantPane({ close, context }: { close: () => void; context?: Omit<P
               <button
                 type="button"
                 aria-pressed={web}
-                aria-label="联网搜索"
+                aria-label={uiText('联网搜索')}
                 className="ai-web-toggle"
                 disabled={sending}
                 onClick={() => setNetwork(!web)}
               >
                 <Globe size={17} />
-                联网
+                {uiText('联网')}
               </button>
               <textarea
                 ref={input}
@@ -1269,12 +1270,12 @@ function AssistantPane({ close, context }: { close: () => void; context?: Omit<P
                 rows={1}
                 placeholder={
                   turns.length && (scope !== 'none' || follow)
-                    ? '继续追问…'
+                    ? uiText('继续追问…')
                     : protectedRange
-                      ? '问问读到这里的内容…'
-                      : '输入你的问题…'
+                      ? uiText('问问读到这里的内容…')
+                      : uiText('输入你的问题…')
                 }
-                aria-label="输入你的问题"
+                aria-label={uiText('输入你的问题')}
                 disabled={sending}
                 value={question}
                 onChange={(e) => write(e.target.value)}
@@ -1288,8 +1289,8 @@ function AssistantPane({ close, context }: { close: () => void; context?: Omit<P
               {pending ? (
                 <button
                   className="send-text"
-                  aria-label="停止"
-                  title="停止"
+                  aria-label={uiText('停止')}
+                  title={uiText('停止')}
                   onClick={() => ctrl.current?.abort()}
                 >
                   <Square fill="currentColor" size={14} />
@@ -1297,8 +1298,8 @@ function AssistantPane({ close, context }: { close: () => void; context?: Omit<P
               ) : (
                 <button
                   className="send-text"
-                  aria-label="发送"
-                  title="发送 (Ctrl / ⌘ + Enter)"
+                  aria-label={uiText('发送')}
+                  title={uiText('发送 (Ctrl / ⌘ + Enter)')}
                   disabled={
                     !question.trim() || needsSearchKey || (android && scope === 'library' && !chosen.length)
                   }
@@ -1311,8 +1312,8 @@ function AssistantPane({ close, context }: { close: () => void; context?: Omit<P
             <div className="ai-provider">
               <button
                 disabled={sending}
-                title="接口设置"
-                aria-label={'接口设置，当前模型 ' + config.model}
+                title={uiText('接口设置')}
+                aria-label={uiText('接口设置，当前模型 ') + config.model}
                 onClick={() => {
                   report('')
                   setClearing(false)
@@ -1324,15 +1325,15 @@ function AssistantPane({ close, context }: { close: () => void; context?: Omit<P
                 <ChevronDown />
               </button>
               <small>
-                {chat?.saved && '已保留 · '}
+                {chat?.saved && uiText('已保留 · ')}
                 {new URL(config.url).hostname}
                 <span>
                   {web
-                    ? '联网问答'
+                    ? uiText('联网问答')
                     : config.simple || scope === 'none'
-                      ? '单次请求'
-                      : '最多 ' + (config.rounds || 4) + ' 次'}{' '}
-                  · 可能计费
+                      ? uiText('单次请求')
+                      : uiText('最多 ') + (config.rounds || 4) + uiText(' 次')}{' '}
+                  {uiText('· 可能计费')}
                 </span>
               </small>
             </div>

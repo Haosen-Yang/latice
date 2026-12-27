@@ -1,3 +1,4 @@
+import { uiText, interfaceLocale } from '../i18n'
 import { lazy, Suspense, useState } from 'react'
 import { price } from './pricing'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
@@ -32,32 +33,32 @@ export function UsageDetails({ turn }: { turn: Turn }) {
   return (
     <details className="ai-log ai-audit">
       <summary>
-        {turn.steps.length ? turn.steps.length + ' 个步骤 · ' : ''}
-        {turn.web ? '搜索 1 次 · ' + turn.calls + ' 次模型请求' : turn.calls + ' 次请求'}
-        {values.length > 0 ? ' · ' + (partial ? '已报告 ' : '') + total.toLocaleString() + ' tokens' : ''}
+        {turn.steps.length ? turn.steps.length + uiText(' 个步骤 · ') : ''}
+        {turn.web ? uiText('搜索 1 次 · ') + turn.calls + uiText(' 次模型请求') : turn.calls + uiText(' 次请求')}
+        {values.length > 0 ? ' · ' + (partial ? uiText('已报告 ') : '') + total.toLocaleString(interfaceLocale()) + ' tokens' : ''}
         {info?.cost ? ' · ' + price(info.cost) : ''}
       </summary>
       {info && (
         <>
           <div>
-            <strong>发送范围</strong>
+            <strong>{uiText('发送范围')}</strong>
             {scopes[info.scope]}
-            {info.scope === 'library' ? ' ' + info.books + ' 本' : ''}
-            {info.withNotes ? ' · 可查笔记' : ''}
-            {info.history ? ' · 含最近 ' + info.history + ' 轮问答' : ''}
+            {info.scope === 'library' ? ' ' + info.books + uiText(' 本') : ''}
+            {info.withNotes ? uiText(' · 可查笔记') : ''}
+            {info.history ? uiText(' · 含最近 ') + info.history + uiText(' 轮问答') : ''}
           </div>
           {[...byBook].map(([id, b]) => (
             <div key={id}>
-              <span>{info.scope === 'selection' ? '选中片段' : '《' + b.title + '》'}</span>原文 {b.passages}{' '}
-              段{b.notes ? ' · 笔记 ' + b.notes + ' 条' : ''} · 回答标注 {b.cited} 处
+              <span>{info.scope === 'selection' ? uiText('选中片段') : '《' + b.title + '》'}</span>{uiText('原文')} {b.passages}{' '}
+              {uiText('段')}{b.notes ? uiText(' · 笔记 ') + b.notes + uiText(' 条') : ''} {uiText('· 回答标注')} {b.cited} {uiText('处')}
             </div>
           ))}
           {byBook.size > 0 && (
-            <small>按本轮提供给模型的不同片段统计。引用编号仅表示出处，仍需核对原文。</small>
+            <small>{uiText('按本轮提供给模型的不同片段统计。引用编号仅表示出处，仍需核对原文。')}</small>
           )}
         </>
       )}
-      {turn.steps.length > 0 && <strong>执行记录</strong>}
+      {turn.steps.length > 0 && <strong>{uiText('执行记录')}</strong>}
       {turn.steps.map((s, i) => (
         <div key={i}>
           {i + 1}. {s}
@@ -65,26 +66,26 @@ export function UsageDetails({ turn }: { turn: Turn }) {
       ))}
       {info && (
         <>
-          <strong>模型用量</strong>
+          <strong>{uiText('模型用量')}</strong>
           {info.model && <div>{info.model}</div>}
           {values.length === 0 ? (
-            <div>接口未返回用量</div>
+            <div>{uiText('接口未返回用量')}</div>
           ) : (
             <>
               <div>
-                {partial ? '有 ' + (turn.calls - values.length) + ' 次未返回用量，已报告 ' : '共 '}
-                {total.toLocaleString()} tokens
+                {partial ? uiText('有 ') + (turn.calls - values.length) + uiText(' 次未返回用量，已报告 ') : uiText('共 ')}
+                {total.toLocaleString(interfaceLocale())} tokens
               </div>
               {values.every((v) => v.input !== undefined && v.output !== undefined) && (
                 <div>
-                  输入 {values.reduce((s, v) => s + v.input!, 0).toLocaleString()} · 输出{' '}
-                  {values.reduce((s, v) => s + v.output!, 0).toLocaleString()}
+                  {uiText('输入')} {values.reduce((s, v) => s + v.input!, 0).toLocaleString(interfaceLocale())} {uiText('· 输出')}{' '}
+                  {values.reduce((s, v) => s + v.output!, 0).toLocaleString(interfaceLocale())}
                 </div>
               )}
             </>
           )}
-          {info.cost && <div>模型费用{price(info.cost)}，按填写的单价估算，未含搜索费用和折扣。</div>}
-          <small>仅统计接口返回值，费用以服务商账单为准。</small>
+          {info.cost && <div>{uiText('模型费用')}{price(info.cost)}{uiText('，按填写的单价估算，未含搜索费用和折扣。')}</div>}
+          <small>{uiText('仅统计接口返回值，费用以服务商账单为准。')}</small>
         </>
       )}
     </details>
@@ -141,20 +142,20 @@ export function StudyMaterial({
     )
   }
   return (
-    <section className="ai-material" aria-label={quiz ? '自测题' : '知识提纲'}>
+    <section className="ai-material" aria-label={quiz ? uiText('自测题') : uiText('知识提纲')}>
       {!quiz && (
-        <div className="study-view" role="group" aria-label="提纲视图">
+        <div className="study-view" role="group" aria-label={uiText('提纲视图')}>
           <button aria-pressed={!map} onClick={() => showMap(false)}>
-            文字提纲
+            {uiText('文字提纲')}
           </button>
           <button aria-pressed={map} onClick={() => showMap(true)}>
-            思维导图
+            {uiText('思维导图')}
           </button>
         </div>
       )}
       {(quiz || !map) && <h4>{set.title}</h4>}
       {!quiz && map ? (
-        <Suspense fallback={<p>正在绘制导图…</p>}>
+        <Suspense fallback={<p>{uiText('正在绘制导图…')}</p>}>
           <MindMap set={set} sources={sources} jump={jump} />
         </Suspense>
       ) : !quiz ? (
@@ -170,14 +171,14 @@ export function StudyMaterial({
       ) : (
         <>
           <div className="study-pages">
-            <button aria-label="上一题" disabled={index === 0} onClick={() => move(index - 1)}>
+            <button aria-label={uiText('上一题')} disabled={index === 0} onClick={() => move(index - 1)}>
               <ChevronLeft size={19} />
             </button>
             <span aria-live="polite">
-              第 {index + 1} / {set.items.length} 题
+              {uiText('第')} {index + 1} / {set.items.length} {uiText('题')}
             </span>
             <button
-              aria-label="下一题"
+              aria-label={uiText('下一题')}
               disabled={index === set.items.length - 1}
               onClick={() => move(index + 1)}
             >
@@ -186,7 +187,7 @@ export function StudyMaterial({
           </div>
           <p className="study-question">{answer.prompt}</p>
           <button className="study-toggle" aria-expanded={shown} onClick={() => reveal(!shown)}>
-            {shown ? '收起答案' : '查看答案与解析'}
+            {shown ? uiText('收起答案') : uiText('查看答案与解析')}
           </button>
           {shown && (
             <>
@@ -199,14 +200,14 @@ export function StudyMaterial({
                     aria-pressed={answer.grade === 'again'}
                     onClick={() => grade('again')}
                   >
-                    待复习
+                    {uiText('待复习')}
                   </button>
                   <button
                     disabled={disabled}
                     aria-pressed={answer.grade === 'known'}
                     onClick={() => grade('known')}
                   >
-                    已掌握
+                    {uiText('已掌握')}
                   </button>
                 </div>
               )}
@@ -215,22 +216,22 @@ export function StudyMaterial({
                 disabled={disabled || answer.saved}
                 onClick={() => saveCard(index)}
               >
-                {answer.saved ? '已加入复习' : '将这道题存为复习卡'}
+                {answer.saved ? uiText('已加入复习') : uiText('将这道题存为复习卡')}
               </button>
               {answer.saved && undoCard?.(index) && (
                 <button className="a7-undo" disabled={disabled} onClick={undoCard(index)}>
-                  撤销这张复习卡
+                  {uiText('撤销这张复习卡')}
                 </button>
               )}
             </>
           )}
           <div className="study-progress">
             <span>
-              已掌握 {known} · 待复习 {again}
+              {uiText('已掌握')} {known} {uiText('· 待复习')} {again}
             </span>
             {again > 0 && (
               <button onClick={() => move(set.items.findIndex((x) => x.grade === 'again'))}>
-                重练薄弱题
+                {uiText('重练薄弱题')}
               </button>
             )}
           </div>

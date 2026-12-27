@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reload_library">重新加载书库</string>
+    <string name="file_open_unavailable">系统文件选择器不可用。</string>
+    <string name="file_save_unavailable">系统文件保存面板不可用。</string>
+    <string name="file_save_failed">未能保存文件，请检查空间和保存位置。</string>
+    <string name="file_saved">已保存到所选位置</string>
+    <string name="find_installation_file">可在文件管理中找到下载的安装包</string>
+    <string name="browser_required">请先安装可打开网页的浏览器</string>
+    <string name="listen">朗读</string>
+    <string name="listen_previous">上一段</string>
+    <string name="listen_pause">暂停</string>
+    <string name="listen_resume">继续</string>
+    <string name="listen_next">下一段</string>
+    <string name="listen_stop">结束朗读</string>
+</resources>

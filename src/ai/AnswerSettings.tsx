@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { ChevronDown, Check } from 'lucide-react'
 import { useState } from 'react'
 import type { Config } from './agent'
@@ -34,7 +35,7 @@ export function ModelList({
   return (
     <section className="ax-models">
       <div className="ai-section-title">
-        <h3>本次已连接</h3>
+        <h3>{uiText('本次已连接')}</h3>
       </div>
       {list.map((profile) => {
         const { url, model } = profile.config
@@ -44,7 +45,7 @@ export function ModelList({
             key={JSON.stringify([url, model])}
             type="button"
             aria-pressed={picked}
-            aria-label={'选择模型 ' + model + '，' + new URL(url).hostname}
+            aria-label={uiText('选择模型 ') + model + '，' + new URL(url).hostname}
             onClick={() => select(profile)}
           >
             <span>
@@ -55,7 +56,7 @@ export function ModelList({
           </button>
         )
       })}
-      <p className="hint">选择后点右上角确认。模型间的对话互相独立，密钥只保留到本次退出。</p>
+      <p className="hint">{uiText('选择后点右上角确认。模型间的对话互相独立，密钥只保留到本次退出。')}</p>
     </section>
   )
 }
@@ -73,11 +74,11 @@ export function AnswerSettings({ config, configure, rates, change, preference, w
   return (
     <section className="ax-answer-settings">
       <div className="ai-section-title">
-        <h3>回答与用量</h3>
+        <h3>{uiText('回答与用量')}</h3>
       </div>
       <div className="ai-cells">
         <label className="scope">
-          流式回答
+          {uiText('流式回答')}
           <input
             type="checkbox"
             checked={config.stream !== false}
@@ -86,15 +87,15 @@ export function AnswerSettings({ config, configure, rates, change, preference, w
         </label>
         {!config.simple && (
           <label className="ai-choice">
-            <span>每轮模型请求</span>
+            <span>{uiText('每轮模型请求')}</span>
             <select
-              aria-label="每轮最多请求次数"
+              aria-label={uiText('每轮最多请求次数')}
               value={config.rounds || 4}
               onChange={(e) => configure({ ...config, rounds: Number(e.target.value) })}
             >
               {[2, 3, 4].map((n) => (
                 <option key={n} value={n}>
-                  最多 {n} 次
+                  {uiText('最多')} {n} {uiText('次')}
                 </option>
               ))}
             </select>
@@ -102,33 +103,33 @@ export function AnswerSettings({ config, configure, rates, change, preference, w
           </label>
         )}
         <button type="button" aria-expanded={showPrice} onClick={() => expand(!showPrice)}>
-          估算费用<small>{rates.input && rates.output ? '已设置' : '可选'}</small>
+          {uiText('估算费用')}<small>{rates.input && rates.output ? uiText('已设置') : uiText('可选')}</small>
           <ChevronDown size={16} />
         </button>
       </div>
       {showPrice && (
         <div className="ax-rate-box">
-          <small>按服务商每百万 tokens 单价填写。估算不含搜索、缓存和优惠，以账单为准。</small>
+          <small>{uiText('按服务商每百万 tokens 单价填写。估算不含搜索、缓存和优惠，以账单为准。')}</small>
           <div className="ai-cells">
             <label className="ai-choice">
-              <span>币种</span>
+              <span>{uiText('币种')}</span>
               <select
-                aria-label="币种"
+                aria-label={uiText('币种')}
                 value={rates.currency}
                 onChange={(e) => change({ ...rates, currency: e.target.value as Rates['currency'] })}
               >
-                <option value="¥">人民币</option>
-                <option value="$">美元</option>
+                <option value="¥">{uiText('人民币')}</option>
+                <option value="$">{uiText('美元')}</option>
               </select>
               <ChevronDown size={16} />
             </label>
             {(['input', 'output'] as const).map((field) => (
               <label key={field}>
-                <span>{field === 'input' ? '输入单价' : '输出单价'}</span>
+                <span>{field === 'input' ? uiText('输入单价') : uiText('输出单价')}</span>
                 <input
                   inputMode="decimal"
                   value={rates[field]}
-                  placeholder="留空不估算"
+                  placeholder={uiText('留空不估算')}
                   maxLength={15}
                   onChange={(e) => change({ ...rates, [field]: e.target.value })}
                 />
@@ -137,20 +138,20 @@ export function AnswerSettings({ config, configure, rates, change, preference, w
           </div>
         </div>
       )}
-      <p className="hint">接口不支持流式回答时可关闭。超过请求上限后，助手仅用已有资料作答。</p>
+      <p className="hint">{uiText('接口不支持流式回答时可关闭。超过请求上限后，助手仅用已有资料作答。')}</p>
       <div className="ai-section-title">
-        <h3>阅读偏好</h3>
-        <small>可选</small>
+        <h3>{uiText('阅读偏好')}</h3>
+        <small>{uiText('可选')}</small>
       </div>
       <textarea
-        aria-label="阅读偏好"
+        aria-label={uiText('阅读偏好')}
         maxLength={500}
         rows={3}
         value={preference}
         onChange={(e) => write(e.target.value)}
-        placeholder="例如，讲古文时先逐句释义，再介绍典故。"
+        placeholder={uiText('例如，讲古文时先逐句释义，再介绍典故。')}
       />
-      <p className="hint">以明文保存在本机。仅在「全书」或「对读」中手动勾选后发送。不要填写密钥。</p>
+      <p className="hint">{uiText('以明文保存在本机。仅在「全书」或「对读」中手动勾选后发送。不要填写密钥。')}</p>
     </section>
   )
 }

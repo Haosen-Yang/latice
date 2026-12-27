@@ -1,3 +1,4 @@
+import { uiText } from './i18n'
 import { player, systemVoice, utterance } from './native-voice'
 import { revealPage } from './page-turn'
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
@@ -140,7 +141,7 @@ export function useVoice({ book, chapter, content, go, area, inner, notify }: Re
     setCurrent(undefined)
     setPaused(false)
     if (!s?.preview) setMinutes(0)
-    if (message) notify(message)
+    if (message) notify(uiText(message))
   }
   function sleep(value: number) {
     const min = Math.max(-3, Math.min(180, Math.round(value) || 0))
@@ -390,7 +391,7 @@ export function useVoice({ book, chapter, content, go, area, inner, notify }: Re
     try {
       localStorage.setItem(key, JSON.stringify(next))
     } catch {
-      notify('本次设置已生效，未能保存到设备')
+      notify(uiText('本次设置已生效，未能保存到设备'))
     }
     const s = active.current
     if (s?.utterance && ('rate' in patch || 'voice' in patch || 'chinese' in patch || 'english' in patch)) {
@@ -473,7 +474,7 @@ function SleepLabel({ until }: { until: number }) {
     const timer = window.setInterval(tick, 1000)
     return () => window.clearInterval(timer)
   }, [])
-  return <span className="voice-clock"> · 剩余 {clockLabel(until, now)}</span>
+  return <span className="voice-clock"> {uiText('· 剩余')} {clockLabel(until, now)}</span>
 }
 
 function SentenceSlider({ session, seek }: { session: Session; seek: (index: number) => void }) {
@@ -487,7 +488,7 @@ function SentenceSlider({ session, seek }: { session: Session; seek: (index: num
   return (
     <div className="voice-position">
       <input
-        aria-label="朗读进度"
+        aria-label={uiText('朗读进度')}
         type="range"
         min={0}
         max={Math.max(count - 1, 1)}
@@ -496,7 +497,7 @@ function SentenceSlider({ session, seek }: { session: Session; seek: (index: num
           { '--voice-fill': (count > 1 ? (index / (count - 1)) * 100 : 100) + '%' } as React.CSSProperties
         }
         value={index}
-        aria-valuetext={'第 ' + (index + 1) + ' 句，共 ' + count + ' 句'}
+        aria-valuetext={uiText('第 ') + (index + 1) + uiText(' 句，共 ') + count + uiText(' 句')}
         onChange={(e) => stage(e.currentTarget.valueAsNumber)}
         onPointerCancel={() => stage(undefined)}
         onPointerUp={(e) => commit(e.currentTarget.valueAsNumber)}
@@ -536,9 +537,9 @@ function SleepPicker({
     <>
       <label className="row">
         <Moon aria-hidden="true" />
-        定时关闭
+        {uiText('定时关闭')}
         <select
-          aria-label="定时关闭"
+          aria-label={uiText('定时关闭')}
           value={custom ? 'custom' : minutes}
           onChange={(e) => {
             const next = e.target.value
@@ -546,23 +547,23 @@ function SleepPicker({
             if (next !== 'custom') voice.sleep(Number(next))
           }}
         >
-          <option value={0}>不定时</option>
-          {!selected && <option value={-1}>读完本{unit}</option>}
-          {!selected && <option value={-2}>读完两{unit}（含当前）</option>}
-          {!selected && <option value={-3}>读完三{unit}（含当前）</option>}
+          <option value={0}>{uiText('不定时')}</option>
+          {!selected && <option value={-1}>{uiText('读完本')}{unit}</option>}
+          {!selected && <option value={-2}>{uiText('读完两')}{unit}{uiText('（含当前）')}</option>}
+          {!selected && <option value={-3}>{uiText('读完三')}{unit}{uiText('（含当前）')}</option>}
           {presets.map((n) => (
             <option value={n} key={n}>
-              {n} 分钟
+              {n} {uiText('分钟')}
             </option>
           ))}
-          {minutes > 0 && !presets.includes(minutes) && <option value={minutes}>{minutes} 分钟</option>}
-          <option value="custom">自定义时长…</option>
+          {minutes > 0 && !presets.includes(minutes) && <option value={minutes}>{minutes} {uiText('分钟')}</option>}
+          <option value="custom">{uiText('自定义时长…')}</option>
         </select>
       </label>
       {custom && (
         <div className="voice-custom">
           <input
-            aria-label="自定义分钟数"
+            aria-label={uiText('自定义分钟数')}
             autoFocus
             type="number"
             min={1}
@@ -578,21 +579,21 @@ function SleepPicker({
               }
             }}
           />
-          分钟
+          {uiText('分钟')}
           <button type="button" onClick={() => show(false)}>
-            取消
+            {uiText('取消')}
           </button>
           <button type="button" onClick={submit} disabled={!valid}>
-            设定
+            {uiText('设定')}
           </button>
         </div>
       )}
       {minutes < 0 && !selected && (
         <small>
-          定时优先，
+          {uiText('定时优先，')}
           {minutes === -1
-            ? '读到本' + unit + '末尾自动停止。'
-            : '从当前' + unit + '算起，读完 ' + -minutes + ' ' + unit + '后停止。'}
+            ? uiText('读到本') + unit + uiText('末尾自动停止。')
+            : uiText('从当前') + unit + uiText('算起，读完 ') + -minutes + ' ' + unit + uiText('后停止。')}
         </small>
       )}
     </>
@@ -610,21 +611,21 @@ export function VoiceStrip({
 }) {
   const { current, session, paused, prefs } = voice
   return (
-    <div className="voice-strip" role="group" aria-label="朗读控制">
-      <button type="button" aria-label="朗读设置" className="voice-strip-title" onClick={open}>
+    <div className="voice-strip" role="group" aria-label={uiText('朗读控制')}>
+      <button type="button" aria-label={uiText('朗读设置')} className="voice-strip-title" onClick={open}>
         <span className="cut">{current?.text}</span>
         <small>
-          {paused ? '已暂停' : prefs.rate + '×'}
+          {paused ? uiText('已暂停') : prefs.rate + '×'}
           {visible && !!session?.until && <SleepLabel until={session.until} />}
         </small>
       </button>
-      <button type="button" aria-label="上一句" disabled={!voice.canSkip(-1)} onClick={() => voice.skip(-1)}>
+      <button type="button" aria-label={uiText('上一句')} disabled={!voice.canSkip(-1)} onClick={() => voice.skip(-1)}>
         <SkipBack />
       </button>
-      <button type="button" aria-label={paused ? '继续朗读' : '暂停朗读'} onClick={voice.toggle}>
+      <button type="button" aria-label={paused ? uiText('继续朗读') : uiText('暂停朗读')} onClick={voice.toggle}>
         {paused ? <Play /> : <Pause />}
       </button>
-      <button type="button" aria-label="下一句" disabled={!voice.canSkip(1)} onClick={() => voice.skip(1)}>
+      <button type="button" aria-label={uiText('下一句')} disabled={!voice.canSkip(1)} onClick={() => voice.skip(1)}>
         <SkipForward />
       </button>
     </div>
@@ -701,10 +702,10 @@ export function VoicePanel({
             : '从当前位置'
   const unit = paged ? '页' : '章'
   return (
-    <Drawer title="朗读" kind="voice" short close={close} done>
+    <Drawer title={uiText('朗读')} kind="voice" short close={close} done>
       {!engine ? (
         <p className="voice-empty">
-          当前浏览器没有提供语音合成。请使用支持系统朗读的浏览器，或安装系统语音包后重试。
+          {uiText('当前浏览器没有提供语音合成。请使用支持系统朗读的浏览器，或安装系统语音包后重试。')}
         </p>
       ) : (
         <div className="voice-panel">
@@ -712,7 +713,7 @@ export function VoicePanel({
             <BookThumbnail book={book} />
             <div>
               <small>
-                {label}
+                {uiText(label)}
                 {!!session?.until && <SleepLabel until={session.until} />}
               </small>
               <p>{current?.text || selection || title}</p>
@@ -723,35 +724,35 @@ export function VoicePanel({
           </div>
           {session ? (
             <div className="voice-transport">
-              <button aria-label="上一句" disabled={!voice.canSkip(-1)} onClick={() => voice.skip(-1)}>
+              <button aria-label={uiText('上一句')} disabled={!voice.canSkip(-1)} onClick={() => voice.skip(-1)}>
                 <SkipBack />
               </button>
               <button
                 className="voice-play"
-                aria-label={paused ? '继续朗读' : '暂停朗读'}
+                aria-label={paused ? uiText('继续朗读') : uiText('暂停朗读')}
                 disabled={!session.list.length}
                 onClick={voice.toggle}
               >
                 {paused ? <Play /> : <Pause />}
               </button>
-              <button aria-label="下一句" disabled={!voice.canSkip(1)} onClick={() => voice.skip(1)}>
+              <button aria-label={uiText('下一句')} disabled={!voice.canSkip(1)} onClick={() => voice.skip(1)}>
                 <SkipForward />
               </button>
-              <button aria-label="停止朗读" onClick={() => voice.stop()}>
+              <button aria-label={uiText('停止朗读')} onClick={() => voice.stop()}>
                 <Square />
               </button>
             </div>
           ) : (
             <button
               className="voice-play"
-              aria-label={selection ? '播放选文' : '开始朗读'}
+              aria-label={selection ? uiText('播放选文') : uiText('开始朗读')}
               onClick={() => {
                 voice.start(selection)
                 close()
               }}
             >
               <Play />
-              {selection ? '播放选文' : '开始朗读'}
+              {selection ? uiText('播放选文') : uiText('开始朗读')}
             </button>
           )}
           {previous && (
@@ -764,29 +765,29 @@ export function VoicePanel({
               }}
             >
               <History size={18} />
-              <span>续听 · {voice.titleOf(previous.chapter)}</span>
-              <small>第 {previous.index + 1} 句</small>
+              <span>{uiText('续听 ·')} {voice.titleOf(previous.chapter)}</span>
+              <small>{uiText('第')} {previous.index + 1} {uiText('句')}</small>
             </button>
           )}
           <div className="voice-options">
             <label className="row">
               <Mic aria-hidden="true" />
-              声音
+              {uiText('声音')}
               <select
                 value={prefs.voice}
-                aria-label="朗读声音"
+                aria-label={uiText('朗读声音')}
                 onChange={(e) => change({ voice: e.target.value })}
               >
                 <option value="">
-                  {systemVoice || local.length ? '自动匹配本机声音' : '系统默认（可能联网）'}
+                  {systemVoice || local.length ? uiText('自动匹配本机声音') : uiText('系统默认（可能联网）')}
                 </option>
                 {prefs.voice && !voices.some((v) => v.voiceURI === prefs.voice) && (
-                  <option value={prefs.voice}>此声音不可用</option>
+                  <option value={prefs.voice}>{uiText('此声音不可用')}</option>
                 )}
                 {[local, online].map(
                   (group, i) =>
                     group.length > 0 && (
-                      <optgroup key={i} label={i ? '在线声音' : '本机声音'}>
+                      <optgroup key={i} label={i ? uiText('在线声音') : uiText('本机声音')}>
                         {group.map((v) => (
                           <option key={v.voiceURI} value={v.voiceURI}>
                             {v.name} · {v.lang}
@@ -800,12 +801,12 @@ export function VoicePanel({
             {systemVoice && (
               <div className="voice-local">
                 <small>
-                  {local.length ? '使用本机离线语音' : '若无可用声音，请在系统设置中安装离线语音包。'}
+                  {local.length ? uiText('使用本机离线语音') : uiText('若无可用声音，请在系统设置中安装离线语音包。')}
                 </small>
                 {!session && local.length > 0 && (
-                  <button type="button" aria-label="试听声音" onClick={audition}>
+                  <button type="button" aria-label={uiText('试听声音')} onClick={audition}>
                     <Play size={13} />
-                    试听
+                    {uiText('试听')}
                   </button>
                 )}
               </div>
@@ -814,7 +815,7 @@ export function VoicePanel({
               languages.some(([, , re]) => local.filter((v) => re.test(v.lang)).length > 1) && (
                 <details className="voice-dual">
                   <summary>
-                    中英文分别选声
+                    {uiText('中英文分别选声')}
                     <ChevronDown size={16} />
                   </summary>
                   {languages.map(([field, label, re]) => {
@@ -822,13 +823,13 @@ export function VoicePanel({
                     if (!choices.length) return null
                     return (
                       <label className="row" key={field}>
-                        {label}
+                        {uiText(label)}
                         <select
                           value={prefs[field]}
-                          aria-label={label + '声音'}
+                          aria-label={uiText(label) + uiText('声音')}
                           onChange={(e) => change({ [field]: e.target.value })}
                         >
-                          <option value="">自动选择</option>
+                          <option value="">{uiText('自动选择')}</option>
                           {choices.map((v) => (
                             <option key={v.voiceURI} value={v.voiceURI}>
                               {v.name} · {v.lang}
@@ -842,23 +843,23 @@ export function VoicePanel({
               )}
             {!systemVoice &&
               !(prefs.voice ? local.some((v) => v.voiceURI === prefs.voice) : local.length > 0) && (
-                <small>此声音可能会将朗读文字发送给系统语音服务。</small>
+                <small>{uiText('此声音可能会将朗读文字发送给系统语音服务。')}</small>
               )}
             <div className="row voice-rate">
               <Gauge aria-hidden="true" />
-              语速
+              {uiText('语速')}
               <div>
                 <button
                   type="button"
                   disabled={prefs.rate <= 0.5}
-                  aria-label="减慢语速"
+                  aria-label={uiText('减慢语速')}
                   onClick={() => rate(-0.05)}
                 >
                   <Minus />
                 </button>
                 <select
                   value={prefs.rate}
-                  aria-label="朗读语速"
+                  aria-label={uiText('朗读语速')}
                   onChange={(e) => change({ rate: Number(e.target.value) })}
                 >
                   {rates.map((n) => (
@@ -870,7 +871,7 @@ export function VoicePanel({
                 <button
                   type="button"
                   disabled={prefs.rate >= 2}
-                  aria-label="加快语速"
+                  aria-label={uiText('加快语速')}
                   onClick={() => rate(0.05)}
                 >
                   <Plus />
@@ -884,7 +885,7 @@ export function VoicePanel({
               {voice.minutes >= 0 && (
                 <>
                   <label className="row">
-                    自动读下一{unit}
+                    {uiText('自动读下一')}{unit}
                     <input
                       type="checkbox"
                       checked={prefs.continuous}
@@ -895,7 +896,7 @@ export function VoicePanel({
               )}
               {!paged && (
                 <label className="row">
-                  跟随朗读滚动
+                  {uiText('跟随朗读滚动')}
                   <input
                     type="checkbox"
                     checked={prefs.follow}

@@ -1,0 +1,250 @@
+/* On phones the entry is a standard personal-row. The desktop entry lives
+   in the grouped appearance sheet, alongside the other preference rows. */
+.sheet .language-row:not(.personal-row) {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 50px;
+  margin-block: 12px;
+  padding: 9px 16px;
+  border-radius: var(--curve-list);
+  corner-shape: var(--curve);
+  background: var(--cell);
+  font: 400 16px/1.4 var(--ui);
+  text-align: start;
+}
+.sheet .language-row > span {
+  flex: 1;
+  min-width: 0;
+}
+.sheet .language-row > svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.75;
+}
+.sheet .language-row > svg:last-child {
+  width: 16px;
+  height: 16px;
+  color: var(--ink-sub);
+}
+.sheet .language-row > small {
+  max-width: 48%;
+  font-size: 15px;
+  color: var(--ink-sub);
+  text-align: end;
+}
+.language-row > :is(span, small) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* The drawer owns scrolling, safe areas, the Done action and the grabber.
+   Keep the list flat, with one checkmark and no change of width on selection. */
+.sheet[data-kind='language'] .language-options > button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: clamp(46px, 6.3dvh, 54px);
+  padding: 10px 4px;
+  color: var(--fg);
+  font: 400 17px/1.35 var(--ui);
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  -webkit-tap-highlight-color: transparent;
+}
+.language-options > button + button {
+  border-top: var(--rule) solid var(--hair);
+}
+.language-options > button > svg {
+  color: var(--action, var(--accent));
+}
+.language-options > button > span:has(small) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.language-options small {
+  font: 400 14px/1.4 var(--ui);
+  color: var(--ink-sub);
+}
+.sheet[data-kind='language'] .sheet-body .hint {
+  margin: 14px 4px 0;
+  padding: 0;
+  color: var(--ink-sub);
+  font: 400 14px/1.5 var(--ui);
+}
+.sheet[data-kind='language'] .sheet-body .hint[role='alert'] {
+  color: var(--destructive);
+}
+@media (hover: hover) {
+  .sheet .language-row:not(.personal-row):hover,
+  .sheet .language-options > button:hover {
+    color: var(--action, var(--accent));
+  }
+}
+.language-options > button:active,
+.language-row:active {
+  opacity: 0.6;
+}
+
+/* Scope localized sizing to navigation and commands. Never alter type or
+   line breaking inside a book, cover, note preview or editor. */
+:root[data-locale]:not([data-locale^='zh']) .app .library-bar .tabs .small-tab,
+:root[data-locale]:not([data-locale^='zh']) .app .section-line .opt > span,
+:root[data-locale]:not([data-locale^='zh']) .reading-bars .rbar-sub > :last-child {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root[data-locale]:not([data-locale^='zh'])
+  .app
+  .container
+  :is(.continue, .feature-title, .home-library)
+  h2
+  > button {
+  max-width: 100%;
+  white-space: normal;
+  text-align: start;
+  text-wrap: balance;
+}
+:root[data-locale]:not([data-locale^='zh']) .personal-page :is(.personal-heading, .personal-row) {
+  row-gap: 0;
+  overflow-wrap: anywhere;
+}
+:root[data-locale]:not([data-locale^='zh']) .personal-heading {
+  flex-wrap: wrap;
+  column-gap: 12px;
+}
+:root[data-locale]:not([data-locale^='zh']) .personal-row > svg {
+  flex: none;
+}
+:root[data-locale]:not([data-locale^='zh']) .personal-page .personal-actions button {
+  justify-content: flex-start;
+  min-width: 0;
+  padding-inline: 3px;
+  text-wrap: balance;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+:root[data-locale]:not([data-locale^='zh']) .reader .reading-bars :is(.rbar-links, .rbar-actions) button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  text-wrap: balance;
+}
+
+/* A translated category can be wider than one sixth of the sheet. Keep the
+   sticky strip and its native selection indicator, but let it scroll on its
+   own without moving the preview or the settings below. */
+:root[data-locale]:not([data-locale^='zh']) dialog.sheet[data-kind='settings'] .sheet-body .section-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  min-width: 0;
+  max-width: 100%;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: var(--language-scrollbar, thin);
+  scrollbar-color: var(--hair) transparent;
+}
+:root[data-locale]:not([data-locale^='zh'])
+  dialog.sheet[data-kind='settings']
+  .sheet-body
+  .section-tabs
+  > button {
+  flex: 1 0 auto;
+  min-width: max-content;
+  padding-inline: 12px;
+  white-space: nowrap;
+  scroll-snap-align: center;
+  outline-offset: -3px;
+}
+:root[data-system='android'] .sheet[data-kind='settings'] .section-tabs {
+  --language-scrollbar: none;
+}
+:root[data-system='android'] .sheet[data-kind='settings'] .section-tabs::-webkit-scrollbar {
+  display: none;
+}
+:root[data-locale]:not([data-locale^='zh']) .app .query-field input:placeholder-shown {
+  text-overflow: ellipsis;
+}
+:root[data-locale]:not([data-locale^='zh']) .app .query-field input::placeholder {
+  font-size: clamp(14px, 4vw, 15px);
+  text-overflow: ellipsis;
+}
+:root[data-locale]:not([data-locale^='zh'])
+  .app
+  .query-field
+  input:placeholder-shown::-webkit-search-cancel-button {
+  display: none;
+}
+@media (max-width: 560px) {
+  :root[data-locale]:not([data-locale^='zh']) .app .library-bar .page-title h1 {
+    font-size: clamp(26px, 7.4vw, 34px);
+  }
+  :root[data-locale]:not([data-locale^='zh']) .personal-page .personal-row:has(> small) {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr) 17px;
+    grid-template-areas: 'icon label arrow' 'icon detail arrow';
+    padding-block: 9px;
+  }
+  .personal-row > svg:first-child {
+    grid-area: icon;
+  }
+  .personal-row > span {
+    grid-area: label;
+  }
+  .personal-row > small {
+    grid-area: detail;
+  }
+  .personal-row > svg:last-child {
+    grid-area: arrow;
+  }
+  :root[data-locale]:not([data-locale^='zh']) .mk-list .mk-organisation .mk-filters {
+    grid-template-columns: repeat(4, minmax(44px, auto));
+  }
+  :root[data-locale]:not([data-locale^='zh']) .mk-list .mk-organisation .mk-filters button {
+    height: auto;
+    padding: 5px 2px;
+    font-size: clamp(13px, 3.65vw, 16px);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  :root[data-locale]:not([data-locale^='zh']) .reader .reading-bars .rbar-actions button {
+    flex: 1 1 auto;
+    font-size: clamp(11px, 2.85vw, 12px);
+    line-height: 1.2;
+  }
+  :root[data-locale]:not([data-locale^='zh']) .reader .reading-bars .rbar-links button {
+    flex: 1 1 auto;
+    font-size: 13px;
+    padding-inline: 3px;
+  }
+}
+@media (max-width: 420px) {
+  :root[data-locale]:not([data-locale^='zh']) .app .library-bar .tabs .small-tab {
+    font-size: clamp(10px, 2.85vw, 11px);
+  }
+  :root[data-locale]:not([data-locale^='zh']) .personal-page .personal-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-block: 6px;
+  }
+  :root[data-locale]:not([data-locale^='zh']) .personal-page .personal-actions button {
+    flex-direction: row;
+    padding: 8px 6px;
+    gap: 10px;
+    text-align: start;
+  }
+  :root[data-locale]:not([data-locale^='zh']) .personal-actions svg {
+    flex: none;
+  }
+}

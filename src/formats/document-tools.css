@@ -123,11 +123,8 @@
   font: 500 12px/1.25 var(--ui);
   padding: 4px 8px;
 }
-.comic-pages [data-comic-half='left']::after {
-  content: '左页';
-}
-.comic-pages [data-comic-half='right']::after {
-  content: '右页';
+.comic-pages [data-comic-half]::after {
+  content: attr(data-side-label);
 }
 :root[data-system='android'] .reader .flow.slides .comic-pages img {
   width: 100%;

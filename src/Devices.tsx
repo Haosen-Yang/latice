@@ -1,3 +1,4 @@
+import { uiText } from './i18n'
 import { android } from './android'
 import { nativeReader, saveFile } from './harmony/platform'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
@@ -117,8 +118,8 @@ export function Devices({
     return (
       <Suspense
         fallback={
-          <Drawer title="本机快照" close={close}>
-            <p className="hint">正在打开快照…</p>
+          <Drawer title={uiText('本机快照')} close={close}>
+            <p className="hint">{uiText('正在打开快照…')}</p>
           </Drawer>
         }
       >
@@ -139,7 +140,7 @@ export function Devices({
     <Drawer
       kind="devices"
       back={back}
-      title={android ? '迁移与备份' : nativeReader ? '导入和备份笔记' : '手机、平板与笔记备份'}
+      title={android ? uiText('迁移与备份') : nativeReader ? uiText('导入和备份笔记') : uiText('手机、平板与笔记备份')}
       close={close}
     >
       <button
@@ -154,8 +155,8 @@ export function Devices({
       >
         <LibraryBig size={22} />
         <span>
-          <strong>迁移书库</strong>
-          <small>原文件、阅读进度、书签和笔记</small>
+          <strong>{uiText('迁移书库')}</strong>
+          <small>{uiText('原文件、阅读进度、书签和笔记')}</small>
         </span>
         <ChevronRight size={18} />
       </button>
@@ -163,13 +164,13 @@ export function Devices({
         <button className="enter-transfer" disabled={busy} onClick={() => protect(true)}>
           <History size={22} />
           <span>
-            <strong>本机快照</strong>
+            <strong>{uiText('本机快照')}</strong>
             <small>
               {snapshotError()
-                ? '最近一次保存未完成'
+                ? uiText('最近一次保存未完成')
                 : snapshotEnabled()
-                  ? '自动保存笔记、书签与进度'
-                  : '自动保存已关闭'}
+                  ? uiText('自动保存笔记、书签与进度')
+                  : uiText('自动保存已关闭')}
             </small>
           </span>
           <ChevronRight size={18} />
@@ -179,8 +180,8 @@ export function Devices({
         <button className="enter-transfer" disabled={busy} onClick={sync}>
           <Cloud size={22} />
           <span>
-            <strong>进度同步</strong>
-            <small>网盘续读、备份与恢复</small>
+            <strong>{uiText('进度同步')}</strong>
+            <small>{uiText('网盘续读、备份与恢复')}</small>
           </span>
           <ChevronRight size={18} />
         </button>
@@ -190,12 +191,12 @@ export function Devices({
           <section className="device-cluster">
             <div className="inline">
               <Smartphone size={18} />
-              <b>在其他设备打开</b>
+              <b>{uiText('在其他设备打开')}</b>
             </div>
             <p className="detail">
               {location.protocol === 'https:'
-                ? '用 Safari 打开同一地址，点「共享」再选「添加到主屏幕」。'
-                : '局域网访问时，电脑和手机须连同一 Wi-Fi，电脑需保持运行。'}
+                ? uiText('用 Safari 打开同一地址，点「共享」再选「添加到主屏幕」。')
+                : uiText('局域网访问时，电脑和手机须连同一 Wi-Fi，电脑需保持运行。')}
             </p>
             <div className="choices">
               {[
@@ -205,7 +206,7 @@ export function Devices({
                 ['?quick=marks', '笔记库'],
               ].map(([key, title]) => (
                 <button key={title} onClick={() => choose(key)} className={quick === key ? 'chosen' : ''}>
-                  {title}
+                  {uiText(title)}
                 </button>
               ))}
             </div>
@@ -213,7 +214,7 @@ export function Devices({
               <>
                 {urls.length > 1 && (
                   <label className="row">
-                    连接地址
+                    {uiText('连接地址')}
                     <select className="field" value={origin} onChange={(e) => pick(e.target.value)}>
                       {urls.map((u) => (
                         <option key={u} value={u}>
@@ -229,7 +230,7 @@ export function Devices({
                 <input
                   className="field"
                   readOnly
-                  aria-label="设备访问地址"
+                  aria-label={uiText('设备访问地址')}
                   value={url}
                   onClick={(e) => e.currentTarget.select()}
                 />
@@ -237,40 +238,40 @@ export function Devices({
             ) : (
               <p className="hint">
                 {localOnly
-                  ? '当前只允许本机访问。使用可信网络时，Windows 可从托盘菜单开启局域网，Mac 可按安装说明切换。'
-                  : '尚未获得电脑局域网地址，确认已连接 Wi-Fi 后再试。'}
+                  ? uiText('当前只允许本机访问。使用可信网络时，Windows 可从托盘菜单开启局域网，Mac 可按安装说明切换。')
+                  : uiText('尚未获得电脑局域网地址，确认已连接 Wi-Fi 后再试。')}
               </p>
             )}
             <p className="hint">
               {offline
-                ? '已启用离线缓存。'
+                ? uiText('已启用离线缓存。')
                 : window.isSecureContext
-                  ? '请联网等待离线缓存就绪。'
-                  : '此地址需要联网访问。'}
-              文件与笔记保存在各自设备，换设备前请先备份。
+                  ? uiText('请联网等待离线缓存就绪。')
+                  : uiText('此地址需要联网访问。')}
+              {uiText('文件与笔记保存在各自设备，换设备前请先备份。')}
             </p>
           </section>
         </>
       )}
       <section className="device-cluster">
         <h3>
-          {android ? '笔记与手写' : '迁移笔记与手写'} · {count} 条
+          {android ? uiText('笔记与手写') : uiText('迁移笔记与手写')} · {count} {uiText('条')}
         </h3>
-        <p className="detail">先导入原书，再导入笔记。相同内容自动跳过，冲突会另存副本。</p>
+        <p className="detail">{uiText('先导入原书，再导入笔记。相同内容自动跳过，冲突会另存副本。')}</p>
         <div className="inline">
           <button className="secondary" disabled={!count} onClick={download}>
             <Download size={16} />
-            导出备份
+            {uiText('导出备份')}
           </button>
           <button className="primary" disabled={busy} onClick={() => input.current?.click()}>
             <FileUp size={16} />
-            导入备份
+            {uiText('导入备份')}
           </button>
           <input
             type="file"
             ref={input}
             hidden
-            aria-label="选择笔记备份"
+            aria-label={uiText('选择笔记备份')}
             accept=".json,application/json"
             onChange={(e) => {
               const f = e.target.files?.[0]
@@ -282,24 +283,24 @@ export function Devices({
         {plan && (
           <>
             <p className="detail">
-              可新增 {plan.total} 条，跳过已有记录 {plan.duplicates} 条。
+              {uiText('可新增')} {plan.total} {uiText('条，跳过已有记录')} {plan.duplicates} {uiText('条。')}
             </p>
             {!!plan.missing.length && (
               <p className="hint">
-                未找到原书，暂时跳过《{plan.missing.join('》《')}》。导入原书后可再次导入备份。
+                {uiText('未找到原书，暂时跳过《')}{plan.missing.join('》《')}{uiText('》。导入原书后可再次导入备份。')}
               </p>
             )}
             {!!plan.copies.size && (
-              <p className="hint">其中 {plan.copies.size} 条与本机版本不同，将另存副本。</p>
+              <p className="hint">{uiText('其中')} {plan.copies.size} {uiText('条与本机版本不同，将另存副本。')}</p>
             )}
             {organizer && (
               <p className="hint">
-                合并 {organizer.folders} 个笔记本、{organizer.rules} 条智能规则。
+                {uiText('合并')} {organizer.folders} {uiText('个笔记本、')}{organizer.rules} {uiText('条智能规则。')}
               </p>
             )}
             {(!!plan.total || !!organizer) && (
               <button className="primary full" disabled={busy} onClick={restore}>
-                {plan.total ? '确认合入 ' + plan.total + ' 条' : '合并笔记本'}
+                {plan.total ? uiText('确认合入 ') + plan.total + uiText(' 条') : uiText('合并笔记本')}
               </button>
             )}
           </>
@@ -311,11 +312,11 @@ export function Devices({
         )}
         {error && (
           <p role="alert" className="error">
-            {error}
+            {uiText(error)}
           </p>
         )}
         <p className="hint">
-          备份文件为明文，含摘录、文字与可编辑的笔迹。原书、草稿、配对码和 API 密钥不在其中。
+          {uiText('备份文件为明文，含摘录、文字与可编辑的笔迹。原书、草稿、配对码和 API 密钥不在其中。')}
         </p>
       </section>
     </Drawer>

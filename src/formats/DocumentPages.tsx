@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { createPortal } from 'react-dom'
 import { useLayoutEffect, useRef, useState } from 'react'
 import {
@@ -51,6 +52,7 @@ function ComicLeaf({
             width: base.width * (side === 'right' ? 1 - fold + 0.018 : fold + 0.018),
           }
         : base
+      box.dataset.sideLabel = uiText(side === 'right' ? '右页' : '左页')
       if (split) box.dataset.comicHalf = side
       else delete box.dataset.comicHalf
       box.style.aspectRatio = String((img.naturalWidth * crop.width) / (img.naturalHeight * crop.height))
@@ -194,7 +196,7 @@ export default function DocumentPages({
             onPointerUp={(e) => e.stopPropagation()}
             onKeyDown={(e) => e.stopPropagation()}
           >
-            <Drawer title={comic ? '漫画版式' : '幻灯片版式'} short done kind="document-format" close={close}>
+            <Drawer title={comic ? uiText('漫画版式') : uiText('幻灯片版式')} short done kind="document-format" close={close}>
               <div className="document-tools">
                 {modes.map(([mode, name, hint, Icon]) => (
                   <button
@@ -206,14 +208,14 @@ export default function DocumentPages({
                     <Icon />
                     <span>
                       {name}
-                      <small>{hint}</small>
+                      <small>{uiText(hint)}</small>
                     </span>
                     {options.mode === mode && <Check />}
                   </button>
                 ))}
                 {comic && (options.mode === 'pair' || split) && (
                   <label className="row">
-                    右页在前
+                    {uiText('右页在前')}
                     <input
                       type="checkbox"
                       checked={options.rtl}
@@ -223,7 +225,7 @@ export default function DocumentPages({
                 )}
                 {comic && (
                   <label className="row">
-                    智能裁边
+                    {uiText('智能裁边')}
                     <input
                       type="checkbox"
                       checked={options.trim > 0}
@@ -233,9 +235,9 @@ export default function DocumentPages({
                 )}
                 {comic && !!options.trim && (
                   <label className="scale-control">
-                    裁边幅度
+                    {uiText('裁边幅度')}
                     <input
-                      aria-label="裁边幅度"
+                      aria-label={uiText('裁边幅度')}
                       type="range"
                       min={5}
                       max={100}
@@ -251,21 +253,21 @@ export default function DocumentPages({
                   <details className="speaker-notes" key={page}>
                     <summary>
                       <StickyNote size={19} />
-                      <span>本页演讲者备注</span>
+                      <span>{uiText('本页演讲者备注')}</span>
                       <ChevronDown size={16} />
                     </summary>
                     <p>{chapter.speakerNotes}</p>
-                    <small>仅在此查看，不加入正文、搜索与阅读助手。</small>
+                    <small>{uiText('仅在此查看，不加入正文、搜索与阅读助手。')}</small>
                   </details>
                 )}
-                {options.mode === 'pair' && !wide && <small>可用宽度不足，暂时按单页显示。</small>}
+                {options.mode === 'pair' && !wide && <small>{uiText('可用宽度不足，暂时按单页显示。')}</small>}
                 {!comic && options.mode === 'slide' && !slide && (
-                  <small>本页正在使用文字阅读，以便完整显示内容。</small>
+                  <small>{uiText('本页正在使用文字阅读，以便完整显示内容。')}</small>
                 )}
                 {comic && (
                   <small>
-                    {split ? '分读时点两侧或使用翻页键切换半页。' : ''}
-                    版式按文件记住。点中央工具栏的「原图」可以放大查看当前页。
+                    {split ? uiText('分读时点两侧或使用翻页键切换半页。') : ''}
+                    {uiText('版式按文件记住。点中央工具栏的「原图」可以放大查看当前页。')}
                   </small>
                 )}
               </div>

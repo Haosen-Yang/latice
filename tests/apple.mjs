@@ -18,6 +18,7 @@ const button = (t) => page.getByRole('button', { name: t, exact: true })
 async function device(profile, width, height) {
   const context = await browser.newContext({
     ...devices[profile],
+    locale: 'zh-CN',
     deviceScaleFactor: 1,
     viewport: { width, height },
     colorScheme: 'light',

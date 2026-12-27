@@ -1,9 +1,11 @@
+import { uiText } from './i18n'
 import { useLayoutEffect, useState } from 'react'
 import { android } from './android'
 import { Cover } from './BookCover'
 import { Check, CheckCircle2, ChevronDown, Circle, PlayCircle } from 'lucide-react'
 import { previewLaunch } from './launch'
 import { Drawer } from './Panels'
+import { LanguageRow } from './i18n/LanguageRow'
 import type { Book } from './library'
 import './design.css'
 import { WallpaperPicker, clearWallpaper } from './Wallpaper'
@@ -20,16 +22,16 @@ function FacePicker({ value, select }: { value: string; select: (face: string) =
   return (
     <details className="ui-type">
       <summary>
-        界面字体<span>{faces.find(([id]) => id === value)?.[1]}</span>
+        {uiText('界面字体')}<span>{uiText(faces.find(([id]) => id === value)?.[1] || '')}</span>
         <ChevronDown size={17} />
       </summary>
-      <div role="group" aria-label="界面字体">
+      <div role="group" aria-label={uiText('界面字体')}>
         {faces.map(([id, name, family]) => (
-          <button key={id} aria-label={name} aria-pressed={id === value} onClick={() => select(id)}>
+          <button key={id} aria-label={uiText(name)} aria-pressed={id === value} onClick={() => select(id)}>
             <span style={{ fontFamily: family }} aria-hidden="true">
-              书架 Aa
+              {uiText('书架 Aa')}
             </span>
-            <span>{name}</span>
+            <span>{uiText(name)}</span>
             {id === value && <Check size={19} />}
           </button>
         ))}
@@ -104,10 +106,11 @@ export function Appearance({
     target.scrollIntoView({ block: 'start' })
   }, [section])
   return (
-    <Drawer kind="appearance" title={android ? '外观与主题' : '外观主题'} back={back} close={close} done>
+    <Drawer kind="appearance" title={android ? uiText('外观与主题') : uiText('外观主题')} back={back} close={close} done>
+      {!android && <LanguageRow />}
       {android ? (
         <>
-          <div className="look-samples" aria-label="书架外观" role="group">
+          <div className="look-samples" aria-label={uiText('书架外观')} role="group">
             {(
               [
                 ['浅色', false],
@@ -133,21 +136,21 @@ export function Appearance({
                     </span>
                     <i />
                   </span>
-                  <span>{name}</span>
+                  <span>{uiText(name)}</span>
                   {selected ? <CheckCircle2 /> : <Circle />}
                 </button>
               )
             })}
           </div>
           <div className="look-hue">
-            <h3>主题色</h3>
-            <span>{designs.find(([id]) => id === d.style)?.[1]}</span>
+            <h3>{uiText('主题色')}</h3>
+            <span>{uiText(designs.find(([id]) => id === d.style)?.[1] || '')}</span>
           </div>
-          <div className="look-colors" role="group" aria-label="主题色">
+          <div className="look-colors" role="group" aria-label={uiText('主题色')}>
             {designs.map(([id, title]) => (
               <button
                 key={id}
-                aria-label={title}
+                aria-label={uiText(title)}
                 aria-pressed={d.style === id}
                 onClick={() => patch({ style: id })}
               >
@@ -158,7 +161,7 @@ export function Appearance({
         </>
       ) : (
         <>
-          <div className="choices" role="group" aria-label="书架外观">
+          <div className="choices" role="group" aria-label={uiText('书架外观')}>
             {(
               [
                 ['跟随系统', null],
@@ -174,12 +177,12 @@ export function Appearance({
                   aria-pressed={selected}
                   onClick={() => night(value)}
                 >
-                  {name}
+                  {uiText(name)}
                 </button>
               )
             })}
           </div>
-          <h3>主题色</h3>
+          <h3>{uiText('主题色')}</h3>
           <div className="theme-grid">
             {designs.map(([id, title, accent, paper, tone]) => (
               <button key={id} aria-pressed={d.style === id} onClick={() => patch({ style: id })}>
@@ -191,7 +194,7 @@ export function Appearance({
                   <i />
                 </span>
                 <span>
-                  {title}
+                  {uiText(title)}
                   {d.style === id && <Check size={16} />}
                 </span>
               </button>
@@ -204,29 +207,29 @@ export function Appearance({
         <FacePicker value={d.uiFont} select={(uiFont) => patch({ uiFont })} />
       ) : (
         <label className="ui-face row">
-          界面字体
-          <select aria-label="界面字体" value={d.uiFont} onChange={(e) => patch({ uiFont: e.target.value })}>
-            <option value="system">自动</option>
-            <option value="native">系统默认</option>
-            <option value="sans">思源黑体 · Inter</option>
-            <option value="serif">思源宋体</option>
-            <option value="kai">霞鹜文楷</option>
+          {uiText('界面字体')}
+          <select aria-label={uiText('界面字体')} value={d.uiFont} onChange={(e) => patch({ uiFont: e.target.value })}>
+            <option value="system">{uiText('自动')}</option>
+            <option value="native">{uiText('系统默认')}</option>
+            <option value="sans">{uiText('思源黑体 · Inter')}</option>
+            <option value="serif">{uiText('思源宋体')}</option>
+            <option value="kai">{uiText('霞鹜文楷')}</option>
           </select>
         </label>
       )}
       <p className="hint">
         {android
-          ? '用于书架、工具栏和笔记。正文可单独设置。'
-          : '书架、工具栏和笔记使用此字体。正文字体可在阅读设置中单独更改。'}
+          ? uiText('用于书架、工具栏和笔记。正文可单独设置。')
+          : uiText('书架、工具栏和笔记使用此字体。正文字体可在阅读设置中单独更改。')}
       </p>
       {android && reading && (
         <div className="look-reading">
           <button onClick={() => reading('背景')}>
-            阅读背景
+            {uiText('阅读背景')}
             <ChevronDown />
           </button>
           <button onClick={() => reading('文字')}>
-            正文字体
+            {uiText('正文字体')}
             <ChevronDown />
           </button>
         </div>
@@ -234,13 +237,13 @@ export function Appearance({
       {!android && (
         <>
           <div className="launch-setting">
-            <h3>启动动画</h3>
+            <h3>{uiText('启动动画')}</h3>
             <button type="button" onClick={previewLaunch}>
               <PlayCircle />
-              预览动画
+              {uiText('预览动画')}
             </button>
           </div>
-          <div className="choices" role="group" aria-label="启动动画">
+          <div className="choices" role="group" aria-label={uiText('启动动画')}>
             {(
               [
                 ['system', '跟随系统'],
@@ -254,14 +257,14 @@ export function Appearance({
                 className={d.launch === value ? 'chosen' : ''}
                 onClick={() => patch({ launch: value })}
               >
-                {label}
+                {uiText(label)}
               </button>
             ))}
           </div>
           {d.launch !== 'off' && (
             <div className="pref-list">
               <label className="row">
-                返回前台时重播
+                {uiText('返回前台时重播')}
                 <input
                   type="checkbox"
                   checked={d.reopen}
@@ -272,13 +275,13 @@ export function Appearance({
           )}
           {d.launch !== 'off' && (
             <p className="hint">
-              {d.launch === 'system' && '系统开启减少动态效果时跳过启动动画。'}
-              {d.reopen && '离开书架 15 秒后返回会重播，阅读和记笔记时跳过。'}
+              {d.launch === 'system' && uiText('系统开启减少动态效果时跳过启动动画。')}
+              {d.reopen && uiText('离开书架 15 秒后返回会重播，阅读和记笔记时跳过。')}
             </p>
           )}
         </>
       )}
-      <h3 className="shelf-look">试读书封面</h3>
+      <h3 className="shelf-look">{uiText('试读书封面')}</h3>
       {android && books.some((b) => b.example !== undefined) && (
         <div className="look-editions" data-spacing={d.density}>
           {books
@@ -305,11 +308,11 @@ export function Appearance({
             className={d.covers === key ? 'chosen' : ''}
             onClick={() => patch({ covers: key })}
           >
-            {text}
+            {uiText(text)}
           </button>
         ))}
       </div>
-      <h3>书架密度</h3>
+      <h3>{uiText('书架密度')}</h3>
       <div className="choices">
         {[
           ['loose', '宽松'],
@@ -321,13 +324,13 @@ export function Appearance({
             className={d.density === key ? 'chosen' : ''}
             onClick={() => patch({ density: key })}
           >
-            {text}
+            {uiText(text)}
           </button>
         ))}
       </div>
       <div className="pref-list">
         <label className="row">
-          显示书库精选
+          {uiText('显示书库精选')}
           <input
             type="checkbox"
             checked={d.showcase}
@@ -335,23 +338,23 @@ export function Appearance({
           />
         </label>
         <label className="row">
-          显示继续阅读
+          {uiText('显示继续阅读')}
           <input type="checkbox" checked={d.hero} onChange={(e) => patch({ hero: e.target.checked })} />
         </label>
         <label className="row">
-          显示作者与文件格式
+          {uiText('显示作者与文件格式')}
           <input type="checkbox" checked={d.label} onChange={(e) => patch({ label: e.target.checked })} />
         </label>
       </div>
-      <p className="hint">书架风格与正文配色可分别设置。导入的书籍会保留原封面。</p>
+      <p className="hint">{uiText('书架风格与正文配色可分别设置。导入的书籍会保留原封面。')}</p>
       {reset && (
         <p className="hint">
-          {android ? '将恢复默认主题、字体和书架布局。' : '将恢复默认主题、字体、书架和启动动画。'}
-          {d.wallpaper ? '所选背景也会移除，原图仍保留在相册中。' : ''}
+          {android ? uiText('将恢复默认主题、字体和书架布局。') : uiText('将恢复默认主题、字体、书架和启动动画。')}
+          {d.wallpaper ? uiText('所选背景也会移除，原图仍保留在相册中。') : ''}
         </p>
       )}
       <div className={android ? 'look-reset' : 'row'}>
-        {reset && <button onClick={() => confirmReset(false)}>取消</button>}
+        {reset && <button onClick={() => confirmReset(false)}>{uiText('取消')}</button>}
         <button
           className={reset ? 'warn' : 'text-btn'}
           onClick={async () => {
@@ -373,7 +376,7 @@ export function Appearance({
             night(null)
           }}
         >
-          {reset ? '确认恢复' : '恢复默认外观'}
+          {reset ? uiText('确认恢复') : uiText('恢复默认外观')}
         </button>
         {resetError && <p role="alert">{resetError}</p>}
       </div>

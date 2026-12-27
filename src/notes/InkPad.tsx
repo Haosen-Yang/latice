@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { PenTip } from './PenTip'
 import { JournalPicture } from './JournalPicture'
 import { android } from '../android'
@@ -31,7 +32,7 @@ export function Thumbnail({ ink, sheets }: { ink: Stroke[]; sheets?: InkSheet[] 
   const sheet = sheets?.[page]
   const h = sheetHeight(sheetAt(ink, page), sheet)
   useLayoutEffect(() => render(ref.current!, sheetAt(ink, page), true, h, sheet), [ink, page, h, sheet])
-  const image = <canvas aria-label="手写预览" className="ink-thumb" width={600} height={h * 0.6} ref={ref} />
+  const image = <canvas aria-label={uiText('手写预览')} className="ink-thumb" width={600} height={h * 0.6} ref={ref} />
   if (android)
     return (
       <JournalPicture sheets={sheets} ink={ink} image={image} page={page} count={count} browse={browse} />
@@ -48,7 +49,7 @@ export function Thumbnail({ ink, sheets }: { ink: Stroke[]; sheets?: InkSheet[] 
           browse((page + 1) % count)
         }}
       >
-        第 {page + 1} / {count} 页 · 轻点切换
+        {uiText('第')} {page + 1} / {count} {uiText('页 · 轻点切换')}
       </button>
     </div>
   )
@@ -157,8 +158,8 @@ function BrowserInk({ ink, change }: { ink: Stroke[]; change: (data: Stroke[]) =
         step(undoStroke)
       }}
     >
-      <div className="pen-tools" role="group" aria-label="手写工具">
-        <div className="pen-kinds" role="group" aria-label="笔刷和橡皮">
+      <div className="pen-tools" role="group" aria-label={uiText('手写工具')}>
+        <div className="pen-kinds" role="group" aria-label={uiText('笔刷和橡皮')}>
           {tools.map(([v, name]) => (
             <button
               type="button"
@@ -172,13 +173,13 @@ function BrowserInk({ ink, change }: { ink: Stroke[]; change: (data: Stroke[]) =
             </button>
           ))}
         </div>
-        <div className="pen-colors" role="group" aria-label="笔色">
+        <div className="pen-colors" role="group" aria-label={uiText('笔色')}>
           {colors.map(([name, value]) => (
             <button
               type="button"
               key={value}
-              title={'笔色 · ' + name}
-              aria-label={'笔色 · ' + name}
+              title={uiText('笔色 · ') + name}
+              aria-label={uiText('笔色 · ') + name}
               style={{ color: value }}
               aria-pressed={mode !== 'erase' && color === value}
               onClick={() => {
@@ -190,15 +191,15 @@ function BrowserInk({ ink, change }: { ink: Stroke[]; change: (data: Stroke[]) =
             </button>
           ))}
         </div>
-        <label className="pen-width" title={mode === 'erase' ? '整笔橡皮' : '笔画粗细 · ' + size}>
-          <span aria-hidden="true">{mode === 'erase' ? '整笔擦除' : '粗细'}</span>
+        <label className="pen-width" title={mode === 'erase' ? uiText('整笔橡皮') : uiText('笔画粗细 · ') + size}>
+          <span aria-hidden="true">{mode === 'erase' ? uiText('整笔擦除') : uiText('粗细')}</span>
           <input
             type="range"
             min="1"
             max="12"
             value={size}
             style={{ '--brush-fill': ((size - 1) * 100) / 11 + '%' } as CSSProperties}
-            aria-label="笔画粗细"
+            aria-label={uiText('笔画粗细')}
             disabled={mode === 'erase'}
             onChange={(e) => setBrushes({ ...brushes, [brush]: { color, size: +e.target.value } })}
           />
@@ -209,7 +210,7 @@ function BrowserInk({ ink, change }: { ink: Stroke[]; change: (data: Stroke[]) =
         <div className="pen-history">
           <button
             type="button"
-            title="撤销笔画"
+            title={uiText('撤销笔画')}
             aria-keyshortcuts="Control+z Meta+z"
             disabled={!undo.current.length}
             onClick={() => step(true)}
@@ -218,7 +219,7 @@ function BrowserInk({ ink, change }: { ink: Stroke[]; change: (data: Stroke[]) =
           </button>
           <button
             type="button"
-            title="重做笔画"
+            title={uiText('重做笔画')}
             aria-keyshortcuts="Control+y Control+Shift+z Meta+Shift+z"
             disabled={!redo.current.length}
             onClick={() => step(false)}
@@ -230,7 +231,7 @@ function BrowserInk({ ink, change }: { ink: Stroke[]; change: (data: Stroke[]) =
       <canvas
         ref={ref}
         className="ink-canvas"
-        aria-label="手写板"
+        aria-label={uiText('手写板')}
         tabIndex={0}
         width={2000}
         height={1200}
@@ -264,7 +265,7 @@ function BrowserInk({ ink, change }: { ink: Stroke[]; change: (data: Stroke[]) =
         onLostPointerCapture={finish}
       />
       <div className="ink-meta">
-        <label className="inline" title="如果手写笔被浏览器识别为触摸，请关闭">
+        <label className="inline" title={uiText('如果手写笔被浏览器识别为触摸，请关闭')}>
           <input
             type="checkbox"
             checked={penOnly}
@@ -273,7 +274,7 @@ function BrowserInk({ ink, change }: { ink: Stroke[]; change: (data: Stroke[]) =
               localStorage.setItem('moyu-pen-only', e.target.checked ? '1' : '0')
             }}
           />
-          忽略手指触摸
+          {uiText('忽略手指触摸')}
         </label>
         <button
           type="button"
@@ -287,7 +288,7 @@ function BrowserInk({ ink, change }: { ink: Stroke[]; change: (data: Stroke[]) =
           }}
         >
           <Download size={17} />
-          导出图片
+          {uiText('导出图片')}
         </button>
       </div>
     </div>

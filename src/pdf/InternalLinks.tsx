@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { useRef, useEffect, useState } from 'react'
 import type { PDFDocumentProxy } from 'pdfjs-dist/legacy/build/pdf.mjs'
 import type { PdfBook } from './index'
@@ -81,7 +82,7 @@ export function InternalLinks({
           type="button"
           key={i}
           className="pdf-doc-link"
-          aria-label={'文内链接 ' + (i + 1)}
+          aria-label={uiText('文内链接 ') + (i + 1)}
           style={{
             left: hit.left * 100 + '%',
             top: hit.top * 100 + '%',
@@ -93,7 +94,7 @@ export function InternalLinks({
             const to = await destination(book.document, hit.dest).catch(() => undefined)
             if (!mounted.current) return
             if (to !== undefined) jump(to)
-            else notify?.('这条链接的目标页不可用。')
+            else notify?.(uiText('这条链接的目标页不可用。'))
           }}
         />
       ))}

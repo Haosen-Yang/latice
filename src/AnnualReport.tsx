@@ -1,3 +1,4 @@
+import { uiText, interfaceLocale } from './i18n'
 import { useState, useMemo } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { Day } from './reading-time'
@@ -31,8 +32,8 @@ function Goal({ year, done, editable }: { year: number; done: number; editable: 
     <div className="annual-target">
       <div className="annual-heading">
         <strong>
-          读完 {done}
-          {!!goal && <small> / {goal}</small>} 本
+          {uiText('读完')} {done}
+          {!!goal && <small> / {goal}</small>} {uiText('本')}
         </strong>
         {editable && (
           <button
@@ -42,7 +43,7 @@ function Goal({ year, done, editable }: { year: number; done: number; editable: 
               edit(value === undefined ? (goal ? String(goal) : '') : undefined)
             }}
           >
-            {value !== undefined ? '取消' : goal ? '调整目标' : '设置年度目标'}
+            {value !== undefined ? uiText('取消') : goal ? uiText('调整目标') : uiText('设置年度目标')}
           </button>
         )}
       </div>
@@ -51,7 +52,7 @@ function Goal({ year, done, editable }: { year: number; done: number; editable: 
           <div
             className="annual-track"
             role="progressbar"
-            aria-label="年度目标"
+            aria-label={uiText('年度目标')}
             aria-valuenow={Math.min(goal, done)}
             aria-valuemin={0}
             aria-valuemax={goal}
@@ -60,7 +61,7 @@ function Goal({ year, done, editable }: { year: number; done: number; editable: 
           </div>
           {done >= goal && (
             <p className="annual-achieved">
-              已达成年度目标{done > goal ? '，多读了 ' + (done - goal) + ' 本' : ''}
+              {uiText('已达成年度目标')}{done > goal ? uiText('，多读了 ') + (done - goal) + uiText(' 本') : ''}
             </p>
           )}
         </>
@@ -74,24 +75,24 @@ function Goal({ year, done, editable }: { year: number; done: number; editable: 
         >
           <input
             type="text"
-            aria-label="年度读完本数"
+            aria-label={uiText('年度读完本数')}
             maxLength={4}
             inputMode="numeric"
-            placeholder="计划读完几本？"
+            placeholder={uiText('计划读完几本？')}
             value={value}
             onChange={(e) => edit(e.target.value.normalize('NFKC').replace(/[^0-9]/g, ''))}
           />
           <button type="submit" disabled={!annualGoal(value)}>
-            保存
+            {uiText('保存')}
           </button>
           {!!goal && (
             <button type="button" onClick={() => save(0)}>
-              不设目标
+              {uiText('不设目标')}
             </button>
           )}
         </form>
       )}
-      {error && <p role="alert">无法保存目标，请检查本机空间。</p>}
+      {error && <p role="alert">{uiText('无法保存目标，请检查本机空间。')}</p>}
     </div>
   )
 }
@@ -119,7 +120,7 @@ export default function AnnualReport({
     <div className="annual">
       <div className="time-week">
         <button
-          aria-label="上一年"
+          aria-label={uiText('上一年')}
           disabled={year <= 1900}
           onClick={() => {
             move(year - 1)
@@ -128,9 +129,9 @@ export default function AnnualReport({
         >
           <ChevronLeft />
         </button>
-        <strong>{year} 年</strong>
+        <strong>{year} {uiText('年')}</strong>
         <button
-          aria-label="下一年"
+          aria-label={uiText('下一年')}
           disabled={year >= today}
           onClick={() => {
             move(year + 1)
@@ -141,25 +142,25 @@ export default function AnnualReport({
         </button>
       </div>
       <Goal key={year} year={year} done={finished.length} editable={year === today} />
-      <p className="annual-caption">按当前书库里的读完日期统计。</p>
+      <p className="annual-caption">{uiText('按当前书库里的读完日期统计。')}</p>
       {!!finished.length && (
         <details>
           <summary>
-            已读书单 · {finished.length} 本<ChevronRight size={16} />
+            {uiText('已读书单 ·')} {finished.length} {uiText('本')}<ChevronRight size={16} />
           </summary>
           {finished.slice(0, limit).map((book) => (
             <button className="time-title" key={book.id} onClick={() => open(book)}>
               <Cover book={book} />
               <span className="cut">{book.title}</span>
               <span>
-                {new Date(book.finishedAt!).toLocaleDateString('zh-CN', { month: 'numeric', day: 'numeric' })}
+                {new Date(book.finishedAt!).toLocaleDateString(interfaceLocale(), { month: 'numeric', day: 'numeric' })}
               </span>
               <ChevronRight size={15} />
             </button>
           ))}
           {limit < finished.length && (
             <button className="annual-more" onClick={() => more(limit + 20)}>
-              查看更多
+              {uiText('查看更多')}
             </button>
           )}
         </details>
@@ -168,7 +169,7 @@ export default function AnnualReport({
         <strong>{format(total)}</strong>
       </div>
       <p className="annual-caption">
-        本机共阅读 {days} 天 · 打开 {read} 本书
+        {uiText('本机共阅读')} {days} {uiText('天 · 打开')} {read} {uiText('本书')}
       </p>
       <div className="annual-chart">
         {months.map(({ days, time }, i) => {
@@ -178,10 +179,10 @@ export default function AnnualReport({
             <button
               key={i}
               type="button"
-              aria-label={i + 1 + ' 月，阅读 ' + days + ' 天，' + format(time)}
+              aria-label={i + 1 + uiText(' 月，阅读 ') + days + uiText(' 天，') + format(time)}
               onClick={() => month(ahead)}
             >
-              <span>{i + 1} 月</span>
+              <span>{i + 1} {uiText('月')}</span>
               <span className="annual-track">
                 <span style={{ width: (100 * time) / max + '%' }} />
               </span>

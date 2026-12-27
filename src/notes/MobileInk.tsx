@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { controlTaps } from '../control-taps'
 import { Drawer } from '../Drawer'
 import { InkIndex, EraserPass } from './ink-index'
@@ -1083,8 +1084,9 @@ export function MobileInk({
     <button
       key={name}
       type="button"
-      title={name}
-      aria-label={name}
+      data-ui-title={name}
+      title={uiText(name)}
+      aria-label={uiText(name)}
       aria-pressed={pressed}
       disabled={disabled}
       onClick={click}
@@ -1166,7 +1168,7 @@ export function MobileInk({
   const tools = (
     <div className="mi-toolset" data-folded={full && folded}>
       {full && folded && (
-        <button type="button" aria-label="展开工具栏" className="mi-unfold" onClick={() => fold(false)}>
+        <button type="button" aria-label={uiText('展开工具栏')} className="mi-unfold" onClick={() => fold(false)}>
           <PenLine />
         </button>
       )}
@@ -1264,20 +1266,20 @@ export function MobileInk({
           {shapes.map(([id, label, Icon]) => (
             <button type="button" key={id} aria-pressed={tool === id} onClick={() => chooseTool(id)}>
               <Icon />
-              {label}
+              {uiText(label)}
             </button>
           ))}
           {icon(
             '文本框',
             <>
               <Type />
-              文字
+              {uiText('文字')}
             </>,
             () => panel(locked ? 'stack' : 'text'),
           )}
         </div>
       ) : more === 'rotation' ? (
-        <div className="mi-row mi-rotate-tip">拖动滑块微调，轻点箭头旋转 90°</div>
+        <div className="mi-row mi-rotate-tip">{uiText('拖动滑块微调，轻点箭头旋转 90°')}</div>
       ) : erasing ? (
         <div className="mi-row mi-eraser">
           <button
@@ -1288,7 +1290,7 @@ export function MobileInk({
               chooseTool('partial')
             }}
           >
-            局部擦
+            {uiText('局部擦')}
           </button>
           <button
             type="button"
@@ -1298,7 +1300,7 @@ export function MobileInk({
               chooseTool('erase')
             }}
           >
-            整笔擦
+            {uiText('整笔擦')}
           </button>
           <input
             type="range"
@@ -1309,7 +1311,7 @@ export function MobileInk({
             max={72}
             step={3}
             value={config.eraser}
-            aria-label="橡皮大小"
+            aria-label={uiText('橡皮大小')}
             onChange={(e) => adjust({ eraser: +e.target.value })}
           />
           <span>{config.eraser}</span>
@@ -1320,7 +1322,7 @@ export function MobileInk({
             <button
               type="button"
               key={c}
-              aria-label={'笔色 · ' + ['墨黑', '蓝色', '红色', '松绿', '琥珀'][i]}
+              aria-label={uiText('笔色 · ') + ['墨黑', '蓝色', '红色', '松绿', '琥珀'][i]}
               aria-pressed={c === color && !selectedActions}
               onClick={() => recolor(c)}
             >
@@ -1330,7 +1332,7 @@ export function MobileInk({
           <label className="mi-spectrum">
             <input
               type="color"
-              aria-label="自定义笔色"
+              aria-label={uiText('自定义笔色')}
               value={color}
               onChange={(e) => recolor(e.target.value)}
             />
@@ -1343,7 +1345,7 @@ export function MobileInk({
             min="1"
             max="12"
             value={penSize}
-            aria-label="笔画粗细"
+            aria-label={uiText('笔画粗细')}
             onChange={(e) => {
               const size = +e.target.value
               adjust(marker ? { highlightWidth: size } : { width: size })
@@ -1353,7 +1355,7 @@ export function MobileInk({
               }
             }}
           />
-          <span className="mi-sample" aria-label={'粗细 ' + penSize}>
+          <span className="mi-sample" aria-label={uiText('粗细 ') + penSize}>
             <i
               style={{
                 height: Math.max(2, penSize),
@@ -1371,7 +1373,7 @@ export function MobileInk({
           {icon('左转九十度', <RotateCcw />, () => setAngle(angle <= -90 ? angle + 270 : angle - 90))}
           <input
             type="range"
-            aria-label="旋转角度"
+            aria-label={uiText('旋转角度')}
             min={-180}
             max={180}
             value={angle}
@@ -1395,11 +1397,11 @@ export function MobileInk({
             ) : (
               <button
                 type="button"
-                aria-label="多选笔迹"
+                data-ui-label="多选笔迹" aria-label={uiText('多选笔迹')}
                 aria-pressed={adding}
                 onClick={() => extend(!adding)}
               >
-                <span aria-label={'已选 ' + selected.length + ' 项'}>{selected.length}</span>
+                <span aria-label={uiText('已选 ') + selected.length + uiText(' 项')}>{selected.length}</span>
               </button>
             )}
             {icon('缩小选区', <Minus />, () => scalePicked(0.85))}
@@ -1425,16 +1427,16 @@ export function MobileInk({
       )}
       {tool === 'lasso' && !selectedActions && more === '' && (
         <div className="mi-row mi-scope">
-          <button type="button" aria-label="圈选范围" onClick={() => panel('layers')}>
+          <button type="button" aria-label={uiText('圈选范围')} onClick={() => panel('layers')}>
             <Layers />
             {layerNames[layer]}
             <ChevronDown />
           </button>
-          <button type="button" aria-label="多选笔迹" aria-pressed={adding} onClick={() => extend(!adding)}>
-            {adding ? '多选中' : '多选'}
+          <button type="button" data-ui-label="多选笔迹" aria-label={uiText('多选笔迹')} aria-pressed={adding} onClick={() => extend(!adding)}>
+            {adding ? uiText('多选中') : uiText('多选')}
           </button>
           <button type="button" disabled={!inLayer(layer).length} onClick={() => select(inLayer(layer))}>
-            全选
+            {uiText('全选')}
           </button>
         </div>
       )}
@@ -1521,35 +1523,35 @@ export function MobileInk({
       )
     ) : more === 'across' ? (
       createPortal(
-        <Drawer title="选区操作" kind="ink-across" short close={() => options('')}>
+        <Drawer title={uiText('选区操作')} kind="ink-across" short close={() => options('')}>
           <div className="mi-transfer">
             {selected.length > 1 && !selected.every((s) => s.group && s.group === selected[0].group) && (
               <button type="button" onClick={() => groupPicked(groupKey())}>
                 <Group />
-                组合选中对象
+                {uiText('组合选中对象')}
               </button>
             )}
             {selected.some((s) => s.group) && (
               <button type="button" onClick={() => groupPicked()}>
                 <Ungroup />
-                取消组合
+                {uiText('取消组合')}
               </button>
             )}
             <label>
-              目标页面
+              {uiText('目标页面')}
               <select
-                aria-label="目标页面"
+                aria-label={uiText('目标页面')}
                 value={destination}
                 onChange={(e) => {
                   target(+e.target.value)
                   report('')
                 }}
               >
-                {count < maxSheets && <option value={count}>新建一页</option>}
+                {count < maxSheets && <option value={count}>{uiText('新建一页')}</option>}
                 {sheets.map((_, i) =>
                   i === page ? null : (
                     <option value={i} key={i}>
-                      第 {i + 1} 页
+                      {uiText('第')} {i + 1} {uiText('页')}
                     </option>
                   ),
                 )}
@@ -1558,20 +1560,20 @@ export function MobileInk({
             <div>
               <button type="button" onClick={() => across(true)}>
                 <Copy />
-                复制到该页
+                {uiText('复制到该页')}
               </button>
               <button type="button" onClick={() => across(false)}>
                 <ArrowRightLeft />
-                移动到该页
+                {uiText('移动到该页')}
               </button>
             </div>
-            {message && <p role="alert">{message}</p>}
+            {message && <p role="alert">{uiText(message)}</p>}
             <button type="button" onClick={exportArea}>
               <Download />
-              导出选中内容
+              {uiText('导出选中内容')}
             </button>
             {selected.length > 1 && (
-              <section className="mi-align" aria-label="对齐选区">
+              <section className="mi-align" aria-label={uiText('对齐选区')}>
                 {(['left', 'center', 'top', 'middle', 'across', 'down'] as const).map((mode, i) => (
                   <button
                     key={mode}
@@ -1586,16 +1588,16 @@ export function MobileInk({
             )}
             <button type="button" onClick={() => options('recognize')}>
               <ScanIcon />
-              识别选区文字
+              {uiText('识别选区文字')}
             </button>
             <div>
               <button type="button" onClick={() => stack(false)}>
                 <SendToBack />
-                置于底层
+                {uiText('置于底层')}
               </button>
               <button type="button" onClick={() => stack(true)}>
                 <BringToFront />
-                置于顶层
+                {uiText('置于顶层')}
               </button>
             </div>
           </div>
@@ -1703,15 +1705,15 @@ export function MobileInk({
     ) : more === 'settings' || more === 'clear' || more === 'remove' ? (
       createPortal(
         <div onKeyDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}>
-          <Drawer kind="ink-settings" title="手写设置" short close={() => options('')}>
+          <Drawer kind="ink-settings" title={uiText('手写设置')} short close={() => options('')}>
             <div className="mi-preferences">
               <label>
                 <span>
-                  仅用笔<small>手指可操作画布，不会留下笔迹。</small>
+                  {uiText('仅用笔')}<small>{uiText('手指可操作画布，不会留下笔迹。')}</small>
                 </span>
                 <input
                   type="checkbox"
-                  aria-label="仅用笔"
+                  aria-label={uiText('仅用笔')}
                   checked={penOnly}
                   onChange={(e) => {
                     restrict(e.target.checked)
@@ -1722,16 +1724,16 @@ export function MobileInk({
               </label>
               <label>
                 <span>
-                  无限画布
+                  {uiText('无限画布')}
                   <small>
                     {free
-                      ? '双指平移或缩放。关闭时将全部内容缩放到纸内，可以撤销。'
-                      : '把这一页向四面延展，适合画思维导图。'}
+                      ? uiText('双指平移或缩放。关闭时将全部内容缩放到纸内，可以撤销。')
+                      : uiText('把这一页向四面延展，适合画思维导图。')}
                   </small>
                 </span>
                 <input
                   type="checkbox"
-                  aria-label="无限画布"
+                  aria-label={uiText('无限画布')}
                   checked={free}
                   onChange={(e) => switchBoard(e.target.checked)}
                 />
@@ -1745,7 +1747,7 @@ export function MobileInk({
                   }}
                 >
                   <Expand />
-                  显示全部笔迹
+                  {uiText('显示全部笔迹')}
                   <ChevronRight />
                 </button>
               )}
@@ -1759,22 +1761,22 @@ export function MobileInk({
                   }}
                 >
                   <Hand />
-                  移动或缩放图片
+                  {uiText('移动或缩放图片')}
                   <ChevronRight />
                 </button>
               )}
               <label>
                 <span>
-                  连续长卷
+                  {uiText('连续长卷')}
                   <small>
                     {hasBoard
-                      ? '含无限画布时按单页显示。'
-                      : '全屏双指上下移动，写到末页底部自动续纸。每条笔记最多 ' + maxSheets + ' 页。'}
+                      ? uiText('含无限画布时按单页显示。')
+                      : uiText('全屏双指上下移动，写到末页底部自动续纸。每条笔记最多 ') + maxSheets + uiText(' 页。')}
                   </small>
                 </span>
                 <input
                   type="checkbox"
-                  aria-label="连续长卷"
+                  aria-label={uiText('连续长卷')}
                   checked={!hasBoard && config.roll}
                   disabled={hasBoard}
                   onChange={(e) => adjust({ roll: e.target.checked })}
@@ -1782,11 +1784,11 @@ export function MobileInk({
               </label>
               <label>
                 <span>
-                  压感<small>用力加粗，倾斜铅笔可侧锋涂抹。需笔和系统支持。</small>
+                  {uiText('压感')}<small>{uiText('用力加粗，倾斜铅笔可侧锋涂抹。需笔和系统支持。')}</small>
                 </span>
                 <input
                   type="checkbox"
-                  aria-label="压感"
+                  aria-label={uiText('压感')}
                   checked={config.pressure}
                   onChange={(e) => adjust({ pressure: e.target.checked })}
                 />
@@ -1794,11 +1796,11 @@ export function MobileInk({
               {config.pressure && (
                 <label className="mi-response">
                   <span>
-                    压感灵敏度<small>越高越容易写出粗线。</small>
+                    {uiText('压感灵敏度')}<small>{uiText('越高越容易写出粗线。')}</small>
                   </span>
                   <input
                     type="range"
-                    aria-label="压感灵敏度"
+                    aria-label={uiText('压感灵敏度')}
                     min={0}
                     max={100}
                     step={5}
@@ -1821,22 +1823,22 @@ export function MobileInk({
               )}
               <label>
                 <span>
-                  侧键擦除<small>按住触控笔侧键擦除，松开后继续书写。需设备支持。</small>
+                  {uiText('侧键擦除')}<small>{uiText('按住触控笔侧键擦除，松开后继续书写。需设备支持。')}</small>
                 </span>
                 <input
                   type="checkbox"
-                  aria-label="侧键擦除"
+                  aria-label={uiText('侧键擦除')}
                   checked={config.buttonErase}
                   onChange={(e) => adjust({ buttonErase: e.target.checked })}
                 />
               </label>
               <label className="mi-response">
                 <span>
-                  笔迹平滑<small>调高可减轻抖动。</small>
+                  {uiText('笔迹平滑')}<small>{uiText('调高可减轻抖动。')}</small>
                 </span>
                 <input
                   type="range"
-                  aria-label="笔迹平滑"
+                  aria-label={uiText('笔迹平滑')}
                   min={0}
                   max={100}
                   step={5}
@@ -1848,92 +1850,92 @@ export function MobileInk({
               </label>
               <label>
                 <span>
-                  双指轻点撤销<small>双指张合可缩放，拖动可平移。</small>
+                  {uiText('双指轻点撤销')}<small>{uiText('双指张合可缩放，拖动可平移。')}</small>
                 </span>
                 <input
                   type="checkbox"
-                  aria-label="双指轻点撤销"
+                  aria-label={uiText('双指轻点撤销')}
                   checked={config.undoTap}
                   onChange={(e) => adjust({ undoTap: e.target.checked })}
                 />
               </label>
               <label>
                 <span>
-                  停笔规整
-                  <small>画完停留片刻，自动修正直线、箭头、矩形和圆形。继续书写可还原。</small>
+                  {uiText('停笔规整')}
+                  <small>{uiText('画完停留片刻，自动修正直线、箭头、矩形和圆形。继续书写可还原。')}</small>
                 </span>
                 <input
                   type="checkbox"
-                  aria-label="停笔规整"
+                  aria-label={uiText('停笔规整')}
                   checked={config.straighten}
                   onChange={(e) => adjust({ straighten: e.target.checked })}
                 />
               </label>
               <label>
                 <span>
-                  笔尖预览
-                  <small>在支持悬停的设备上显示落笔位置。</small>
+                  {uiText('笔尖预览')}
+                  <small>{uiText('在支持悬停的设备上显示落笔位置。')}</small>
                 </span>
                 <input
                   type="checkbox"
-                  aria-label="笔尖预览"
+                  aria-label={uiText('笔尖预览')}
                   checked={config.hover}
                   onChange={(e) => adjust({ hover: e.target.checked })}
                 />
               </label>
               <button type="button" onClick={exportArea}>
                 <Download />
-                局部导出与透明背景
+                {uiText('局部导出与透明背景')}
                 <ChevronRight />
               </button>
               <button type="button" onClick={() => options('navigator')}>
                 <MapPinned />
-                {free ? '画布导航' : '本页对象'}
+                {free ? uiText('画布导航') : uiText('本页对象')}
               </button>
               <button type="button" onClick={() => options('inkSearch')}>
                 <ScanIcon />
-                手写检索
+                {uiText('手写检索')}
               </button>
               <button type="button" onClick={() => options('stack')}>
                 <Layers />
-                管理图层
+                {uiText('管理图层')}
                 <ChevronRight />
               </button>
               <button type="button" onClick={toggleRuler}>
                 <Ruler />
-                {guide ? '收起直尺' : '使用直尺'}
+                {guide ? uiText('收起直尺') : uiText('使用直尺')}
                 <ChevronRight />
               </button>
               <button type="button" disabled={locked} onClick={() => panel('text')}>
                 <Type />
-                添加文本框
+                {uiText('添加文本框')}
                 <ChevronRight />
               </button>
               <button type="button" onClick={() => options('gallery')}>
                 <Grid2x2 />
-                页面与 PDF
+                {uiText('页面与 PDF')}
                 <ChevronRight />
               </button>
               {more === 'settings' ? (
                 <>
                   <button type="button" disabled={!current.length || locked} onClick={() => options('clear')}>
                     <Eraser />
-                    {multiple ? '清空当前图层' : '清空本页'}
+                    {multiple ? uiText('清空当前图层') : uiText('清空本页')}
                   </button>
                   {count > 1 && (
                     <button className="mi-destruct" type="button" onClick={() => options('remove')}>
                       <Trash2 />
-                      删页
+                      {uiText('删页')}
                     </button>
                   )}
                 </>
               ) : (
                 <div className="mi-ask">
                   <p role="status">
-                    {more === 'clear' ? (multiple ? '清空当前图层？' : '清空本页笔迹？') : '删除这一页？'}
+                    {more === 'clear' ? (multiple ? uiText('清空当前图层？') : uiText('清空本页笔迹？')) : uiText('删除这一页？')}
                   </p>
                   <button className="back-level" type="button" onClick={() => options('settings')}>
-                    取消
+                    {uiText('取消')}
                   </button>
                   <button
                     type="button"
@@ -1943,30 +1945,30 @@ export function MobileInk({
                       else applyOrder(arrange({ ink, sheets, page }, 'remove'))
                     }}
                   >
-                    确认
+                    {uiText('确认')}
                   </button>
                 </div>
               )}
-              <h3>常用操作</h3>
+              <h3>{uiText('常用操作')}</h3>
               <p>
                 <PenTip kind="pen" color="currentColor" />
-                再点一次钢笔可切换钢笔、圆珠笔和铅笔。
+                {uiText('再点一次钢笔可切换钢笔、圆珠笔和铅笔。')}
               </p>
               <p>
                 <Lasso />
-                圈选后可拖动、改色或旋转。点双向箭头跨页移动、复制、识别文字或调整层次。
+                {uiText('圈选后可拖动、改色或旋转。点双向箭头跨页移动、复制、识别文字或调整层次。')}
               </p>
               <p>
                 <Undo2 />
-                点弯箭头撤销或重做，包括删页。
+                {uiText('点弯箭头撤销或重做，包括删页。')}
               </p>
               <p>
                 <Hand />
-                双指缩放，放大后可单指平移。
+                {uiText('双指缩放，放大后可单指平移。')}
               </p>
               <p>
                 <Plus />
-                外接键盘用 PageUp 和 PageDown 翻页，Ctrl + Enter 添加一页。
+                {uiText('外接键盘用 PageUp 和 PageDown 翻页，Ctrl + Enter 添加一页。')}
               </p>
             </div>
           </Drawer>
@@ -2034,7 +2036,7 @@ export function MobileInk({
           ref={board}
           className="ink-canvas"
           tabIndex={0}
-          aria-label="手写板"
+          aria-label={uiText('手写板')}
           width={Math.round((frame ? scale : width) * raster)}
           height={Math.round((frame ? stageHeight : height) * raster)}
           onContextMenu={(e) => e.preventDefault()}
@@ -2090,17 +2092,17 @@ export function MobileInk({
       </div>
       {more === 'image' && (
         <span role="status" className="mi-pen-hint">
-          拖动图片或拉动右下角，轻点空白处完成
+          {uiText('拖动图片或拉动右下角，轻点空白处完成')}
         </span>
       )}
       {more === 'place' && (
         <span role="status" className="mi-pen-hint">
-          点空白处输入文字，点文本框编辑
+          {uiText('点空白处输入文字，点文本框编辑')}
         </span>
       )}
       {tip && (
         <span role="status" className="mi-pen-hint">
-          已开启仅用笔，点右下角 ··· 关闭
+          {uiText('已开启仅用笔，点右下角 ··· 关闭')}
         </span>
       )}
     </div>
@@ -2197,24 +2199,24 @@ export function MobileInk({
     >
       {full && (
         <div className="mi-heading">
-          <button type="button" className="phone-bubble" aria-label="返回笔记" onClick={closeFull}>
+          <button type="button" className="phone-bubble" aria-label={uiText('返回笔记')} onClick={closeFull}>
             <ChevronLeft />
           </button>
           <button
             type="button"
             className="mi-layer-title"
-            aria-label="本页图层"
+            aria-label={uiText('本页图层')}
             onClick={() => panel('stack')}
           >
             {locked ? <LockKeyhole /> : <Layers />}
-            <span>{active === baseLayer && !multiple && !locked ? '手写笔记' : active}</span>
+            <span>{active === baseLayer && !multiple && !locked ? uiText('手写笔记') : active}</span>
             <ChevronDown />
           </button>
           {reference && icon('选文', <BookOpen />, () => toggleRef(!showRef), showRef)}
           <button
             type="button"
             className="mi-level"
-            aria-label="缩放选项"
+            aria-label={uiText('缩放选项')}
             aria-expanded={more === 'zoom'}
             onClick={() => panel('zoom')}
           >
@@ -2226,7 +2228,7 @@ export function MobileInk({
             disabled={
               more === 'rotation' || (!!save && !ink.length && !sheets.some((s) => s.photo || s.transcript))
             }
-            aria-label={save ? '保存' : '完成'}
+            aria-label={save ? uiText('保存') : uiText('完成')}
             onClick={() => {
               closeFull()
               save?.()
@@ -2241,7 +2243,7 @@ export function MobileInk({
           <button
             type="button"
             className="mi-layer-inline"
-            aria-label="本页图层"
+            aria-label={uiText('本页图层')}
             onClick={() => panel('stack')}
           >
             {locked ? <LockKeyhole /> : <Layers />}
@@ -2266,7 +2268,7 @@ export function MobileInk({
           )}
           <button
             type="button"
-            aria-label="复位画布"
+            data-ui-label="复位画布" aria-label={uiText('复位画布')}
             onClick={() => {
               options('')
               viewAt(reset)
@@ -2295,7 +2297,7 @@ export function MobileInk({
         <button
           className="leaf-index"
           type="button"
-          aria-label="整理手写页面"
+          aria-label={uiText('整理手写页面')}
           onClick={() => panel('gallery')}
         >
           {page + 1} / {count}
@@ -2315,8 +2317,8 @@ export function MobileInk({
         {icon('纸张样式', <Grid2x2 />, () => panel('paper'), more === 'paper')}
         <button
           type="button"
-          aria-label="导出图片"
-          title="导出图片"
+          aria-label={uiText('导出图片')}
+          title={uiText('导出图片')}
           onClick={selectedActions || free ? exportArea : exportPage}
           disabled={!lines.length && !layout.photo}
         >
@@ -2326,7 +2328,7 @@ export function MobileInk({
       </div>
       {!full && (
         <button type="button" className="mi-expand" onClick={() => fullscreen(true)}>
-          全屏书写
+          {uiText('全屏书写')}
         </button>
       )}
     </div>
@@ -2336,7 +2338,7 @@ export function MobileInk({
     <dialog
       ref={dialog}
       className="ink-window"
-      aria-label="全屏手写板"
+      aria-label={uiText('全屏手写板')}
       onCancel={(e) => {
         e.preventDefault()
         e.stopPropagation()

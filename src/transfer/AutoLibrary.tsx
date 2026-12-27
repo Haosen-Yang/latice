@@ -1,3 +1,4 @@
+import { uiText, interfaceLocale } from '../i18n'
 import { useState } from 'react'
 import {
   BookOpen,
@@ -28,7 +29,7 @@ const rows = [
   ['prefs', TextCursorInput, '阅读设置', '排版、配色、手势和每本书的独立设置'],
 ] as const
 const date = (at: number) =>
-  new Date(at).toLocaleString('zh-CN', {
+  new Date(at).toLocaleString(interfaceLocale(), {
     month: 'numeric',
     day: 'numeric',
     hour: '2-digit',
@@ -81,16 +82,16 @@ export default function AutoLibrary({ profile }: { profile: Space }) {
           className="vault-back"
           onClick={() => (point ? select(undefined) : leaveHistory())}
         >
-          返回{point ? '历史版本' : '同步设置'}
+          {uiText('返回')}{point ? uiText('历史版本') : uiText('同步设置')}
         </button>
       )}
       {versions && !point ? (
         <>
-          <h3>同步历史</h3>
+          <h3>{uiText('同步历史')}</h3>
           <p className="hint">
             {versions.length
-              ? '每次内容变动都会保留一个版本。选择时间查看可恢复的内容。'
-              : '还没有成功上传的记录。'}
+              ? uiText('每次内容变动都会保留一个版本。选择时间查看可恢复的内容。')
+              : uiText('还没有成功上传的记录。')}
           </p>
           {versions.map((v) => (
             <button
@@ -109,9 +110,9 @@ export default function AutoLibrary({ profile }: { profile: Space }) {
               <span>
                 {date(v.at)}
                 <small>
-                  {v.counts[0]} 本书 · {v.counts[1]} 条笔记和书签
-                  {v.organizer ? ' · 笔记本' : ''}
-                  {v.counts[2] ? ' · 阅读设置' : ''}
+                  {v.counts[0]} {uiText('本书 ·')} {v.counts[1]} {uiText('条笔记和书签')}
+                  {v.organizer ? uiText(' · 笔记本') : ''}
+                  {v.counts[2] ? uiText(' · 阅读设置') : ''}
                 </small>
               </span>
               <ChevronRight />
@@ -120,11 +121,11 @@ export default function AutoLibrary({ profile }: { profile: Space }) {
         </>
       ) : (
         <>
-          <h3>{point ? date(point.at) : '在这台设备上'}</h3>
+          <h3>{point ? date(point.at) : uiText('在这台设备上')}</h3>
           <p className="hint">
             {point
-              ? '只取回勾选的内容。已有书籍不变，笔记有差异时另存副本。'
-              : '选择要自动上传和接收的内容。另一台设备也需开启相同选项。'}
+              ? uiText('只取回勾选的内容。已有书籍不变，笔记有差异时另存副本。')
+              : uiText('选择要自动上传和接收的内容。另一台设备也需开启相同选项。')}
           </p>
           {rows.map(([key, Icon, title, detail], i) => {
             if (point && !point.counts[i] && !(key === 'notes' && point.organizer)) return null
@@ -134,14 +135,14 @@ export default function AutoLibrary({ profile }: { profile: Space }) {
                 className="dav-row"
                 type="button"
                 key={key}
-                aria-label={title}
+                aria-label={uiText(title)}
                 aria-pressed={scope[key]}
                 disabled={busy}
                 onClick={() => choose({ ...scope, [key]: !scope[key] })}
               >
                 <Icon />
                 <span>
-                  {title}
+                  {uiText(title)}
                   <small>{detail}</small>
                 </span>
                 <Mark />
@@ -150,26 +151,26 @@ export default function AutoLibrary({ profile }: { profile: Space }) {
           })}
           {point ? (
             <p className="hint">
-              {scope.prefs ? '恢复阅读设置会覆盖当前排版，可撤销一次。' : ''}
-              确认后将下载所选内容。恢复不会开启自动同步。
+              {scope.prefs ? uiText('恢复阅读设置会覆盖当前排版，可撤销一次。') : ''}
+              {uiText('确认后将下载所选内容。恢复不会开启自动同步。')}
             </p>
           ) : (
             <>
               <p className="hint">
-                使用时自动同步，离线编辑联网后合并。删除只影响本机，两端修改同一条笔记会保留两份。
-                {scope.prefs ? '首次同步优先使用网盘设置，可撤销。' : ''}
+                {uiText('使用时自动同步，离线编辑联网后合并。删除只影响本机，两端修改同一条笔记会保留两份。')}
+                {scope.prefs ? uiText('首次同步优先使用网盘设置，可撤销。') : ''}
               </p>
               <p className="hint">
-                {profile.secure ? '内容在本机加密后上传。' : '存入当前网盘，不额外加密。'}
-                {scope.books ? '单本上限 512 MiB，建议连接无线网络。' : ''}
-                保留最近 32 版，文件块不自动清除。
+                {profile.secure ? uiText('内容在本机加密后上传。') : uiText('存入当前网盘，不额外加密。')}
+                {scope.books ? uiText('单本上限 512 MiB，建议连接无线网络。') : ''}
+                {uiText('保留最近 32 版，文件块不自动清除。')}
               </p>
             </>
           )}
           {busy ? (
             status.busy && (
               <button type="button" className="dav-row" onClick={() => stopContent()}>
-                停止本次传输
+                {uiText('停止本次传输')}
               </button>
             )
           ) : point ? (
@@ -181,7 +182,7 @@ export default function AutoLibrary({ profile }: { profile: Space }) {
                 leaveHistory()
               }}
             >
-              确认恢复
+              {uiText('确认恢复')}
             </button>
           ) : (
             <button
@@ -194,33 +195,33 @@ export default function AutoLibrary({ profile }: { profile: Space }) {
             >
               {enabled
                 ? !active
-                  ? '改为仅同步进度'
+                  ? uiText('改为仅同步进度')
                   : changed
-                    ? '保存并同步'
-                    : '同步所选内容'
-                : '开启自动同步'}
+                    ? uiText('保存并同步')
+                    : uiText('同步所选内容')
+                : uiText('开启自动同步')}
             </button>
           )}
         </>
       )}
       <p role={error || status.error ? 'alert' : 'status'} className="vault-status">
-        {loading ? '正在读取历史…' : error || status.message}
+        {loading ? uiText('正在读取历史…') : error || status.message}
       </p>
       {!versions && (
         <>
           {conflict && (
             <section className="book-review">
-              <h3>核对书目信息</h3>
+              <h3>{uiText('核对书目信息')}</h3>
               <p className="hint">
                 《{conflict.title}
-                》在两端有不同修改。下方选择只影响列出的项目，其他修改会合并，原书和笔记不变。
+                {uiText('》在两端有不同修改。下方选择只影响列出的项目，其他修改会合并，原书和笔记不变。')}
               </p>
               {conflict.fields.map((item) => (
                 <div key={item.name} className="dav-row">
                   <span>
                     {item.name}
-                    <small>本机　{item.here}</small>
-                    <small>网盘　{item.there}</small>
+                    <small>{uiText('本机')}　{item.here}</small>
+                    <small>{uiText('网盘')}　{item.there}</small>
                   </span>
                 </div>
               ))}
@@ -232,7 +233,7 @@ export default function AutoLibrary({ profile }: { profile: Space }) {
                     void syncContent(profile, undefined, undefined, false, { ...conflict, prefer: 'here' })
                   }
                 >
-                  保留本机修改
+                  {uiText('保留本机修改')}
                 </button>
                 <button
                   type="button"
@@ -241,19 +242,19 @@ export default function AutoLibrary({ profile }: { profile: Space }) {
                     void syncContent(profile, undefined, undefined, false, { ...conflict, prefer: 'there' })
                   }
                 >
-                  采用网盘修改
+                  {uiText('采用网盘修改')}
                 </button>
               </div>
               {status.conflicts.length > 1 && (
-                <p className="hint">处理后继续核对另外 {status.conflicts.length - 1} 本。</p>
+                <p className="hint">{uiText('处理后继续核对另外')} {status.conflicts.length - 1} {uiText('本。')}</p>
               )}
             </section>
           )}
-          {enabled && status.last > 0 && <p className="hint">最近同步 {date(status.last)}</p>}
+          {enabled && status.last > 0 && <p className="hint">{uiText('最近同步')} {date(status.last)}</p>}
           <button className="dav-row" disabled={busy} onClick={history}>
             <History />
             <span>
-              同步历史<small>找回图书、笔记与设置</small>
+              {uiText('同步历史')}<small>{uiText('找回图书、笔记与设置')}</small>
             </span>
             <ChevronRight />
           </button>
@@ -268,20 +269,20 @@ export default function AutoLibrary({ profile }: { profile: Space }) {
                 choose({ ...scope })
               }}
             >
-              撤销上次阅读设置同步
+              {uiText('撤销上次阅读设置同步')}
             </button>
           )}
           {enabled &&
             (confirmed ? (
               <div className="dav-split">
-                <button onClick={() => ask(false)}>取消</button>
-                <button onClick={disable}>仅同步进度</button>
+                <button onClick={() => ask(false)}>{uiText('取消')}</button>
+                <button onClick={disable}>{uiText('仅同步进度')}</button>
               </div>
             ) : (
               <button className="dav-row" disabled={busy} onClick={() => ask(true)}>
                 <PauseCircle />
                 <span>
-                  关闭内容同步<small>保留本机与网盘数据，继续同步进度</small>
+                  {uiText('关闭内容同步')}<small>{uiText('保留本机与网盘数据，继续同步进度')}</small>
                 </span>
               </button>
             ))}

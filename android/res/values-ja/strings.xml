@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reload_library">ライブラリを再読み込み</string>
+    <string name="file_open_unavailable">システムのファイル選択画面を開けません。</string>
+    <string name="file_save_unavailable">システムのファイル保存画面を開けません。</string>
+    <string name="file_save_failed">ファイルを保存できません。空き容量と保存先をご確認ください。</string>
+    <string name="file_saved">指定した場所に保存しました</string>
+    <string name="find_installation_file">ダウンロードしたインストーラはファイル管理アプリで確認できます。</string>
+    <string name="browser_required">ウェブページを開くにはブラウザをインストールしてください。</string>
+    <string name="listen">読み上げ</string>
+    <string name="listen_previous">前の段落</string>
+    <string name="listen_pause">一時停止</string>
+    <string name="listen_resume">再開</string>
+    <string name="listen_next">次の段落</string>
+    <string name="listen_stop">読み上げを停止</string>
+</resources>

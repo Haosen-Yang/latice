@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import { drawBoard, type InkSheet, type SheetPhoto } from './ink'
 import { frameTransform, type Frame } from './board-view'
@@ -88,7 +89,7 @@ export function PhotoHandle({
       className="mi-photo-handle"
       style={photoStyle(draft, box)}
       role="group"
-      aria-label="调整图片位置"
+      aria-label={uiText('调整图片位置')}
       onPointerDown={(e) => {
         if (active.current) return
         e.preventDefault()
@@ -115,7 +116,7 @@ export function PhotoHandle({
       }}
     >
       <img src={photo.src} alt="" draggable={false} />
-      <i aria-label="缩放图片" style={{ transform: 'translate(50%,50%) scale(' + 1 / zoom + ')' }} />
+      <i aria-label={uiText('缩放图片')} style={{ transform: 'translate(50%,50%) scale(' + 1 / zoom + ')' }} />
     </div>
   )
 }

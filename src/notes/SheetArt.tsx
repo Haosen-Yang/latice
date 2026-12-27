@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { useState, useRef, useLayoutEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { Drawer } from '../Drawer'
@@ -51,30 +52,30 @@ export function SheetArt({
   return createPortal(
     <Drawer
       kind="sheet-art"
-      title="在手写页放置图片"
+      title={uiText('在手写页放置图片')}
       close={close}
       action={
-        <button className="phone-done" aria-label="应用图片位置" onClick={() => apply(sheets)}>
-          完成
+        <button className="phone-done" aria-label={uiText('应用图片位置')} onClick={() => apply(sheets)}>
+          {uiText('完成')}
         </button>
       }
     >
       <div className="sheet-art">
         {sheets.length > 1 && (
-          <select aria-label="手写页" value={page} onChange={(e) => choose(Number(e.target.value))}>
+          <select aria-label={uiText('手写页')} value={page} onChange={(e) => choose(Number(e.target.value))}>
             {sheets.map((s, i) => (
               <option key={i} value={i}>
-                第 {i + 1} 页{s.photo ? ' · 已有图片' : ''}
+                {uiText('第')} {i + 1} {uiText('页')}{s.photo ? uiText(' · 已有图片') : ''}
               </option>
             ))}
           </select>
         )}
-        <p>从附件选一张图，拖到合适的位置。笔迹会保留在图片上方。</p>
+        <p>{uiText('从附件选一张图，拖到合适的位置。笔迹会保留在图片上方。')}</p>
         <div className="art-choices">
           {photos.map((src, i) => (
             <button
               key={i}
-              aria-label={'放置图片 ' + (i + 1)}
+              aria-label={uiText('放置图片 ') + (i + 1)}
               aria-pressed={src === photo?.src}
               onClick={(e) => {
                 const img = e.currentTarget.querySelector('img')!
@@ -96,7 +97,7 @@ export function SheetArt({
           <canvas ref={background} width={840} height={height * 0.84} />
           {photo && (
             <img
-              alt="纸上图片"
+              alt={uiText('纸上图片')}
               src={photo.src}
               draggable={false}
               style={{
@@ -130,17 +131,17 @@ export function SheetArt({
         {photo && (
           <div className="art-controls">
             <label>
-              大小
+              {uiText('大小')}
               <input
                 type="range"
-                aria-label="图片大小"
+                aria-label={uiText('图片大小')}
                 value={Math.round((100 * photo.w) / maxWidth)}
                 min={8}
                 max={100}
                 onChange={(e) => resize((maxWidth * Number(e.target.value)) / 100)}
               />
             </label>
-            <button onClick={() => place()}>从纸上移除</button>
+            <button onClick={() => place()}>{uiText('从纸上移除')}</button>
           </div>
         )}
       </div>

@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { useRef, type PointerEvent, type ReactNode } from 'react'
 import { Minus } from 'lucide-react'
 
@@ -58,8 +59,8 @@ export function InkDock({
       <div>{children}</div>
       <button
         type="button"
-        aria-label="拖动工具栏"
-        title="拖到另一边停靠"
+        data-ui-label="拖动工具栏" aria-label={uiText('拖动工具栏')}
+        title={uiText('拖到另一边停靠')}
         onPointerDown={start}
         onPointerMove={drag}
         onPointerUp={(e) => stop(e, true)}
@@ -76,7 +77,7 @@ export function InkDock({
       >
         <i />
       </button>
-      <button type="button" aria-label="收起工具栏" onClick={collapse}>
+      <button type="button" aria-label={uiText('收起工具栏')} onClick={collapse}>
         <Minus />
       </button>
     </div>

@@ -12,7 +12,7 @@
   height: 21px;
   stroke-width: 1.85;
 }
-.reading-workspace .reader .folio-head.reader-header > .icon[aria-label='更多阅读工具'] svg {
+.reading-workspace .reader .folio-head.reader-header > .icon[data-ui-label='更多阅读工具'] svg {
   width: 22px;
   height: 22px;
   stroke-width: 2.5;
@@ -584,7 +584,7 @@
 .reader .folio-controls .zoom {
   gap: 0;
 }
-.reader .folio-controls .zoom [aria-label='适应宽度'] {
+.reader .folio-controls .zoom [data-ui-label='适应宽度'] {
   font-weight: 500;
   min-width: 52px;
   font-variant-numeric: tabular-nums;

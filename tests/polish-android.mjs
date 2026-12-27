@@ -51,6 +51,7 @@ async function run(test, reducedMotion = 'reduce') {
   }
   const context = await browser.newContext({
     ...devices['Pixel 7'],
+    locale: 'zh-CN',
     viewport: { width: 360, height: 800 },
     reducedMotion,
   })

@@ -4,7 +4,7 @@ import { strict as assert } from 'node:assert'
 import { existsSync, mkdirSync } from 'node:fs'
 mkdirSync('.verify', { recursive: true })
 const browser = await chromium.launch(process.platform === 'win32' ? { channel: 'msedge' } : {})
-const page = await browser.newPage({ viewport: { width: 1366, height: 820 } })
+const page = await browser.newPage({ locale: 'zh-CN', viewport: { width: 1366, height: 820 } })
 page.setDefaultTimeout(4500)
 const errors = []
 page.on('pageerror', (e) => {

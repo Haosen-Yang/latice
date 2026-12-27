@@ -10,6 +10,7 @@ const packaged = process.argv.includes('--hap') ? inspectHap(process.env.MOYU_HA
 await mkdir('.verify', { recursive: true })
 const browser = await chromium.launch(process.platform === 'win32' ? { channel: 'msedge' } : {})
 const ctx = await browser.newContext({
+  locale: 'zh-CN',
   viewport: { width: 1280, height: 800 },
   hasTouch: true,
   serviceWorkers: 'block',

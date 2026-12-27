@@ -25,6 +25,7 @@ try {
     async function device() {
       page = await browser.newPage({
         ...(phone ? devices['iPhone 15 Pro'] : devices['Desktop Chrome']),
+        locale: 'zh-CN',
         viewport: phone ? { width: 393, height: 852 } : { width: 1194, height: 834 },
         deviceScaleFactor: process.env.TRANSFER_SHOTS ? 2 : 1,
         reducedMotion: 'reduce',

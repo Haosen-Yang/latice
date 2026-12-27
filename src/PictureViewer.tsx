@@ -1,3 +1,4 @@
+import { uiText } from './i18n'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { controlTaps } from './control-taps'
 import { ChevronLeft, ChevronRight, X, ZoomIn, Minimize2 } from 'lucide-react'
@@ -203,7 +204,7 @@ export function PictureViewer({
     <dialog
       className="picture-viewer"
       ref={dialog}
-      aria-label="查看插图"
+      aria-label={uiText('查看插图')}
       data-quiet={quiet}
       onCancel={(e) => {
         e.preventDefault()
@@ -230,25 +231,25 @@ export function PictureViewer({
         draggable={false}
       />
       <div className="pic-top">
-        <button aria-label="关闭插图" onClick={() => close(chapter)}>
+        <button aria-label={uiText('关闭插图')} onClick={() => close(chapter)}>
           <X />
         </button>
-        <span>{total > 1 ? (onePerPage ? chapter : index) + 1 + ' / ' + total : '插图'}</span>
+        <span>{total > 1 ? (onePerPage ? chapter : index) + 1 + ' / ' + total : uiText('插图')}</span>
         {wide && !zoomed && (
           <button
             className="image-width"
-            aria-label="插图适应宽度"
+            aria-label={uiText('插图适应宽度')}
             onClick={() => {
               const { w, h, width, height } = bounds.current
               const scale = Math.min(6, w / width)
               paint({ x: 0, y: (height * scale - h) / 2, scale }, true)
             }}
           >
-            等宽
+            {uiText('等宽')}
           </button>
         )}
         <button
-          aria-label={zoomed ? '还原大小' : '放大插图'}
+          aria-label={zoomed ? uiText('还原大小') : uiText('放大插图')}
           onClick={() => zoom({ x: innerWidth / 2, y: innerHeight / 2 })}
         >
           {zoomed ? <Minimize2 /> : <ZoomIn />}
@@ -257,7 +258,7 @@ export function PictureViewer({
       <div className="pic-bottom">
         {total > 1 && (
           <button
-            aria-label="上一张插图"
+            aria-label={uiText('上一张插图')}
             disabled={!index && (!onePerPage || !chapter)}
             onClick={() => move(-1)}
           >
@@ -267,7 +268,7 @@ export function PictureViewer({
         <span aria-live="polite">{error || current.title}</span>
         {total > 1 && (
           <button
-            aria-label="下一张插图"
+            aria-label={uiText('下一张插图')}
             disabled={index === items.length - 1 && (!onePerPage || chapter === doc.chapters.length - 1)}
             onClick={() => move(1)}
           >

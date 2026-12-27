@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { useEffect, useState, type ReactNode, type RefObject } from 'react'
 import {
   Bold,
@@ -140,7 +141,7 @@ export function Written({
             </span>
             {onBlock && (
               <button type="button" onClick={() => onBlock(table)}>
-                编辑表格
+                {uiText('编辑表格')}
               </button>
             )}
           </span>
@@ -156,7 +157,7 @@ export function Written({
               </span>
               {onBlock && (
                 <button type="button" onClick={() => onBlock(math)}>
-                  编辑公式
+                  {uiText('编辑公式')}
                 </button>
               )}
             </span>
@@ -177,7 +178,7 @@ export function Written({
               type="button"
               role="checkbox"
               aria-checked={done}
-              aria-label={line || '待办事项'}
+              aria-label={line || uiText('待办事项')}
               disabled={!onTask}
               onClick={(e) => {
                 e.stopPropagation()
@@ -298,7 +299,7 @@ export function WritingTools({
       throw error
     }
     if (block.kind === 'table' && (block.data.rows.length > 200 || block.data.align.length > 20)) {
-      window.alert('这张表较大，可在正文直接编辑。表格编辑支持 200 行、20 列。')
+      window.alert(uiText('这张表较大，可在正文直接编辑。表格编辑支持 200 行、20 列。'))
       return
     }
     expand(false)
@@ -429,15 +430,15 @@ export function WritingTools({
   return (
     <div className="writing" data-preview={reading}>
       {pending && <InsertBlock initial={pending.block} close={() => insert(undefined)} apply={applyBlock} />}
-      <div className="writing-bar" role="group" aria-label="书写格式">
+      <div className="writing-bar" role="group" aria-label={uiText('书写格式')}>
         {reading ? (
-          <span>{Array.from(value.replace(/\s/g, '')).length} 字符</span>
+          <span>{Array.from(value.replace(/\s/g, '')).length} {uiText('字符')}</span>
         ) : mobile ? (
           <>
             <button
               type="button"
-              aria-label="更多格式与模板"
-              title="更多格式与模板"
+              aria-label={uiText('更多格式与模板')}
+              title={uiText('更多格式与模板')}
               aria-expanded={more}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => expand(!more)}
@@ -453,8 +454,8 @@ export function WritingTools({
         {!reading && !mobile && (
           <button
             type="button"
-            title="更多格式与模板"
-            aria-label="更多格式与模板"
+            title={uiText('更多格式与模板')}
+            aria-label={uiText('更多格式与模板')}
             aria-expanded={more}
             onClick={() => expand(!more)}
           >
@@ -463,8 +464,8 @@ export function WritingTools({
         )}
         <button
           type="button"
-          aria-label={reading ? '继续编辑' : '预览笔记'}
-          title={reading ? '继续编辑' : '预览笔记'}
+          aria-label={reading ? uiText('继续编辑') : uiText('预览笔记')}
+          title={reading ? uiText('继续编辑') : uiText('预览笔记')}
           aria-pressed={reading}
           disabled={!readable}
           onClick={() => {
@@ -476,18 +477,18 @@ export function WritingTools({
               })
           }}
         >
-          {reading ? '编辑' : <Eye size={20} />}
+          {reading ? uiText('编辑') : <Eye size={20} />}
         </button>
       </div>
       {more && (
         <div className="writing-options">
-          <div role="group" aria-label="其他格式">
+          <div role="group" aria-label={uiText('其他格式')}>
             {mobile?.toggleLive && (
               <button
                 type="button"
                 data-tool="live"
                 aria-pressed={mobile.live}
-                aria-label="实时排版"
+                aria-label={uiText('实时排版')}
                 aria-keyshortcuts="Control+/ Meta+/"
                 title={appleKeyboard ? '⌘/' : 'Ctrl + /'}
                 onMouseDown={(e) => e.preventDefault()}
@@ -497,29 +498,29 @@ export function WritingTools({
                 }}
               >
                 {mobile.live ? <Check /> : <TextCursorInput />}
-                <span>{mobile.live ? '纯文本' : '实时排版'}</span>
+                <span>{mobile.live ? uiText('纯文本') : uiText('实时排版')}</span>
               </button>
             )}
             {actions.map((a, i) => tool(a, i, !!mobile))}
             <button
               type="button"
               data-tool="table"
-              aria-label="表格"
+              aria-label={uiText('表格')}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => openBlock('table')}
             >
               <Table2 size={18} />
-              <span>表格</span>
+              <span>{uiText('表格')}</span>
             </button>
             <button
               type="button"
               data-tool="formula"
-              aria-label="公式"
+              aria-label={uiText('公式')}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => openBlock('formula')}
             >
               <Sigma size={18} />
-              <span>公式</span>
+              <span>{uiText('公式')}</span>
             </button>
             {mobile && (
               <button
@@ -531,11 +532,11 @@ export function WritingTools({
                 }}
               >
                 <Rows3 size={18} />
-                <span>图文排版</span>
+                <span>{uiText('图文排版')}</span>
               </button>
             )}
           </div>
-          <div role="group" aria-label="插入模板">
+          <div role="group" aria-label={uiText('插入模板')}>
             {Object.keys(templates).map((name) => (
               <button
                 type="button"
@@ -548,7 +549,7 @@ export function WritingTools({
             ))}
           </div>
           {mobile && editor.current?.hasAttribute('data-keyboard') && (
-            <small className="jn-keys">Tab 缩进　Alt ↵ 勾选　{appleKeyboard ? '⌘' : 'Ctrl'} / 切换排版</small>
+            <small className="jn-keys">{uiText('Tab 缩进　Alt ↵ 勾选')}　{appleKeyboard ? '⌘' : 'Ctrl'} {uiText('/ 切换排版')}</small>
           )}
         </div>
       )}
@@ -560,7 +561,7 @@ export function WritingTools({
             onTask={change}
             onBlock={(block) => {
               if (block.kind === 'table' && (block.data.rows.length > 200 || block.data.align.length > 20)) {
-                window.alert('这张表较大，请回到正文直接编辑。')
+                window.alert(uiText('这张表较大，请回到正文直接编辑。'))
                 return
               }
               insert({ block, text: value })

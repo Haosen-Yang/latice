@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reload_library">Reload library</string>
+    <string name="file_open_unavailable">The system file picker is unavailable.</string>
+    <string name="file_save_unavailable">The system save dialog is unavailable.</string>
+    <string name="file_save_failed">Couldn’t save the file. Check the available space and save location.</string>
+    <string name="file_saved">Saved to the selected location</string>
+    <string name="find_installation_file">Find the downloaded installer in your file manager.</string>
+    <string name="browser_required">Install a browser to open web pages.</string>
+    <string name="listen">Read aloud</string>
+    <string name="listen_previous">Previous paragraph</string>
+    <string name="listen_pause">Pause</string>
+    <string name="listen_resume">Resume</string>
+    <string name="listen_next">Next paragraph</string>
+    <string name="listen_stop">Stop reading</string>
+</resources>

@@ -1,3 +1,4 @@
+import { uiText, interfaceLocale } from './i18n'
 import { android } from './android'
 import { BookArticle } from './BookArticle'
 import { ReadingTable } from './ReadingTable'
@@ -125,7 +126,7 @@ type ReaderProps = {
   notify: (m: string) => void
 }
 type Battery = EventTarget & { level: number }
-const clockLabel = () => new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
+const clockLabel = () => new Date().toLocaleTimeString(interfaceLocale(), { hour: '2-digit', minute: '2-digit' })
 function Status({
   side,
   prefs,
@@ -487,7 +488,7 @@ export function Reader({
   }
   async function removePageMark(mark: Mark) {
     await organizeNotes([{ key: book.id + '/' + mark.id, book, mark }], { kind: 'trash' }, update)
-    if (!isBookmark(mark)) notify('已移到最近删除')
+    if (!isBookmark(mark)) notify(uiText('已移到最近删除'))
   }
   async function bookmark() {
     if (flagPending.current || current.current.chapter !== chapter) return
@@ -497,9 +498,9 @@ export function Reader({
       if (flag) await removePageMark(flag)
       else await addNote(book, pageMark())
       // A pull already announces its action at the top of the page.
-      if (panel === 'central') notify(flag ? '已取消书签' : '已添加书签')
+      if (panel === 'central') notify(flag ? uiText('已取消书签') : uiText('已添加书签'))
     } catch {
-      notify('书签未能更新，请检查可用空间')
+      notify(uiText('书签未能更新，请检查可用空间'))
     } finally {
       flagPending.current = false
     }
@@ -520,9 +521,9 @@ export function Reader({
       await addNote(book, color ? { ...mark, color } : mark)
       window.getSelection()?.removeAllRanges()
       select('')
-      notify('已划线，轻点标记可写笔记')
+      notify(uiText('已划线，轻点标记可写笔记'))
     } catch {
-      notify('划线未保存，请检查可用空间')
+      notify(uiText('划线未保存，请检查可用空间'))
     }
   }
   const firstUpdate = useRef(true)
@@ -715,7 +716,7 @@ export function Reader({
       return
     }
     if (a.dataset.noteFile !== undefined) {
-      notify('没有找到这条注释。')
+      notify(uiText('没有找到这条注释。'))
       return
     }
     const index = Number(a.dataset.chapter)
@@ -845,7 +846,7 @@ export function Reader({
         : Math.abs(recorded.ratio - current.current.ratio) > 0.00001)
     ) {
       go(clamp(recorded.chapter, count - 1), recorded.ratio, false, false, recorded.textOffset)
-      notify('已同步另一台设备的阅读位置')
+      notify(uiText('已同步另一台设备的阅读位置'))
     }
   }, [recorded])
   useEffect(() => {
@@ -977,7 +978,7 @@ export function Reader({
       }}
     >
       <label>
-        <span>{paged ? '页码' : '章节'}</span>
+        <span>{paged ? uiText('页码') : uiText('章节')}</span>
         <input
           type="number"
           enterKeyHint="go"
@@ -988,11 +989,11 @@ export function Reader({
           value={jumpTo}
           onChange={(e) => jump(e.target.value)}
           placeholder={String(chapter + 1)}
-          aria-label={paged ? '输入页码' : '输入章码'}
+          aria-label={paged ? uiText('输入页码') : uiText('输入章码')}
         />
         <span> / {count}</span>
       </label>
-      <button disabled={!Number.isInteger(+jumpTo) || +jumpTo < 1 || +jumpTo > count}>跳转</button>
+      <button disabled={!Number.isInteger(+jumpTo) || +jumpTo < 1 || +jumpTo > count}>{uiText('跳转')}</button>
     </form>
   )
   const jumpRatio = (val: number) => {
@@ -1071,7 +1072,7 @@ export function Reader({
     if (next < 0 || next >= count) {
       if (columns && motion.moving) motion.travel(flow, pageAxis, lastY.current, p)
       if (next === count && !paged && current.current.ratio !== 1) go(chapter, 1)
-      notify(next < 0 ? '已是第一页' : '已到最后一页')
+      notify(next < 0 ? uiText('已是第一页') : uiText('已到最后一页'))
       return
     }
     motion.stop()
@@ -1295,7 +1296,7 @@ export function Reader({
     }
   }, [doc, chapter, nearStart, nearEnd, paged, panel, p])
   const trail = android && panel === 'menu' && (back.current.length > 0 || ahead.current.length > 0) && (
-    <div className="seek-trail" role="group" aria-label="跳转历史">
+    <div className="seek-trail" role="group" aria-label={uiText('跳转历史')}>
       {[false, true].map((forward) => {
         const at = (forward ? ahead : back).current.at(-1)
         if (!at) return null
@@ -1303,7 +1304,7 @@ export function Reader({
           <button key={String(forward)} onClick={() => retrace(forward)}>
             {forward ? <ArrowRight /> : <ArrowLeft />}
             <span className="cut">
-              {forward ? '前进到' : '回到'} {passage(at.chapter)}
+              {forward ? uiText('前进到') : uiText('回到')} {passage(at.chapter)}
             </span>
             <small>{percent(at.percent)}</small>
           </button>
@@ -1317,8 +1318,8 @@ export function Reader({
   const syncButton = nativeReader ? (
     <button
       className="icon tablet-write"
-      title={nativeApple ? '全屏手写 (⇧⌘P)' : '全屏手写 (Ctrl+Shift+P)'}
-      aria-label={nativeApple ? '全屏手写 (⇧⌘P)' : '全屏手写 (Ctrl+Shift+P)'}
+      title={nativeApple ? uiText('全屏手写 (⇧⌘P)') : uiText('全屏手写 (Ctrl+Shift+P)')}
+      aria-label={nativeApple ? uiText('全屏手写 (⇧⌘P)') : uiText('全屏手写 (Ctrl+Shift+P)')}
       onClick={() => {
         writeWithPen(true)
         setPanel('note')
@@ -1329,8 +1330,8 @@ export function Reader({
   ) : (
     <button
       className="icon sync-action"
-      title="设备同步"
-      aria-label="设备同步"
+      title={uiText('设备同步')}
+      aria-label={uiText('设备同步')}
       onClick={() => setPanel('sync')}
     >
       <Cloud />
@@ -1358,17 +1359,17 @@ export function Reader({
           <div
             className="reader-header folio-head"
             role="group"
-            aria-label="书本"
+            aria-label={uiText('书本')}
             data-speaking={!!voice.current}
           >
-            <button className="icon leave-book" title="返回书架" aria-label="返回书架" onClick={exit}>
+            <button className="icon leave-book" title={uiText('返回书架')} data-ui-label="返回书架" aria-label={uiText('返回书架')} onClick={exit}>
               {android ? <ChevronLeft /> : <X />}
             </button>
             <button
               className="icon"
-              title={android ? '阅读工具栏' : '更多阅读工具 (T)'}
+              title={android ? uiText('阅读工具栏') : uiText('更多阅读工具 (T)')}
               aria-keyshortcuts="T"
-              aria-label={android ? '阅读工具栏' : '更多阅读工具'}
+              data-ui-label={android ? '阅读工具栏' : '更多阅读工具'} aria-label={android ? uiText('阅读工具栏') : uiText('更多阅读工具')}
               aria-expanded={panel === (android ? 'central' : 'tools')}
               onClick={android ? mobileMenu : () => setPanel('tools')}
             >
@@ -1377,7 +1378,7 @@ export function Reader({
             {voice.current && (
               <button
                 className="icon"
-                aria-label={voice.paused ? '继续朗读' : '暂停朗读'}
+                aria-label={voice.paused ? uiText('继续朗读') : uiText('暂停朗读')}
                 onClick={voice.toggle}
               >
                 {voice.paused ? <Play /> : <Pause />}
@@ -1385,16 +1386,16 @@ export function Reader({
             )}
             <button
               className="running-title cut"
-              title="专注阅读"
-              aria-label="专注阅读"
+              title={uiText('专注阅读')}
+              aria-label={uiText('专注阅读')}
               onClick={() => toggle(true)}
             >
-              {p.showStatus && p.bookTitle !== 'hide' ? '专注阅读' : book.title}
+              {p.showStatus && p.bookTitle !== 'hide' ? uiText('专注阅读') : book.title}
             </button>
             <button
               className="icon"
-              aria-label="朗读"
-              title="朗读 (L)"
+              data-ui-label="朗读" aria-label={uiText('朗读')}
+              title={uiText('朗读 (L)')}
               aria-keyshortcuts="L"
               aria-expanded={panel === 'voice'}
               onClick={() => setPanel('voice')}
@@ -1403,8 +1404,8 @@ export function Reader({
             </button>
             <button
               className="icon"
-              title={android ? (flag ? '移除本页书签' : '添加书签') : '添加书签或笔记'}
-              aria-label={android ? (flag ? '移除本页书签' : '添加书签') : '添加书签或笔记'}
+              title={android ? (flag ? uiText('移除本页书签') : uiText('添加书签')) : uiText('添加书签或笔记')}
+              aria-label={android ? (flag ? uiText('移除本页书签') : uiText('添加书签')) : uiText('添加书签或笔记')}
               aria-pressed={android ? !!flag : undefined}
               onClick={android ? () => void bookmark() : () => setPanel('note')}
             >
@@ -1414,8 +1415,8 @@ export function Reader({
         ) : (
           !android && (
             <button
-              title="退出专注"
-              aria-label="退出专注"
+              title={uiText('退出专注')}
+              aria-label={uiText('退出专注')}
               className="icon unfocus"
               onClick={() => toggle(false)}
             >
@@ -1709,7 +1710,7 @@ export function Reader({
             }
           >
             {pdf ? (
-              <Suspense fallback={<p>正在渲染页面…</p>}>
+              <Suspense fallback={<p>{uiText('正在渲染页面…')}</p>}>
                 <PdfPage
                   visit={visit}
                   ratio={current.current.ratio}
@@ -1761,7 +1762,7 @@ export function Reader({
             {focus && flag && !bars && (
               <button
                 className="page-flag"
-                aria-label="移除本页书签"
+                aria-label={uiText('移除本页书签')}
                 onTouchStart={(e) => {
                   pull.reset()
                   if (e.touches.length === 1 && !panel && !motion.moving && !selection)
@@ -1802,7 +1803,7 @@ export function Reader({
                 }}
               />
             )}
-            <div className="page-marks" aria-label="本页标记">
+            <div className="page-marks" aria-label={uiText('本页标记')}>
               {visiblePins.some((pin) => pin.mark.marginInk) && (
                 <MarginPreview pins={visiblePins} dark={p.theme === 4} erased={erased} />
               )}
@@ -1828,7 +1829,7 @@ export function Reader({
                   className="page-comment"
                   key={pin.mark.id}
                   aria-label={
-                    '查看原文笔记 ' + (pin.mark.note || pin.mark.quote || pin.mark.label).slice(0, 34)
+                    uiText('查看原文笔记 ') + (pin.mark.note || pin.mark.quote || pin.mark.label).slice(0, 34)
                   }
                   style={{ top: pin.top, color: pin.mark.color || undefined }}
                   onClick={() => openPageNote(pin.mark)}
@@ -1855,26 +1856,26 @@ export function Reader({
             <button
               type="button"
               className="reader-jump-back"
-              aria-label="返回跳转前的位置"
+              aria-label={uiText('返回跳转前的位置')}
               onClick={() => retrace()}
             >
               <ArrowLeft size={17} />
-              返回原处
+              {uiText('返回原处')}
             </button>
           )}
         {hint && (
           <div ref={coach} className="turn-coach" role="status">
             {instruction || (
-              <>点两侧翻页 · 点中央显隐工具栏 · {p.turnAxis === 'vertical' ? '右上方' : ''}下拉切换书签</>
+              <>{uiText('点两侧翻页 · 点中央显隐工具栏 ·')} {p.turnAxis === 'vertical' ? uiText('右上方') : ''}{uiText('下拉切换书签')}</>
             )}
           </div>
         )}
         {marking && (
-          <div className="selection-bar pick-sentence" role="group" aria-label="选择笔记位置">
-            <span>轻点原文选句</span>
-            {!paged && <button onClick={writeInMargin}>原页手写</button>}
-            <button onClick={() => openPageNote(pageMark())}>记整页</button>
-            <button aria-label="取消选句" onClick={close}>
+          <div className="selection-bar pick-sentence" role="group" aria-label={uiText('选择笔记位置')}>
+            <span>{uiText('轻点原文选句')}</span>
+            {!paged && <button onClick={writeInMargin}>{uiText('原页手写')}</button>}
+            <button onClick={() => openPageNote(pageMark())}>{uiText('记整页')}</button>
+            <button aria-label={uiText('取消选句')} onClick={close}>
               <X />
             </button>
           </div>
@@ -1897,14 +1898,14 @@ export function Reader({
           <div className="selection-bar" onMouseDown={(e) => e.preventDefault()}>
             <button onClick={() => (android ? openPageNote(selectedMark()) : setPanel('note'))}>
               <BookmarkPlus />
-              记笔记
+              {uiText('记笔记')}
             </button>
             <button onClick={() => setPanel('ai')}>
-              <Glyph name="assistant" />问 AI
+              <Glyph name="assistant" />{uiText('问 AI')}
             </button>
-            <button aria-label="朗读选文" onClick={() => setPanel('voice')}>
+            <button aria-label={uiText('朗读选文')} onClick={() => setPanel('voice')}>
               <Headphones />
-              朗读
+              {uiText('朗读')}
             </button>
           </div>
         )}
@@ -1921,12 +1922,12 @@ export function Reader({
         )}
         {!focus && (
           <footer className="reader-footer folio-foot">
-            <div className="reader-nav folio-controls" role="group" aria-label="阅读工具">
+            <div className="reader-nav folio-controls" role="group" aria-label={uiText('阅读工具')}>
               <div className="folio-pair">
                 <button
                   className="icon"
-                  title="目录和书签"
-                  aria-label="目录和书签"
+                  title={uiText('目录和书签')}
+                  aria-label={uiText('目录和书签')}
                   aria-expanded={panel === 'toc'}
                   onClick={() => openContents('目录')}
                 >
@@ -1934,9 +1935,9 @@ export function Reader({
                 </button>
                 <button
                   className="icon type-action"
-                  title="阅读设置"
+                  title={uiText('阅读设置')}
                   aria-expanded={panel === 'settings'}
-                  aria-label="阅读设置"
+                  aria-label={uiText('阅读设置')}
                   onClick={() => openSettings()}
                 >
                   <span aria-hidden="true">Aa</span>
@@ -1946,8 +1947,8 @@ export function Reader({
                 <div className="folio-steps">
                   <button
                     className="icon"
-                    title={android || paged ? '上一页' : '上一章'}
-                    aria-label={android || paged ? '上一页' : '上一章'}
+                    title={android || paged ? uiText('上一页') : uiText('上一章')}
+                    aria-label={android || paged ? uiText('上一页') : uiText('上一章')}
                     disabled={chapter === 0 && (!android || paged || ratio <= 0)}
                     onClick={() => (android ? turn(-1) : go(chapter - 1))}
                   >
@@ -1961,7 +1962,7 @@ export function Reader({
                         '--folio-ratio': place.percent,
                       } as React.CSSProperties
                     }
-                    title="跳转"
+                    title={uiText('跳转')}
                     aria-label={`阅读进度，${percent(place.percent)}，第 ${chapter + 1} ${paged ? '页' : '章'}，共 ${count} ${paged ? '页' : '章'}，轻点跳转`}
                     aria-haspopup="dialog"
                     aria-expanded={panel === 'menu'}
@@ -1970,13 +1971,13 @@ export function Reader({
                     {compactStatus && !paged
                       ? percent(place.percent)
                       : showPage
-                        ? '跳转'
+                        ? uiText('跳转')
                         : chapter + 1 + ' / ' + count}
                   </button>
                   <button
                     className="icon"
-                    title={android || paged ? '下一页' : '下一章'}
-                    aria-label={android || paged ? '下一页' : '下一章'}
+                    title={android || paged ? uiText('下一页') : uiText('下一章')}
+                    aria-label={android || paged ? uiText('下一页') : uiText('下一章')}
                     disabled={chapter === count - 1 && (ratio >= 1 || (android && paged))}
                     onClick={() =>
                       android ? turn(1) : go(Math.min(chapter + 1, count - 1), chapter === count - 1 ? 1 : 0)
@@ -1989,8 +1990,8 @@ export function Reader({
               <div className="folio-pair">
                 <button
                   className="icon"
-                  title="AI 阅读助手"
-                  aria-label="AI 阅读助手"
+                  title={uiText('AI 阅读助手')}
+                  aria-label={uiText('AI 阅读助手')}
                   aria-expanded={panel === 'ai'}
                   onClick={() => setPanel('ai')}
                 >
@@ -2002,26 +2003,26 @@ export function Reader({
                 <div className="tools zoom">
                   <button
                     className="icon"
-                    title="缩小"
-                    aria-label="缩小"
+                    title={uiText('缩小')}
+                    aria-label={uiText('缩小')}
                     onClick={() => zoom(Math.max(0.4, scale - 0.2))}
                   >
                     <Minus />
                   </button>
-                  <button title="适应宽度" aria-label="适应宽度" onClick={() => zoom(1)}>
+                  <button title={uiText('适应宽度')} data-ui-label="适应宽度" aria-label={uiText('适应宽度')} onClick={() => zoom(1)}>
                     {Math.round(scale * 100)}%
                   </button>
                   <button
                     className="icon"
-                    title="放大"
-                    aria-label="放大"
+                    title={uiText('放大')}
+                    aria-label={uiText('放大')}
                     onClick={() => zoom(Math.min(4, scale + 0.2))}
                   >
                     <Plus />
                   </button>
-                  <button className="pdf-pen-entry" title="PDF 批注" aria-label="PDF 批注" onClick={annotate}>
+                  <button className="pdf-pen-entry" title={uiText('PDF 批注')} aria-label={uiText('PDF 批注')} onClick={annotate}>
                     <PenLine size={18} />
-                    批注
+                    {uiText('批注')}
                   </button>
                 </div>
               )}
@@ -2063,19 +2064,19 @@ export function Reader({
           />
         )}
         {panel === 'guide' && (
-          <Drawer kind="turn-guide" short title="阅读操作" close={close} back={mobileMenu}>
+          <Drawer kind="turn-guide" short title={uiText('阅读操作')} close={close} back={mobileMenu}>
             <ZoneMap />
             <div className="reader-handbook">
               <button onClick={() => openSettings('翻页')}>
                 <Settings2 />
                 <span>
-                  翻页与音量键
+                  {uiText('翻页与音量键')}
                   <small>
                     {p.turnAxis === 'horizontal'
-                      ? (p.reverseSwipe ? '向右' : '向左') + '轻扫翻到下一页'
+                      ? (p.reverseSwipe ? uiText('向右') : uiText('向左')) + uiText('轻扫翻到下一页')
                       : paged
-                        ? '向上轻扫翻到下一页'
-                        : '滑到章末，再上滑进入下一章'}
+                        ? uiText('向上轻扫翻到下一页')
+                        : uiText('滑到章末，再上滑进入下一章')}
                   </small>
                 </span>
                 <ChevronRight />
@@ -2083,9 +2084,9 @@ export function Reader({
               <button onClick={() => openContents('书签笔记')}>
                 <NotebookPen />
                 <span>
-                  书签与笔记
+                  {uiText('书签与笔记')}
                   <small>
-                    {p.turnAxis === 'vertical' ? '从书页右上方下拉' : '下拉书页'}加书签，再下拉一次取消
+                    {p.turnAxis === 'vertical' ? uiText('从书页右上方下拉') : uiText('下拉书页')}{uiText('加书签，再下拉一次取消')}
                   </small>
                 </span>
                 <ChevronRight />
@@ -2094,7 +2095,7 @@ export function Reader({
                 <button onClick={writeInMargin}>
                   <PenLine />
                   <span>
-                    原页手写<small>触控笔直接落笔，点这里用手指写</small>
+                    {uiText('原页手写')}<small>{uiText('触控笔直接落笔，点这里用手指写')}</small>
                   </span>
                   <ChevronRight />
                 </button>
@@ -2102,22 +2103,22 @@ export function Reader({
               <button onClick={() => menuAction(pdf ? 'annotate' : 'ink')}>
                 <PenLine />
                 <span>
-                  {pdf ? 'PDF 批注' : '手写笔记'}
-                  <small>{pdf ? '直接在原页书写和标记' : '双指缩放，用套索移动笔迹'}</small>
+                  {pdf ? uiText('PDF 批注') : uiText('手写笔记')}
+                  <small>{pdf ? uiText('直接在原页书写和标记') : uiText('双指缩放，用套索移动笔迹')}</small>
                 </span>
                 <ChevronRight />
               </button>
             </div>
             <p className="reader-handbook-note">
-              {pdf ? '点缩放比例可恢复页宽。' : ''}
-              点中央收起工具栏。轻点原文标记可编辑。
-              {!paged && '长按文字可以查字。想跨页选文，点选文菜单中的「更多」再选「调整」。'}
+              {pdf ? uiText('点缩放比例可恢复页宽。') : ''}
+              {uiText('点中央收起工具栏。轻点原文标记可编辑。')}
+              {!paged && uiText('长按文字可以查字。想跨页选文，点选文菜单中的「更多」再选「调整」。')}
             </p>
           </Drawer>
         )}
         {panel === 'tools' && (
           <Drawer
-            title="阅读工具"
+            title={uiText('阅读工具')}
             kind="read-tools"
             short
             back={android ? mobileMenu : undefined}
@@ -2132,23 +2133,23 @@ export function Reader({
                 </div>
               </div>
               {(back.current.length > 0 || ahead.current.length > 0) && (
-                <div className="study-history" role="group" aria-label="跳转历史">
+                <div className="study-history" role="group" aria-label={uiText('跳转历史')}>
                   <button
                     aria-keyshortcuts="["
                     disabled={!back.current.length}
-                    title="返回跳转前 ([)"
+                    title={uiText('返回跳转前 ([)')}
                     onClick={() => retrace()}
                   >
                     <ArrowLeft />
-                    返回跳转前
+                    {uiText('返回跳转前')}
                   </button>
                   <button
                     aria-keyshortcuts="]"
                     disabled={!ahead.current.length}
-                    title="前进 (])"
+                    title={uiText('前进 (])')}
                     onClick={() => retrace(true)}
                   >
-                    前进
+                    {uiText('前进')}
                     <ArrowRight />
                   </button>
                 </div>
@@ -2165,29 +2166,29 @@ export function Reader({
                   {!p.showBar && (
                     <button onClick={() => setPanel('menu')}>
                       <BookOpen />
-                      阅读进度
+                      {uiText('阅读进度')}
                       <ChevronRight />
                     </button>
                   )}
                   <button onClick={() => openContents('书签笔记')}>
                     <BookMarked />
-                    书签与笔记
+                    {uiText('书签与笔记')}
                     <ChevronRight />
                   </button>
                 </>
               )}
               {android && !paged && (
-                <button aria-label="原页手写" onClick={writeInMargin}>
+                <button aria-label={uiText('原页手写')} onClick={writeInMargin}>
                   <PenLine />
                   <span className="study-description">
-                    原页手写<small>触控笔可直接在正文上写</small>
+                    {uiText('原页手写')}<small>{uiText('触控笔可直接在正文上写')}</small>
                   </span>
                   <ChevronRight />
                 </button>
               )}
               <button onClick={() => setPanel('pick')}>
                 <Columns2 />
-                对照阅读
+                {uiText('对照阅读')}
                 {other && (
                   <small aria-hidden="true" className="cut">
                     {other.title}
@@ -2196,7 +2197,7 @@ export function Reader({
                 <ChevronRight />
               </button>
               <button
-                aria-label="随读笔记"
+                aria-label={uiText('随读笔记')}
                 onClick={() => {
                   setSide('pad')
                   close()
@@ -2204,7 +2205,7 @@ export function Reader({
               >
                 <NotebookPen />
                 <span className="study-description">
-                  随读笔记<small>多段摘录保留各自的出处</small>
+                  {uiText('随读笔记')}<small>{uiText('多段摘录保留各自的出处')}</small>
                 </span>
                 <kbd aria-hidden="true">J</kbd>
                 <ChevronRight />
@@ -2212,19 +2213,19 @@ export function Reader({
               {pdf && !android && (
                 <button onClick={annotate}>
                   <PenLine />
-                  PDF 批注<kbd aria-hidden="true">P</kbd>
+                  {uiText('PDF 批注')}<kbd aria-hidden="true">P</kbd>
                   <ChevronRight />
                 </button>
               )}
               <button onClick={() => setPanel('extract')}>
                 <FileOutput />
-                导出正文
+                {uiText('导出正文')}
                 <ChevronRight />
               </button>
               {android && (
                 <button onClick={() => setPanel('guide')}>
                   <BookOpen />
-                  操作指南
+                  {uiText('操作指南')}
                   <ChevronRight />
                 </button>
               )}
@@ -2266,7 +2267,7 @@ export function Reader({
           <Suspense
             fallback={
               <span className="panel-wait" role="status">
-                正在查字…
+                {uiText('正在查字…')}
               </span>
             }
           >
@@ -2287,7 +2288,7 @@ export function Reader({
                 select('')
                 close()
                 notify(
-                  note.endsWith('#生词') ? '已存到笔记，搜索“生词”可找到' : '已保存，可在笔记里搜索“生字”',
+                  note.endsWith('#生词') ? uiText('已存到笔记，搜索“生词”可找到') : uiText('已保存，可在笔记里搜索“生字”'),
                 )
               }}
             />
@@ -2298,8 +2299,8 @@ export function Reader({
         )}
         {panel === 'footnote' && footnote && (
           <Drawer
-            title="脚注"
-            heading={footnote.label ? '脚注 ' + footnote.label : '脚注'}
+            title={uiText('脚注')}
+            heading={footnote.label ? uiText('脚注 ') + footnote.label : uiText('脚注')}
             kind="footnote"
             origin={noteOrigin.current}
             short
@@ -2312,7 +2313,7 @@ export function Reader({
                 const control = (e.target as Element).closest<HTMLElement>('button[data-footnote]')
                 if (!doc || !control) return
                 const nested = footnotePreview(doc, control, footnote.dest?.chapter ?? -1)
-                if (!nested) return notify('没有找到这条注释。')
+                if (!nested) return notify(uiText('没有找到这条注释。'))
                 const index = notesTrail.findIndex(
                   (note) => note.html === nested.html && note.label === nested.label,
                 )
@@ -2329,14 +2330,14 @@ export function Reader({
                   if (footnote.dest) visit(footnote.dest.chapter, 0, footnote.dest)
                 }}
               >
-                前往注释
+                {uiText('前往注释')}
                 <ArrowRight size={17} />
               </button>
             )}
           </Drawer>
         )}
         {panel === 'menu' && (
-          <Drawer title="阅读进度" kind="progress" close={close} short done>
+          <Drawer title={uiText('阅读进度')} kind="progress" close={close} short done>
             <div className="reader-nav seek-sheet">
               <div className="seek-summary">
                 <p className="seek-title">{title}</p>
@@ -2360,12 +2361,12 @@ export function Reader({
               {android && count > 1 && jumpForm}
               <button className="seek-jump" onClick={() => openContents('目录')}>
                 <Glyph name="chapters" />
-                <span>{android ? '查看目录' : paged ? '跳转到页码' : '跳转到章节'}</span>
+                <span>{android ? uiText('查看目录') : paged ? uiText('跳转到页码') : uiText('跳转到章节')}</span>
                 <span>
                   {android
                     ? paged
-                      ? '共 ' + count + ' 页'
-                      : '共 ' + count + ' 章'
+                      ? uiText('共 ') + count + uiText(' 页')
+                      : uiText('共 ') + count + uiText(' 章')
                     : chapter + 1 + ' / ' + count}
                 </span>
                 <ChevronRight />
@@ -2442,7 +2443,7 @@ export function Reader({
                   note,
                   pdfText: true,
                 })
-              notify(correction ? '已校订本页文字' : '已存到本页笔记')
+              notify(correction ? uiText('已校订本页文字') : uiText('已存到本页笔记'))
             }}
           />
         )}
@@ -2480,12 +2481,12 @@ export function Reader({
         )}
         {panel === 'toc' && (
           <Drawer
-            title="目录和书签"
+            title={uiText('目录和书签')}
             kind="toc"
             close={close}
             back={android && parentPanel.current ? returnToParent : undefined}
           >
-            <div className="choices toc-tabs" role="group" aria-label="查阅方式">
+            <div className="choices toc-tabs" role="group" aria-label={uiText('查阅方式')}>
               {['目录', '搜索', '书签笔记'].map((name) => (
                 <button
                   key={name}
@@ -2506,7 +2507,7 @@ export function Reader({
                 <div>
                   <strong className="cut">{book.title}</strong>
                   <span className="cut">
-                    {book.author || book.format} · {count} {paged ? '页' : '章'}
+                    {book.author || book.format} · {count} {paged ? uiText('页') : uiText('章')}
                   </span>
                 </div>
                 <small>{percent(place.percent)}</small>
@@ -2519,9 +2520,9 @@ export function Reader({
                     <label className="read-find">
                       <Search aria-hidden="true" />
                       <input
-                        aria-label="搜索目录"
+                        aria-label={uiText('搜索目录')}
                         type="search"
-                        placeholder={android ? (paged ? '搜索目录标题' : '搜索章节名') : '搜索目录'}
+                        placeholder={android ? (paged ? uiText('搜索目录标题') : uiText('搜索章节名')) : uiText('搜索目录')}
                         value={query}
                         onChange={(e) => search(e.target.value)}
                       />
@@ -2559,7 +2560,7 @@ export function Reader({
                 </div>
                 {query && (
                   <p role="status" className="toc-missing">
-                    目录中没有找到“{query}”
+                    {uiText('目录中没有找到“')}{query}”
                   </p>
                 )}
               </>

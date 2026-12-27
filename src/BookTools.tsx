@@ -1,3 +1,4 @@
+import { uiText, interfaceLocale } from './i18n'
 import { android } from './android'
 import { Cover } from './BookCover'
 import { lazy, Suspense, Fragment, useMemo, useState, useRef, useEffect } from 'react'
@@ -56,8 +57,8 @@ export function BookInfo({ book, apply, close, back }: EditProps & { book: Book;
     return (
       <Suspense
         fallback={
-          <Drawer kind="bookCrop" title="调整封面" close={() => choose(undefined)}>
-            <p className="hint">正在读取图片…</p>
+          <Drawer kind="bookCrop" title={uiText('调整封面')} close={() => choose(undefined)}>
+            <p className="hint">{uiText('正在读取图片…')}</p>
           </Drawer>
         }
       >
@@ -86,15 +87,15 @@ export function BookInfo({ book, apply, close, back }: EditProps & { book: Book;
     <Drawer
       kind="bookInfo"
       back={back}
-      title="图书信息"
+      title={uiText('图书信息')}
       short
       close={close}
       action={
         android && (
           <button
             type="submit"
-            aria-label="保存修改"
-            title="保存修改"
+            aria-label={uiText('保存修改')}
+            title={uiText('保存修改')}
             form="book-metadata"
             className="note-save"
             disabled={!title.trim() || busy}
@@ -134,7 +135,7 @@ export function BookInfo({ book, apply, close, back }: EditProps & { book: Book;
               <Cover book={{ ...book, jacket: undefined }} />
             </div>
           ) : cover ? (
-            <img alt="封面预览" src={cover} />
+            <img alt={uiText('封面预览')} src={cover} />
           ) : (
             <span>{book.format}</span>
           )}
@@ -145,11 +146,11 @@ export function BookInfo({ book, apply, close, back }: EditProps & { book: Book;
               disabled={busy}
               onClick={() => upload.current?.click()}
             >
-              {cover || book.example !== undefined ? '更换封面' : '添加封面'}
+              {cover || book.example !== undefined ? uiText('更换封面') : uiText('添加封面')}
             </button>
             {jacket && (
               <button disabled={busy} type="button" onClick={() => setJacket(undefined)}>
-                恢复原封面
+                {uiText('恢复原封面')}
               </button>
             )}
             <input
@@ -171,7 +172,7 @@ export function BookInfo({ book, apply, close, back }: EditProps & { book: Book;
           </div>
         </div>
         <label>
-          书名
+          {uiText('书名')}
           <input
             className="field"
             value={title}
@@ -181,20 +182,20 @@ export function BookInfo({ book, apply, close, back }: EditProps & { book: Book;
           />
         </label>
         <label>
-          作者
+          {uiText('作者')}
           <input
             className="field"
-            placeholder="选填"
+            placeholder={uiText('选填')}
             value={author}
             maxLength={200}
             onChange={(e) => setAuthor(e.target.value)}
           />
         </label>
         <label>
-          标签
+          {uiText('标签')}
           <input
             className="field"
-            placeholder="多个标签用逗号分开"
+            placeholder={uiText('多个标签用逗号分开')}
             value={tags}
             maxLength={310}
             onChange={(e) => editTags(e.target.value)}
@@ -202,35 +203,35 @@ export function BookInfo({ book, apply, close, back }: EditProps & { book: Book;
         </label>
         <details className="book-catalog" open={expanded} onToggle={(e) => expand(e.currentTarget.open)}>
           <summary>
-            更多书目信息
+            {uiText('更多书目信息')}
             <ChevronRight size={16} />
           </summary>
           <label>
-            丛书
+            {uiText('丛书')}
             <input
               className="field"
-              placeholder="选填"
+              placeholder={uiText('选填')}
               maxLength={100}
               value={series}
               onChange={(e) => editSeries(e.target.value)}
             />
           </label>
           <label>
-            出版社
+            {uiText('出版社')}
             <input
               className="field"
-              placeholder="选填"
+              placeholder={uiText('选填')}
               maxLength={100}
               value={publisher}
               onChange={(e) => editPublisher(e.target.value)}
             />
           </label>
           <label>
-            出版年份
+            {uiText('出版年份')}
             <input
               className="field"
               inputMode="numeric"
-              placeholder="四位年份"
+              placeholder={uiText('四位年份')}
               maxLength={4}
               value={year}
               onChange={(e) => editYear(e.target.value)}
@@ -240,7 +241,7 @@ export function BookInfo({ book, apply, close, back }: EditProps & { book: Book;
             ISBN
             <input
               className="field"
-              placeholder="10 或 13 位书号"
+              placeholder={uiText('10 或 13 位书号')}
               maxLength={32}
               value={isbn}
               onChange={(e) => editIsbn(e.target.value)}
@@ -248,19 +249,19 @@ export function BookInfo({ book, apply, close, back }: EditProps & { book: Book;
           </label>
         </details>
         <p className="hint">
-          {book.format} · {book.marks?.length || 0} 条书签笔记
-          {book.finishedAt ? ' · ' + new Date(book.finishedAt).toLocaleDateString() + ' 读完' : ''}
-          。保留原文件，可用标签、书号或出版社搜索。
+          {book.format} · {book.marks?.length || 0} {uiText('条书签笔记')}
+          {book.finishedAt ? ' · ' + new Date(book.finishedAt).toLocaleDateString(interfaceLocale()) + uiText(' 读完') : ''}
+          {uiText('。保留原文件，可用标签、书号或出版社搜索。')}
         </p>
         {error && (
           <p role="alert" ref={alert}>
-            {error}
+            {uiText(error)}
           </p>
         )}
         {!android && (
           <button className="primary full" disabled={!title.trim() || busy}>
             <Check size={18} />
-            保存修改
+            {uiText('保存修改')}
           </button>
         )}
         {!harmony && (
@@ -276,7 +277,7 @@ export function BookInfo({ book, apply, close, back }: EditProps & { book: Book;
             }
           >
             <Download size={17} />
-            导出原文件
+            {uiText('导出原文件')}
           </button>
         )}
       </form>
@@ -355,7 +356,7 @@ export function Organize({
     }
   }
   return (
-    <Drawer kind="organize" back={back} title="整理书库" close={close} done>
+    <Drawer kind="organize" back={back} title={uiText('整理书库')} close={close} done>
       <div className="organize">
         <div className="bulk-head">
           <label className="filter-input">
@@ -363,20 +364,20 @@ export function Organize({
             <input
               type="search"
               className="field"
-              placeholder="书名、作者、分组、标签或格式"
+              placeholder={uiText('书名、作者、分组、标签或格式')}
               value={term}
               onChange={(e) => search(e.target.value)}
             />
           </label>
           <div>
-            <select aria-label="筛选整理范围" value={filter} onChange={(e) => select(+e.target.value)}>
+            <select aria-label={uiText('筛选整理范围')} value={filter} onChange={(e) => select(+e.target.value)}>
               {states.map((s, i) => (
                 <option value={i} key={s}>
                   {s}
                 </option>
               ))}
               {android && (
-                <optgroup label="智能筛选">
+                <optgroup label={uiText('智能筛选')}>
                   {smartFilters.map((name, i) => (
                     <option key={name} value={states.length + i}>
                       {name}
@@ -392,11 +393,11 @@ export function Organize({
                 aria-pressed={comparing}
                 onClick={() => select(smart ? 0 : states.length)}
               >
-                {smart ? '重置' : '查重'}
+                {smart ? uiText('重置') : uiText('查重')}
               </button>
             )}
             <button disabled={!matches.length} onClick={() => toggle(matches, all)}>
-              {all ? '取消全选' : '全选'} · {matches.length}
+              {all ? uiText('取消全选') : uiText('全选')} · {matches.length}
             </button>
           </div>
         </div>
@@ -404,27 +405,27 @@ export function Organize({
           <>
             <p className="organize-explain">
               {smart === '相同书号'
-                ? '按有效书号归组，兼容 10 位和 13 位。'
-                : '仅按书名和作者列出相似版本，内容可能不同。'}
-              {term.trim() && '搜索会显示同组的所有版本。'}
+                ? uiText('按有效书号归组，兼容 10 位和 13 位。')
+                : uiText('仅按书名和作者列出相似版本，内容可能不同。')}
+              {term.trim() && uiText('搜索会显示同组的所有版本。')}
             </p>
             {!!editions.length && (
               <div className="catalog-scope">
-                <span>找到 {editions.length} 组</span>
+                <span>{uiText('找到')} {editions.length} {uiText('组')}</span>
                 <button className="bulk-compare" aria-pressed={detail} onClick={() => show(!detail)}>
-                  {detail ? '收起详情' : '对比版本'}
+                  {detail ? uiText('收起详情') : uiText('对比版本')}
                 </button>
               </div>
             )}
           </>
         )}
-        {smart === '久未打开' && <p className="organize-explain">至少 30 天没打开，最久的排在前面。</p>}
+        {smart === '久未打开' && <p className="organize-explain">{uiText('至少 30 天没打开，最久的排在前面。')}</p>}
         {matches.slice(0, limit).map((b) => (
           <Fragment key={b.id}>
             {heads.has(b.id) && (
               <div className="edition-group">
                 <h3 className="organize-edition">
-                  第 {heads.get(b.id)!.n} 组 · {heads.get(b.id)!.list.length} 本
+                  {uiText('第')} {heads.get(b.id)!.n} {uiText('组 ·')} {heads.get(b.id)!.list.length} {uiText('本')}
                 </h3>
                 <button
                   onClick={() => {
@@ -435,7 +436,7 @@ export function Organize({
                     )
                   }}
                 >
-                  {heads.get(b.id)!.list.every((b) => selected.has(b.id)) ? '取消本组' : '选中本组'}
+                  {heads.get(b.id)!.list.every((b) => selected.has(b.id)) ? uiText('取消本组') : uiText('选中本组')}
                 </button>
               </div>
             )}
@@ -461,7 +462,7 @@ export function Organize({
                   </>
                 )}
                 {smart === '久未打开' && (
-                  <small>上次打开 {new Date(lastOpened(b, entries)).toLocaleDateString('zh-CN')}</small>
+                  <small>{uiText('上次打开')} {new Date(lastOpened(b, entries)).toLocaleDateString(interfaceLocale())}</small>
                 )}
               </span>
               {b.favorite && <Heart size={14} fill="currentColor" />}
@@ -488,21 +489,21 @@ export function Organize({
                 {files.has(b.id) && <p>{files.get(b.id)}</p>}
                 <p>
                   {b.example !== undefined
-                    ? '内置试读'
-                    : new Date(b.added).toLocaleDateString('zh-CN') + ' 导入'}
-                  {entries[b.id] && ' · 进度 ' + Math.round(entries[b.id].progress.percent * 100) + '%'}
+                    ? uiText('内置试读')
+                    : new Date(b.added).toLocaleDateString(interfaceLocale()) + uiText(' 导入')}
+                  {entries[b.id] && uiText(' · 进度 ') + Math.round(entries[b.id].progress.percent * 100) + '%'}
                 </p>
                 {!!lastOpened(b, entries) && (
-                  <p>上次打开 {new Date(lastOpened(b, entries)).toLocaleDateString('zh-CN')}</p>
+                  <p>{uiText('上次打开')} {new Date(lastOpened(b, entries)).toLocaleDateString(interfaceLocale())}</p>
                 )}
                 {!!b.catalog?.tags?.length && <p>{b.catalog.tags.map((tag) => '#' + tag).join(' ')}</p>}
                 {manage && (
                   <button
                     type="button"
-                    aria-label={'管理 ' + b.title + ' ' + b.format}
+                    aria-label={uiText('管理 ') + b.title + ' ' + b.format}
                     onClick={() => manage(b)}
                   >
-                    管理此版
+                    {uiText('管理此版')}
                     <ChevronRight size={14} />
                   </button>
                 )}
@@ -512,12 +513,12 @@ export function Organize({
         ))}
         {limit < matches.length && (
           <button className="bulk-view-more" onClick={() => extend((n) => n + 48)}>
-            显示更多 · 还有 {matches.length - limit} 本
+            {uiText('显示更多 · 还有')} {matches.length - limit} {uiText('本')}
           </button>
         )}
         {!matches.length && (
           <>
-            <p className="hint">{items.length ? '没有符合条件的书。' : '书库中还没有可整理的书。'}</p>
+            <p className="hint">{items.length ? uiText('没有符合条件的书。') : uiText('书库中还没有可整理的书。')}</p>
             {!!items.length && (
               <button
                 type="button"
@@ -527,32 +528,32 @@ export function Organize({
                   select(0)
                 }}
               >
-                清除筛选
+                {uiText('清除筛选')}
               </button>
             )}
           </>
         )}
         <div className="bulk-foot">
-          {error && <span role="alert">{error}</span>}
+          {error && <span role="alert">{uiText(error)}</span>}
           <div>
-            已选 {checked.length} 本{hidden > 0 && '（含筛选外 ' + hidden + ' 本）'}
+            {uiText('已选')} {checked.length} {uiText('本')}{hidden > 0 && uiText('（含筛选外 ') + hidden + uiText(' 本）')}
             <button disabled={!checked.length} onClick={() => setChecked([])}>
-              清空选择
+              {uiText('清空选择')}
             </button>
           </div>
           <fieldset disabled={!checked.length || busy}>
             <label>
               <FolderInput />
-              移到
+              {uiText('移到')}
               <select
-                aria-label="批量移动分组"
+                aria-label={uiText('批量移动分组')}
                 value=""
                 onChange={(e) => void edit({ group: e.target.value === '-' ? '' : groups[+e.target.value] })}
               >
                 <option disabled value="">
-                  移到分组
+                  {uiText('移到分组')}
                 </option>
-                <option value="-">未分组</option>
+                <option value="-">{uiText('未分组')}</option>
                 {groups.map((g, i) => (
                   <option key={g} value={i}>
                     {g}
@@ -562,13 +563,13 @@ export function Organize({
             </label>
             <button onClick={() => void edit({ favorite: !favorites })}>
               <Heart />
-              {checked.length && favorites ? '取消收藏' : '收藏'}
+              {checked.length && favorites ? uiText('取消收藏') : uiText('收藏')}
             </button>
             <label>
               <BookCheck />
-              标记
+              {uiText('标记')}
               <select
-                aria-label="批量标记"
+                aria-label={uiText('批量标记')}
                 value=""
                 onChange={(e) =>
                   void edit({
@@ -578,11 +579,11 @@ export function Organize({
                 }
               >
                 <option value="" disabled>
-                  标记为
+                  {uiText('标记为')}
                 </option>
-                <option value="want">想读</option>
-                <option value="done">已读完</option>
-                <option value="clear">按阅读记录显示</option>
+                <option value="want">{uiText('想读')}</option>
+                <option value="done">{uiText('已读完')}</option>
+                <option value="clear">{uiText('按阅读记录显示')}</option>
               </select>
             </label>
           </fieldset>
@@ -672,7 +673,7 @@ export function SearchLibrary({
     }
   }
   return (
-    <Drawer kind="allText" title="搜索全库正文" back={back} close={close}>
+    <Drawer kind="allText" title={uiText('搜索全库正文')} back={back} close={close}>
       <form
         className="row"
         onSubmit={(e) => {
@@ -684,9 +685,9 @@ export function SearchLibrary({
           <Search size={20} />
           <input
             className="field"
-            aria-label="搜索全库正文"
+            aria-label={uiText('搜索全库正文')}
             type="search"
-            placeholder="输入一句话或关键词"
+            placeholder={uiText('输入一句话或关键词')}
             value={term}
             autoFocus={!runOnOpen}
             onChange={(e) => {
@@ -710,19 +711,19 @@ export function SearchLibrary({
             }}
           >
             <X size={16} />
-            停止
+            {uiText('停止')}
           </button>
         ) : (
           <button className="primary" disabled={!term.trim() || !active.length}>
-            搜索
+            {uiText('搜索')}
           </button>
         )}
       </form>
       {android && (
         <label className="catalog-scope">
-          搜索范围
+          {uiText('搜索范围')}
           <select
-            aria-label="正文搜索范围"
+            aria-label={uiText('正文搜索范围')}
             value={scope}
             onChange={(e) => {
               sequence.current++
@@ -733,10 +734,10 @@ export function SearchLibrary({
               display([])
             }}
           >
-            <option value="all">全部图书</option>
-            <option value="marked">有笔记或书签</option>
-            <option value="opened">打开过的图书</option>
-            <optgroup label="格式">
+            <option value="all">{uiText('全部图书')}</option>
+            <option value="marked">{uiText('有笔记或书签')}</option>
+            <option value="opened">{uiText('打开过的图书')}</option>
+            <optgroup label={uiText('格式')}>
               {formats.map((f) => (
                 <option key={f} value={'format/' + f}>
                   {f}
@@ -744,7 +745,7 @@ export function SearchLibrary({
               ))}
             </optgroup>
             {!!groups.length && (
-              <optgroup label="分组">
+              <optgroup label={uiText('分组')}>
                 {groups.map((g) => (
                   <option key={g} value={'group/' + g}>
                     {g}
@@ -762,23 +763,23 @@ export function SearchLibrary({
               <Cover key={book.id} book={book} />
             ))}
           </div>
-          <h3>{active.length ? '在 ' + active.length + ' 本书中查找' : '此范围没有图书'}</h3>
+          <h3>{active.length ? uiText('在 ') + active.length + uiText(' 本书中查找') : uiText('此范围没有图书')}</h3>
           <p>
             {active.length
-              ? '输入记得的一句话，点搜索结果就能回到原文。'
+              ? uiText('输入记得的一句话，点搜索结果就能回到原文。')
               : books.length
-                ? '请选择其他搜索范围。'
-                : '先把想读的书导入书库。'}
+                ? uiText('请选择其他搜索范围。')
+                : uiText('先把想读的书导入书库。')}
           </p>
         </div>
       ) : null}
-      <p className="hint">仅搜索本机书库，每本最多显示 10 处。扫描件需有文字层。</p>
+      <p className="hint">{uiText('仅搜索本机书库，每本最多显示 10 处。扫描件需有文字层。')}</p>
       <p aria-live="polite" className="hint">
-        {current || notice}
+        {current || uiText(notice)}
       </p>
       {skipped.length > 0 && (
         <details>
-          <summary>有 {skipped.length} 本无法读取</summary>
+          <summary>{uiText('有')} {skipped.length} {uiText('本无法读取')}</summary>
           {skipped.join('、')}
         </details>
       )}
@@ -802,7 +803,7 @@ export function SearchLibrary({
       ))}
       {limit < results.length && (
         <button className="bulk-view-more" onClick={() => extend((n) => n + 12)}>
-          显示更多 · 还有 {results.length - limit} 本
+          {uiText('显示更多 · 还有')} {results.length - limit} {uiText('本')}
         </button>
       )}
     </Drawer>

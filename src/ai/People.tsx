@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { useState } from 'react'
 import { ChevronRight } from 'lucide-react'
 import type { Source } from './sources'
@@ -20,12 +21,12 @@ export function People({
   if (!focus) return null
   const contacts = ties(focus)
   return (
-    <section className="people-map" aria-label="人物关系图">
+    <section className="people-map" aria-label={uiText('人物关系图')}>
       <div className="people-title">
-        <strong>人物关系</strong>
-        <span>{people.length} 人</span>
+        <strong>{uiText('人物关系')}</strong>
+        <span>{people.length} {uiText('人')}</span>
       </div>
-      <div className="people-rail" role="group" aria-label="选择中心人物">
+      <div className="people-rail" role="group" aria-label={uiText('选择中心人物')}>
         {people.map((name) => (
           <button
             key={name}
@@ -47,13 +48,13 @@ export function People({
             const evidence = sources.find((s) => s.id === source)
             return (
               <div className="people-tie" key={index}>
-                <button onClick={() => select(remote)} aria-label={'以' + remote + '为中心'}>
+                <button onClick={() => select(remote)} aria-label={uiText('以') + remote + uiText('为中心')}>
                   {remote}
                 </button>
                 {evidence && (
                   <button
                     onClick={() => jump(evidence)}
-                    aria-label={from + '到' + to + '，' + relation + '，查看引用 ' + source}
+                    aria-label={from + uiText('到') + to + '，' + relation + uiText('，查看引用 ') + source}
                   >
                     <span>
                       {from === focus ? '→ ' : '← '}
@@ -67,7 +68,7 @@ export function People({
           })}
         </div>
       </div>
-      <small>点人名切换视角，点关系查看原文。</small>
+      <small>{uiText('点人名切换视角，点关系查看原文。')}</small>
     </section>
   )
 }

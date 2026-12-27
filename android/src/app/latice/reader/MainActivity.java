@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -60,6 +61,7 @@ public final class MainActivity extends Activity {
     private boolean introStarted;
     private volatile long launchAt;
     private android.content.SharedPreferences visualPrefs;
+    private String lastSystemLanguage;
     private LaticeVoice voice;
     private boolean volumeTurns;
     private boolean immersiveReading;
@@ -79,7 +81,8 @@ public final class MainActivity extends Activity {
         setContentView(root);
         if (Build.VERSION.SDK_INT >= 34) BackMotion.register(this);
         else if (Build.VERSION.SDK_INT >= 33) BackKey.register(this);
-        visualPrefs = getSharedPreferences("appearance", MODE_PRIVATE);
+        visualPrefs = InterfaceLanguage.preferences(this);
+        lastSystemLanguage = InterfaceLanguage.system().toLanguageTag();
         boolean systemDark = (getResources().getConfiguration().uiMode & 48) == 32;
         boolean dark = visualPrefs.getBoolean("automatic", true) ? systemDark : visualPrefs.getBoolean("dark", false);
         shelfColor = dark ? 0xff09090a : 0xffffffff;
@@ -207,7 +210,7 @@ public final class MainActivity extends Activity {
             else {
                 // A broken runtime or low-memory condition must not cause a restart loop.
                 android.widget.Button retry = new android.widget.Button(MainActivity.this);
-                retry.setText("重新加载书库");
+                retry.setText(InterfaceLanguage.strings(MainActivity.this).getString(R.string.reload_library));
                 retry.setOnClickListener(v -> { root.removeView(v); startReader(); });
                 root.addView(retry, new FrameLayout.LayoutParams(-2, -2, android.view.Gravity.CENTER));
             }
@@ -264,7 +267,7 @@ public final class MainActivity extends Activity {
             } catch (ActivityNotFoundException e) {
                 choosing = null;
                 callback.onReceiveValue(null);
-                toast("系统文件选择器不可用。");
+                toast(R.string.file_open_unavailable);
             }
             return true;
         }
@@ -293,8 +296,9 @@ public final class MainActivity extends Activity {
         if (request == SAVE) files.writeTo(document(uri) ? uri : null);
     }
 
-    private void toast(String message) {
-        runOnUiThread(() -> Toast.makeText(getApplicationContext(), message, Toast.LENGTH_SHORT).show());
+    private void toast(int message) {
+        runOnUiThread(() -> Toast.makeText(getApplicationContext(),
+                InterfaceLanguage.strings(this).getString(message), Toast.LENGTH_SHORT).show());
     }
 
     // Only a user-selected document can receive a copy. JavaScript has no access to local paths.
@@ -342,7 +346,7 @@ public final class MainActivity extends Activity {
                 try { startActivityForResult(intent, SAVE); }
                 catch (ActivityNotFoundException e) {
                     cancel();
-                    toast("系统文件保存面板不可用。");
+                    toast(R.string.file_save_unavailable);
                 }
             });
             return true;
@@ -368,10 +372,10 @@ public final class MainActivity extends Activity {
                     for (int count; (count = input.read(buffer)) != -1; ) output.write(buffer, 0, count);
                     output.flush();
                 } catch (IOException | SecurityException e) {
-                    toast("未能保存文件，请检查空间和保存位置。");
+                    toast(R.string.file_save_failed);
                     return;
                 } finally { source.delete(); }
-                toast("已保存到所选位置");
+                toast(R.string.file_saved);
             }, "latice-export").start();
         }
     }
@@ -478,6 +482,18 @@ public final class MainActivity extends Activity {
 
     public final class ReadingControls {
         private final WebView owner = web;
+        @JavascriptInterface public String retryLabel() {
+            return InterfaceLanguage.strings(MainActivity.this).getString(R.string.reload_library);
+        }
+        @JavascriptInterface public String systemLanguage() {
+            return InterfaceLanguage.system().toLanguageTag();
+        }
+        @JavascriptInterface public String language() {
+            return InterfaceLanguage.choice(visualPrefs);
+        }
+        @JavascriptInterface public boolean setLanguage(String tag) {
+            return owner == web && InterfaceLanguage.select(visualPrefs, tag);
+        }
         @JavascriptInterface public String runtimeInfo() {
             android.content.pm.PackageInfo provider = WebView.getCurrentWebViewPackage();
             return "Android API " + Build.VERSION.SDK_INT + " · WebView " +
@@ -489,7 +505,7 @@ public final class MainActivity extends Activity {
                 try {
                     startActivity(new Intent(android.app.DownloadManager.ACTION_VIEW_DOWNLOADS));
                 } catch (ActivityNotFoundException | SecurityException ignored) {
-                    toast("可在文件管理中找到下载的安装包");
+                    toast(R.string.find_installation_file);
                 }
             });
         }
@@ -777,10 +793,24 @@ public final class MainActivity extends Activity {
         super.onPause();
     }
 
+    private void checkSystemLanguage() {
+        if (paused || web == null || isDestroyed()) return;
+        String current = InterfaceLanguage.system().toLanguageTag();
+        if (current.equals(lastSystemLanguage)) return;
+        lastSystemLanguage = current;
+        web.evaluateJavascript("window.dispatchEvent(new Event('languagechange'))", null);
+    }
+
+    @Override public void onConfigurationChanged(Configuration config) {
+        super.onConfigurationChanged(config);
+        checkSystemLanguage();
+    }
+
     @Override protected void onResume() {
         super.onResume();
         paused = false;
         if (web != null) web.onResume();
+        checkSystemLanguage();
     }
 
     @Override protected void onDestroy() {

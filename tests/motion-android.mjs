@@ -47,6 +47,7 @@ const browser = await chromium.launch({
 })
 const context = await browser.newContext({
   ...devices['Pixel 7'],
+  locale: 'zh-CN',
   viewport: { width: 360, height: 800 },
   reducedMotion: 'no-preference',
 })

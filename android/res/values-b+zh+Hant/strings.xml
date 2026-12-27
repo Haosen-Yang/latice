@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reload_library">重新載入書庫</string>
+    <string name="file_open_unavailable">無法開啟系統檔案選擇器。</string>
+    <string name="file_save_unavailable">無法開啟系統的檔案儲存視窗。</string>
+    <string name="file_save_failed">無法儲存檔案，請檢查可用空間與儲存位置。</string>
+    <string name="file_saved">已儲存到所選位置</string>
+    <string name="find_installation_file">可在檔案管理員中找到下載的安裝檔</string>
+    <string name="browser_required">請先安裝可開啟網頁的瀏覽器</string>
+    <string name="listen">朗讀</string>
+    <string name="listen_previous">上一段</string>
+    <string name="listen_pause">暫停</string>
+    <string name="listen_resume">繼續</string>
+    <string name="listen_next">下一段</string>
+    <string name="listen_stop">結束朗讀</string>
+</resources>

@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { useEffect, useMemo, useState } from 'react'
 import { Drawer } from '../Drawer'
 import { originalFile, type Book, type Content, type Position } from '../library'
@@ -101,68 +102,68 @@ export default function TextTools({ book, doc, place, close, apply }: Props) {
   }
   return (
     <Drawer
-      title="文本整理"
+      title={uiText('文本整理')}
       kind="text-tools"
       close={() => {
         if (!busy) close()
       }}
       action={
         <button className="phone-done" onClick={() => void save()} disabled={!original || busy || invalid}>
-          {busy ? '稍候' : copy ? '另存' : '应用'}
+          {busy ? uiText('稍候') : copy ? uiText('另存') : uiText('应用')}
         </button>
       }
     >
       <div className="document-tools">
         <label>
-          文字编码
+          {uiText('文字编码')}
           <select
-            aria-label="文字编码"
+            aria-label={uiText('文字编码')}
             value={options.encoding}
             onChange={(e) => patch({ encoding: e.target.value as TextOptions['encoding'] })}
           >
             {Object.entries(encodings).map(([v, t]) => (
               <option key={v} value={v}>
-                {v === 'auto' && detected ? '自动识别 · ' + detected.label.toUpperCase() : t}
+                {v === 'auto' && detected ? uiText('自动识别 · ') + detected.label.toUpperCase() : t}
               </option>
             ))}
           </select>
         </label>
         <label>
-          分章方式
+          {uiText('分章方式')}
           <select
-            aria-label="分章方式"
+            aria-label={uiText('分章方式')}
             value={options.headings}
             onChange={(e) => patch({ headings: e.target.value as TextOptions['headings'] })}
           >
-            <option value="auto">自动识别中英文标题</option>
-            <option value="number">数字标题 · 01、</option>
-            <option value="markdown">井号标题 · #</option>
-            <option value="custom">自定义行首</option>
-            <option value="none">仅按长度分段</option>
+            <option value="auto">{uiText('自动识别中英文标题')}</option>
+            <option value="number">{uiText('数字标题 · 01、')}</option>
+            <option value="markdown">{uiText('井号标题 · #')}</option>
+            <option value="custom">{uiText('自定义行首')}</option>
+            <option value="none">{uiText('仅按长度分段')}</option>
           </select>
         </label>
         {options.headings === 'custom' && (
           <>
             <label>
-              标题开头
+              {uiText('标题开头')}
               <input
                 type="text"
-                aria-label="标题开头"
+                aria-label={uiText('标题开头')}
                 value={options.pattern}
                 maxLength={40}
-                placeholder="例如  段落 # "
+                placeholder={uiText('例如  段落 # ')}
                 onChange={(e) => patch({ pattern: e.target.value })}
               />
             </label>
-            <small>可用一个 # 代表中文或阿拉伯数字。例如「卷#」能匹配「卷三」「卷 12」。</small>
+            <small>{uiText('可用一个 # 代表中文或阿拉伯数字。例如「卷#」能匹配「卷三」「卷 12」。')}</small>
           </>
         )}
         <label className="row">
-          合并段中断行
+          {uiText('合并段中断行')}
           <input type="checkbox" checked={options.join} onChange={(e) => patch({ join: e.target.checked })} />
         </label>
         <label className="row">
-          清除隐藏控制符
+          {uiText('清除隐藏控制符')}
           <input
             type="checkbox"
             checked={options.clean}
@@ -170,21 +171,21 @@ export default function TextTools({ book, doc, place, close, apply }: Props) {
           />
         </label>
         <div className="doc-preview-title">
-          <strong>开头预览</strong>
-          <button onClick={() => patch(autoText)}>恢复默认</button>
+          <strong>{uiText('开头预览')}</strong>
+          <button onClick={() => patch(autoText)}>{uiText('恢复默认')}</button>
         </div>
         {preview?.titles.length ? (
           <small>{preview.titles.join('　·　')}</small>
         ) : options.headings !== 'none' && preview ? (
-          <small>开头暂未匹配到章节标题</small>
+          <small>{uiText('开头暂未匹配到章节标题')}</small>
         ) : null}
         {preview && <div className="text-sample" dangerouslySetInnerHTML={{ __html: preview.sample }} />}
         <small>
           {copy
-            ? '这本书已有笔记或书签。另存为 HTML 整理版，保留原书和标记。'
-            : '只在本机调整这本书，不改动原文件。分章会影响其他设备的进度定位。'}
+            ? uiText('这本书已有笔记或书签。另存为 HTML 整理版，保留原书和标记。')
+            : uiText('只在本机调整这本书，不改动原文件。分章会影响其他设备的进度定位。')}
         </small>
-        {message && <p role="alert">{message}</p>}
+        {message && <p role="alert">{uiText(message)}</p>}
       </div>
     </Drawer>
   )

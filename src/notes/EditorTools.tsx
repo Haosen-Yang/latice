@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { useMemo, useState, useLayoutEffect, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import {
@@ -77,8 +78,8 @@ export function TextSearch({
       <div>
         <Search size={19} />
         <input
-          aria-label="查找正文"
-          placeholder="查找正文"
+          aria-label={uiText('查找正文')}
+          placeholder={uiText('查找正文')}
           autoFocus
           value={term}
           onChange={(e) => {
@@ -86,30 +87,30 @@ export function TextSearch({
             move(0)
           }}
         />
-        <small role="status">{term && (matches.length ? idx + 1 + ' / ' + matches.length : '无结果')}</small>
-        <button aria-label="上一个匹配" disabled={!match} onClick={() => focus(idx - 1)}>
+        <small role="status">{term && (matches.length ? idx + 1 + ' / ' + matches.length : uiText('无结果'))}</small>
+        <button aria-label={uiText('上一个匹配')} disabled={!match} onClick={() => focus(idx - 1)}>
           <ChevronUp />
         </button>
-        <button aria-label="下一个匹配" disabled={!match} onClick={() => focus(idx + 1)}>
+        <button aria-label={uiText('下一个匹配')} disabled={!match} onClick={() => focus(idx + 1)}>
           <ChevronDown />
         </button>
-        <button aria-label="关闭查找" onClick={close}>
+        <button aria-label={uiText('关闭查找')} onClick={close}>
           <X />
         </button>
       </div>
       <div>
         <Replace size={19} />
         <input
-          aria-label="替换内容"
-          placeholder="替换为"
+          aria-label={uiText('替换内容')}
+          placeholder={uiText('替换为')}
           value={replacement}
           onChange={(e) => replace(e.target.value)}
         />
         <button disabled={!match} onClick={() => apply()}>
-          替换
+          {uiText('替换')}
         </button>
         <button disabled={!match} onClick={() => apply(true)}>
-          全部替换
+          {uiText('全部替换')}
         </button>
       </div>
       {match && (
@@ -167,7 +168,7 @@ export function NoteMenu(props: Props) {
     <div onKeyDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}>
       <Drawer
         kind="editor-menu"
-        title={confirm ? '放弃修改？' : '笔记选项'}
+        title={confirm ? uiText('放弃修改？') : uiText('笔记选项')}
         short
         close={close}
         back={confirm ? () => ask(false) : undefined}
@@ -176,90 +177,90 @@ export function NoteMenu(props: Props) {
           {confirm ? (
             <>
               <p>
-                {existing ? '会清除本条草稿，保留上次保存的笔记。' : '会删除当前草稿，其他笔记不会受影响。'}
+                {existing ? uiText('会清除本条草稿，保留上次保存的笔记。') : uiText('会删除当前草稿，其他笔记不会受影响。')}
               </p>
               <button className="en-destructive" onClick={() => run(props.discard)}>
                 <Trash2 />
-                确认放弃
+                {uiText('确认放弃')}
               </button>
               <button onClick={close}>
                 <NotebookPen />
-                继续编辑
+                {uiText('继续编辑')}
               </button>
             </>
           ) : (
             <>
               <p>
-                {Array.from(text.replace(/\s/g, '')).length} 字符
-                {tasks.total > 0 ? ' · 已完成 ' + tasks.done + ' / ' + tasks.total + ' 项' : ''}
+                {Array.from(text.replace(/\s/g, '')).length} {uiText('字符')}
+                {tasks.total > 0 ? uiText(' · 已完成 ') + tasks.done + ' / ' + tasks.total + uiText(' 项') : ''}
               </p>
               <button onClick={() => run(props.pin)}>
                 {pinned ? <PinOff /> : <Pin />}
-                {pinned ? '取消置顶' : '置顶笔记'}
+                {pinned ? uiText('取消置顶') : uiText('置顶笔记')}
               </button>
               {props.arrange && (
                 <button onClick={() => run(props.arrange!)}>
                   <Rows3 />
-                  图文排版
+                  {uiText('图文排版')}
                 </button>
               )}
               {props.position && (
                 <button onClick={() => run(props.position!)}>
                   <ImageIcon />
-                  在手写页放置图片
+                  {uiText('在手写页放置图片')}
                 </button>
               )}
               {props.scan && (
                 <button onClick={() => run(props.scan!)}>
                   <NotebookPen />
-                  识别图片与手写
+                  {uiText('识别图片与手写')}
                 </button>
               )}
               {props.versions && (
                 <button onClick={() => run(props.versions!)}>
                   <CalendarClock />
-                  版本历史
+                  {uiText('版本历史')}
                 </button>
               )}
               <button onClick={() => run(props.find)}>
                 <Search />
-                查找与替换
+                {uiText('查找与替换')}
               </button>
               <button onClick={() => run(props.today)}>
                 <CalendarClock />
-                插入日期和时间
+                {uiText('插入日期和时间')}
               </button>
               <button onClick={copy} disabled={!text}>
                 <Copy />
-                复制全部文字
+                {uiText('复制全部文字')}
               </button>
-              {warning && <p role="alert">{warning}</p>}
+              {warning && <p role="alert">{uiText(warning)}</p>}
               {!existing && (
                 <button disabled={!props.content} onClick={() => run(props.again)}>
                   <SquarePen />
-                  存后新建
+                  {uiText('存后新建')}
                 </button>
               )}
               <button onClick={() => run(props.defer)}>
                 <NotebookPen />
-                暂存草稿并退出
+                {uiText('暂存草稿并退出')}
               </button>
               {props.recover ? (
                 <button onClick={() => run(props.recover!)}>
                   <Undo2 />
-                  撤销清空
+                  {uiText('撤销清空')}
                 </button>
               ) : (
                 props.canClear && (
                   <button onClick={() => run(props.clear)}>
                     <ArchiveRestore />
-                    清空草稿
+                    {uiText('清空草稿')}
                   </button>
                 )
               )}
               <button className="en-destructive" onClick={() => ask(true)}>
                 <Trash2 />
-                放弃修改
+                {uiText('放弃修改')}
               </button>
             </>
           )}

@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { SmartEditor } from './SmartEditor'
 import { smartMatches, type Rule } from './smart'
 import { Grid2x2, List, FolderCog, Link2, CalendarDays } from 'lucide-react'
@@ -155,31 +156,31 @@ export function NotebookEmpty({
       ) : (
         <Icon />
       )}
-      <h3>{title}</h3>
-      <p>{hint}</p>
+      <h3>{uiText(title)}</h3>
+      <p>{uiText(hint)}</p>
       <div>
-        {search && clearSearch && <button onClick={clearSearch}>清除搜索</button>}
+        {search && clearSearch && <button onClick={clearSearch}>{uiText('清除搜索')}</button>}
         {constrained && (search || !!tag || hidden) ? (
           <button onClick={resetScope}>
             <ListRestart />
-            清除筛选
+            {uiText('清除筛选')}
           </button>
         ) : scope !== 'all' && (!canWrite || (scope !== 'pen' && !scope.startsWith('folder:'))) ? (
           <button onClick={showAll}>
             <ArrowLeft />
-            {search ? '搜索全部' : '返回全部'}
+            {search ? uiText('搜索全部') : uiText('返回全部')}
           </button>
         ) : null}
         {canWrite && compose && scope === 'photo' && (
           <button onClick={compose}>
             <SquarePen />
-            写笔记
+            {uiText('写笔记')}
           </button>
         )}
         {canWrite && writeInk && scope === 'pen' && (
           <button onClick={writeInk}>
             <PenLine />
-            新建手写笔记
+            {uiText('新建手写笔记')}
           </button>
         )}
       </div>
@@ -263,7 +264,7 @@ function Notebooks({
   if (editing !== undefined)
     return (
       <Drawer
-        title={removing ? '移除笔记本' : editing ? '编辑笔记本' : '新建笔记本'}
+        title={removing ? uiText('移除笔记本') : editing ? uiText('编辑笔记本') : uiText('新建笔记本')}
         back={() => (removing ? remove(false) : change())}
         kind="notebook"
         short
@@ -271,13 +272,13 @@ function Notebooks({
       >
         {removing ? (
           <div className="nt-lines">
-            <p>移除「{editing}」后，这个笔记本及子笔记本中的笔记会保留在「未归类」，原书和笔迹也会保留。</p>
+            <p>{uiText('移除「')}{editing}{uiText('」后，这个笔记本及子笔记本中的笔记会保留在「未归类」，原书和笔迹也会保留。')}</p>
             <button className="nt-danger" disabled={busy} onClick={() => save('')}>
               <Trash2 />
-              确认移除笔记本
+              {uiText('确认移除笔记本')}
             </button>
             <button disabled={busy} onClick={() => remove(false)}>
-              取消
+              {uiText('取消')}
             </button>
           </div>
         ) : (
@@ -292,24 +293,24 @@ function Notebooks({
               <Folder />
               <input
                 autoFocus
-                aria-label="笔记本名称"
-                placeholder="笔记本名称"
+                data-ui-label="笔记本名称" aria-label={uiText('笔记本名称')}
+                placeholder={uiText('笔记本名称')}
                 maxLength={40}
                 value={name}
                 onChange={(e) => rename(e.target.value)}
               />
               <button disabled={busy || !valid} type="submit">
-                {editing ? '保存' : '创建'}
+                {editing ? uiText('保存') : uiText('创建')}
               </button>
             </label>
             {duplicate ? (
-              <p role="alert">此名称已被使用。</p>
+              <p role="alert">{uiText('此名称已被使用。')}</p>
             ) : descendant ? (
-              <p role="alert">不能移到自己的子笔记本。</p>
+              <p role="alert">{uiText('不能移到自己的子笔记本。')}</p>
             ) : tooLong ? (
-              <p role="alert">包含子笔记本的完整名称最多 40 字。</p>
+              <p role="alert">{uiText('包含子笔记本的完整名称最多 40 字。')}</p>
             ) : (
-              <p>用 / 分隔层级，如“读书/古籍”。打开上级也能看到子笔记本里的记录。</p>
+              <p>{uiText('用 / 分隔层级，如“读书/古籍”。打开上级也能看到子笔记本里的记录。')}</p>
             )}
             {editing && editing.length <= 38 && (
               <button
@@ -320,7 +321,7 @@ function Notebooks({
                   rename(editing + '/')
                   requestAnimationFrame(() => {
                     const field = document.querySelector<HTMLInputElement>(
-                      'dialog[open] input[aria-label="笔记本名称"]',
+                      'dialog[open] input[data-ui-label="笔记本名称"]',
                     )
                     field?.focus()
                     field?.setSelectionRange(editing.length + 1, editing.length + 1)
@@ -328,13 +329,13 @@ function Notebooks({
                 }}
               >
                 <FolderPlus />
-                新建子笔记本
+                {uiText('新建子笔记本')}
               </button>
             )}
             {editing && (
               <button type="button" disabled={busy} className="nt-danger" onClick={() => remove(true)}>
                 <Trash2 />
-                移除笔记本
+                {uiText('移除笔记本')}
               </button>
             )}
           </form>
@@ -343,11 +344,11 @@ function Notebooks({
       </Drawer>
     )
   return (
-    <Drawer title="笔记本" short kind="notebook" close={close}>
+    <Drawer title={uiText('笔记本')} short kind="notebook" close={close}>
       <div className="nt-lines nt-index">
         <button onClick={() => change('')}>
           <FolderPlus />
-          新建笔记本
+          {uiText('新建笔记本')}
         </button>
         {rows.map(([folder, count]) => (
           <div key={folder} className="nt-pair">
@@ -361,19 +362,19 @@ function Notebooks({
               <span className="cut">{folder.split('/').at(-1) || folder}</span>
               <small>{count}</small>
             </button>
-            <button aria-label={'编辑笔记本「' + folder + '」'} onClick={() => change(folder)}>
+            <button aria-label={uiText('编辑笔记本「') + folder + '」'} onClick={() => change(folder)}>
               <Ellipsis />
             </button>
           </div>
         ))}
         <button aria-pressed={scope === 'folder:'} onClick={() => enter('folder:')}>
           <Inbox />
-          未归类<small>{all.filter((e) => !e.mark.folder).length}</small>
+          {uiText('未归类')}<small>{all.filter((e) => !e.mark.folder).length}</small>
         </button>
-        <h3>智能笔记本</h3>
+        <h3>{uiText('智能笔记本')}</h3>
         <button onClick={() => setRule({ name: '', query: '', types: [] })}>
           <FolderCog />
-          新建智能笔记本
+          {uiText('新建智能笔记本')}
         </button>
         {rules.map((r) => (
           <div key={r.name} className="nt-pair">
@@ -385,12 +386,12 @@ function Notebooks({
               <span className="cut">{r.name}</span>
               <small>{smartMatches(all, books, r).length}</small>
             </button>
-            <button aria-label={'编辑智能笔记本「' + r.name + '」'} onClick={() => setRule(r)}>
+            <button aria-label={uiText('编辑智能笔记本「') + r.name + '」'} onClick={() => setRule(r)}>
               <Ellipsis />
             </button>
           </div>
         ))}
-        <h3>智能筛选</h3>
+        <h3>{uiText('智能筛选')}</h3>
         {(
           [
             ['linked', '有关联', Link2],
@@ -399,14 +400,14 @@ function Notebooks({
         ).map(([id, label, Icon]) => (
           <button key={id} aria-pressed={scope === id} onClick={() => enter(id)}>
             <Icon />
-            {label}
+            {uiText(label)}
             <small>{smartMatches(all, books, { name: '', query: '', types: [id] }).length}</small>
           </button>
         ))}
         {smart.map(([id, label, Icon]) => (
           <button aria-pressed={scope === id} key={id} onClick={() => enter(id)}>
             <Icon />
-            {label}
+            {uiText(label)}
             <small>{id === 'trash' ? removed : all.filter((e) => inScope(e.mark, id)).length}</small>
           </button>
         ))}
@@ -441,38 +442,38 @@ export function NotebookTools(props: Toolbar) {
     <>
       {selecting ? (
         <div className="nt-commands nt-select">
-          <button onClick={() => select(null)}>取消</button>
-          <strong aria-live="polite">已选 {chosen.length} 条</strong>
+          <button onClick={() => select(null)}>{uiText('取消')}</button>
+          <strong aria-live="polite">{uiText('已选')} {chosen.length} {uiText('条')}</strong>
           <button onClick={() => select(new Set(hasSelection ? [] : entries.map((e) => e.key)))}>
-            {hasSelection ? '取消全选' : '全选'}
+            {hasSelection ? uiText('取消全选') : uiText('全选')}
           </button>
         </div>
       ) : (
         <div className="nt-commands">
           {scope !== 'all' && (
-            <button className="nt-back" aria-label="清除笔记筛选" onClick={() => props.choose('all')}>
+            <button className="nt-back" aria-label={uiText('清除笔记筛选')} onClick={() => props.choose('all')}>
               <ArrowLeft />
-              全部
+              {uiText('全部')}
             </button>
           )}
           <button
             className="nt-folders"
-            aria-label="笔记本与筛选"
+            aria-label={uiText('笔记本与筛选')}
             aria-haspopup="dialog"
             onClick={() => setView('folders')}
           >
             {scope === 'all' && <Folder />}
-            <span className="cut">{scope === 'all' ? '笔记本' : scopeName(scope)}</span>
+            <span className="cut">{scope === 'all' ? uiText('笔记本') : scopeName(scope)}</span>
             <ChevronDown />
           </button>
           {scope === 'all' && props.all.length > 0 && (
             <>
-              <button aria-label="未完成待办" onClick={() => props.choose('task')}>
-                待办
+              <button aria-label={uiText('未完成待办')} onClick={() => props.choose('task')}>
+                {uiText('待办')}
               </button>
               {props.all.some(({ mark }) => inScope(mark, 'pen')) && (
-                <button aria-label="手写筛选" onClick={() => props.choose('pen')}>
-                  手写
+                <button aria-label={uiText('手写筛选')} onClick={() => props.choose('pen')}>
+                  {uiText('手写')}
                 </button>
               )}
             </>
@@ -480,32 +481,32 @@ export function NotebookTools(props: Toolbar) {
           {scope === 'all' && !props.all.length && props.removed > 0 && (
             <button onClick={() => props.choose('trash')}>
               <Trash2 />
-              最近删除 {props.removed}
+              {uiText('最近删除')} {props.removed}
             </button>
           )}
           {entries.length > 0 && (
             <>
               {trash ? (
-                <button onClick={toggleBrief}>{brief ? '详情' : '简略'}</button>
+                <button onClick={toggleBrief}>{brief ? uiText('详情') : uiText('简略')}</button>
               ) : (
                 <button
                   className="nt-order"
-                  aria-label="排序与更多操作"
+                  aria-label={uiText('排序与更多操作')}
                   aria-haspopup="dialog"
                   onClick={() => setView('options')}
                 >
                   <ArrowUpDown />
-                  整理
+                  {uiText('整理')}
                 </button>
               )}
-              <button onClick={() => select(new Set())}>多选</button>
+              <button onClick={() => select(new Set())}>{uiText('多选')}</button>
             </>
           )}
         </div>
       )}
       {view === 'folders' && <Notebooks {...props} close={close} />}
       {view === 'options' && (
-        <Drawer kind="notebook" short title="整理笔记" close={close}>
+        <Drawer kind="notebook" short title={uiText('整理笔记')} close={close}>
           <div className="nt-lines">
             {!trash && (
               <>
@@ -518,9 +519,9 @@ export function NotebookTools(props: Toolbar) {
                   }}
                 >
                   <Link2 />
-                  笔记图谱
+                  {uiText('笔记图谱')}
                 </button>
-                <h3>排序方式</h3>
+                <h3>{uiText('排序方式')}</h3>
                 {(Object.keys(sortNames) as SortMode[]).map((m) => (
                   <button
                     key={m}
@@ -530,13 +531,13 @@ export function NotebookTools(props: Toolbar) {
                       close()
                     }}
                   >
-                    {sortNames[m]}
+                    {uiText(sortNames[m])}
                     {m === mode && <Check className="nt-check" />}
                   </button>
                 ))}
               </>
             )}
-            <h3>显示与整理</h3>
+            <h3>{uiText('显示与整理')}</h3>
             {scope !== 'task' && (
               <button
                 onClick={() => {
@@ -545,7 +546,7 @@ export function NotebookTools(props: Toolbar) {
                 }}
               >
                 {props.gallery ? <List /> : <Grid2x2 />}
-                {props.gallery ? '切换到列表' : '切换到缩略图'}
+                {props.gallery ? uiText('切换到列表') : uiText('切换到缩略图')}
               </button>
             )}
             {(!props.gallery || scope === 'task') && (
@@ -556,7 +557,7 @@ export function NotebookTools(props: Toolbar) {
                 }}
               >
                 <ListFilter />
-                {brief ? '显示完整预览' : '仅显示标题和摘要'}
+                {brief ? uiText('显示完整预览') : uiText('仅显示标题和摘要')}
               </button>
             )}
             {!trash && (
@@ -569,7 +570,7 @@ export function NotebookTools(props: Toolbar) {
                   disabled={!chosen.some(hasCard)}
                 >
                   <Layers />
-                  复习笔记<small>{chosen.filter(hasCard).length}</small>
+                  {uiText('复习笔记')}<small>{chosen.filter(hasCard).length}</small>
                 </button>
                 <button
                   onClick={() => {
@@ -579,7 +580,7 @@ export function NotebookTools(props: Toolbar) {
                   disabled={!chosen.length}
                 >
                   <Share />
-                  导出笔记<small>{chosen.length}</small>
+                  {uiText('导出笔记')}<small>{chosen.length}</small>
                 </button>
               </>
             )}
@@ -663,7 +664,7 @@ export function NoteActions({ initial, entry, books, update, close, edit, open, 
     <Drawer
       kind="notebook"
       short
-      title={view === 'remove' ? '移至最近删除？' : '笔记操作'}
+      title={view === 'remove' ? uiText('移至最近删除？') : uiText('笔记操作')}
       back={view ? () => (initial ? close() : setView(undefined)) : undefined}
       close={close}
     >
@@ -671,16 +672,16 @@ export function NoteActions({ initial, entry, books, update, close, edit, open, 
         <strong className="nt-note-name cut">{free ? mark.label : book.title + ' · ' + mark.label}</strong>
         {view === 'remove' ? (
           <>
-            <p>之后可以在「笔记本」的「最近删除」中恢复。</p>
+            <p>{uiText('之后可以在「笔记本」的「最近删除」中恢复。')}</p>
             <button
               disabled={busy}
               className="nt-danger"
               onClick={() => perform(() => run({ kind: 'trash' }))}
             >
               <Trash2 />
-              确认删除
+              {uiText('确认删除')}
             </button>
-            <button onClick={() => (initial ? close() : setView(undefined))}>取消</button>
+            <button onClick={() => (initial ? close() : setView(undefined))}>{uiText('取消')}</button>
           </>
         ) : (
           <>
@@ -691,7 +692,7 @@ export function NoteActions({ initial, entry, books, update, close, edit, open, 
               }}
             >
               <SquarePen />
-              编辑笔记
+              {uiText('编辑笔记')}
             </button>
             {!free && (
               <button
@@ -701,17 +702,17 @@ export function NoteActions({ initial, entry, books, update, close, edit, open, 
                 }}
               >
                 <BookOpen />
-                回到原文
+                {uiText('回到原文')}
                 <ChevronRight />
               </button>
             )}
             <button disabled={busy} onClick={() => perform(() => run({ kind: 'pin', pinned: !mark.pinned }))}>
               {mark.pinned ? <PinOff /> : <Pin />}
-              {mark.pinned ? '取消置顶' : '置顶笔记'}
+              {mark.pinned ? uiText('取消置顶') : uiText('置顶笔记')}
             </button>
             <button disabled={busy} onClick={() => setView('move')}>
               <FolderInput />
-              移到笔记本<small className="cut">{mark.folder || '未归类'}</small>
+              {uiText('移到笔记本')}<small className="cut">{mark.folder || uiText('未归类')}</small>
             </button>
             {text && (
               <button
@@ -724,12 +725,12 @@ export function NoteActions({ initial, entry, books, update, close, edit, open, 
                 }
               >
                 <Clipboard />
-                复制文字
+                {uiText('复制文字')}
               </button>
             )}
             <button disabled={busy} onClick={copy}>
               <Copy />
-              {free ? '创建副本' : '另存为随手记'}
+              {free ? uiText('创建副本') : uiText('另存为随手记')}
             </button>
             <button
               disabled={busy}
@@ -739,15 +740,15 @@ export function NoteActions({ initial, entry, books, update, close, edit, open, 
               }}
             >
               <Share />
-              导出笔记
+              {uiText('导出笔记')}
             </button>
             <button disabled={busy} className="nt-danger" onClick={() => setView('remove')}>
               <Trash2 />
-              删除笔记
+              {uiText('删除笔记')}
             </button>
           </>
         )}
-        {warning && <p role="alert">{warning}</p>}
+        {warning && <p role="alert">{uiText(warning)}</p>}
       </div>
     </Drawer>
   )

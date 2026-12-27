@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { useState, useEffect, useMemo } from 'react'
 import { Circle, CircleCheck, ChevronRight, ChevronDown, Search } from 'lucide-react'
 import { bookLookup } from '../book-filters'
@@ -74,18 +75,18 @@ export function BookScope({
         aria-expanded={expanded}
         onClick={() => expand(!expanded)}
       >
-        <span>{items ? '选择恢复图书' : '选择备份图书'}</span>
-        {count === undefined ? '全部' : count + ' 本'}
+        <span>{items ? uiText('选择恢复图书') : uiText('选择备份图书')}</span>
+        {count === undefined ? uiText('全部') : count + uiText(' 本')}
         {expanded ? <ChevronDown /> : <ChevronRight />}
       </button>
       {expanded && (
         <div>
           {error ? (
-            <p role="alert">读取书库失败，请收起后重试。</p>
+            <p role="alert">{uiText('读取书库失败，请收起后重试。')}</p>
           ) : !books ? (
-            <p className="hint">正在读取书库…</p>
+            <p className="hint">{uiText('正在读取书库…')}</p>
           ) : !books.length ? (
-            <p className="hint">书库里还没有导入的图书。</p>
+            <p className="hint">{uiText('书库里还没有导入的图书。')}</p>
           ) : (
             <>
               <label className="filter-input">
@@ -94,8 +95,8 @@ export function BookScope({
                   type="search"
                   disabled={busy}
                   className="field"
-                  placeholder="书名、作者、分组或标签"
-                  aria-label="筛选备份图书"
+                  placeholder={uiText('书名、作者、分组或标签')}
+                  aria-label={uiText('筛选备份图书')}
                   value={term}
                   onChange={(e) => {
                     search(e.target.value)
@@ -105,10 +106,10 @@ export function BookScope({
               </label>
               <div className="scope-tools">
                 <button type="button" disabled={busy || !visible.length} onClick={() => toggle(visible, all)}>
-                  {all ? '取消全选' : '全选'} · {visible.length}
+                  {all ? uiText('取消全选') : uiText('全选')} · {visible.length}
                 </button>
                 <button type="button" disabled={busy || !count} onClick={() => choose(new Set())}>
-                  清空选择
+                  {uiText('清空选择')}
                 </button>
               </div>
               {visible.slice(0, limit).map((book) => {
@@ -132,13 +133,13 @@ export function BookScope({
               })}
               {limit < visible.length && (
                 <button type="button" className="vault-back" onClick={() => show(limit + 30)}>
-                  显示更多
+                  {uiText('显示更多')}
                 </button>
               )}
               <p className="hint">
                 {items
-                  ? '取消勾选新书时，其批注也会跳过。已有图书不会重复恢复。'
-                  : '仅限制图书原件、封面和分组。上方若勾选笔记，会备份所有已保存的笔记。'}
+                  ? uiText('取消勾选新书时，其批注也会跳过。已有图书不会重复恢复。')
+                  : uiText('仅限制图书原件、封面和分组。上方若勾选笔记，会备份所有已保存的笔记。')}
               </p>
             </>
           )}

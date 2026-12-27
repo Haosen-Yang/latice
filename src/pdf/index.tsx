@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { android } from '../android'
 import { createPortal } from 'react-dom'
 import {
@@ -630,7 +631,7 @@ export function PdfPage({
                 <InternalLinks key={page} book={book} page={page} jump={jump} notify={notify} />
               )}
 
-              {record && !update && <canvas className="page-ink" ref={preview} aria-label="对照页批注" />}
+              {record && !update && <canvas className="page-ink" ref={preview} aria-label={uiText('对照页批注')} />}
               {record && update && notify && (
                 <PageInk
                   page={page}
@@ -646,7 +647,7 @@ export function PdfPage({
             </div>
           </div>
           {spread && (
-            <div className="pdf-neighbour" aria-label="下一页预览">
+            <div className="pdf-neighbour" aria-label={uiText('下一页预览')}>
               <PdfPage
                 book={book}
                 record={record}
@@ -662,7 +663,7 @@ export function PdfPage({
       )}
       {side && (
         <span className="pdf-part" aria-hidden="true">
-          {side === 'left' ? '左栏' : '右栏'}
+          {side === 'left' ? uiText('左栏') : uiText('右栏')}
         </span>
       )}
       {picking &&
@@ -678,7 +679,7 @@ export function PdfPage({
             <Drawer
               key={paper === undefined ? 'layout' : 'references'}
               kind="pdf-layout"
-              title={paper === undefined ? 'PDF 版式' : '图表与参考文献'}
+              title={paper === undefined ? uiText('PDF 版式') : uiText('图表与参考文献')}
               short={paper === undefined}
               done
               close={closePicker}
@@ -700,13 +701,13 @@ export function PdfPage({
                     <button
                       key={mode}
                       type="button"
-                      aria-label={title}
+                      aria-label={uiText(title)}
                       aria-pressed={layout.mode === mode}
                       onClick={() => change({ ...layout, mode })}
                     >
                       <Icon />
                       <span>
-                        {title}
+                        {uiText(title)}
                         <small>{detail}</small>
                       </span>
                       {layout.mode === mode && <Check />}
@@ -714,9 +715,9 @@ export function PdfPage({
                   ))}
                   {layout.mode === 'reflow' ? (
                     <label className="pdf-adjust scale-control">
-                      字号
+                      {uiText('字号')}
                       <input
-                        aria-label="重排字号"
+                        aria-label={uiText('重排字号')}
                         type="range"
                         min="14"
                         max="32"
@@ -734,20 +735,20 @@ export function PdfPage({
                       <button
                         type="button"
                         aria-pressed={layout.crop}
-                        aria-label="智能裁边"
+                        aria-label={uiText('智能裁边')}
                         onClick={() => change({ ...layout, crop: !layout.crop })}
                       >
                         <Scissors />
                         <span>
-                          智能裁边<small>收起白边，保留已有批注的页面边缘</small>
+                          {uiText('智能裁边')}<small>{uiText('收起白边，保留已有批注的页面边缘')}</small>
                         </span>
                         {layout.crop && <Check />}
                       </button>
                       {layout.crop && (
                         <label className="pdf-adjust scale-control">
-                          裁边幅度
+                          {uiText('裁边幅度')}
                           <input
-                            aria-label="裁边幅度"
+                            aria-label={uiText('裁边幅度')}
                             type="range"
                             min="5"
                             max="100"
@@ -764,10 +765,10 @@ export function PdfPage({
                       )}
                     </>
                   )}
-                  <button type="button" aria-label="图表与参考文献" onClick={() => showPaper('')}>
+                  <button type="button" aria-label={uiText('图表与参考文献')} onClick={() => showPaper('')}>
                     <LibraryBig />
                     <span>
-                      图表与参考文献<small>查本页引用、图表标题和 DOI</small>
+                      {uiText('图表与参考文献')}<small>{uiText('查本页引用、图表标题和 DOI')}</small>
                     </span>
                   </button>
                   <button
@@ -779,15 +780,15 @@ export function PdfPage({
                   >
                     <ScanText />
                     <span>
-                      {correction ? '校订本页文字' : '识别本页文字'}
-                      <small>保存到本页笔记，可用于搜索、朗读和重排</small>
+                      {correction ? uiText('校订本页文字') : uiText('识别本页文字')}
+                      <small>{uiText('保存到本页笔记，可用于搜索、朗读和重排')}</small>
                     </span>
                   </button>
                   <p>
                     {(layout.mode === 'spread' || layout.mode === 'pair') && (width < 560 || scale > 1)
-                      ? '请横屏或使用宽屏，将缩放调到 100% 以内。'
+                      ? uiText('请横屏或使用宽屏，将缩放调到 100% 以内。')
                       : ''}
-                    版式按文件记住。批注时返回完整原页，退出批注后恢复。
+                    {uiText('版式按文件记住。批注时返回完整原页，退出批注后恢复。')}
                   </p>
                 </div>
               )}

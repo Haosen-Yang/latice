@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { useState } from 'react'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import type { Source } from './sources'
@@ -58,7 +59,7 @@ export default function MindMap({
             <li key={id}>
               <button type="button" className="map-topic" aria-expanded={active} onClick={() => toggle(id)}>
                 <span>{label}</span>
-                {children.length > 0 && <small>{children.length} 项</small>}
+                {children.length > 0 && <small>{children.length} {uiText('项')}</small>}
                 {active ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
               </button>
               {active && (
@@ -84,7 +85,7 @@ export default function MindMap({
     )
   }
   return (
-    <div className="ai-map" role="group" aria-label="知识导图">
+    <div className="ai-map" role="group" aria-label={uiText('知识导图')}>
       <button type="button" className="map-root" aria-expanded={open.has(0)} onClick={() => toggle(0)}>
         {set.title}
         {open.has(0) ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
@@ -95,7 +96,7 @@ export default function MindMap({
         type="button"
         onClick={() => setOpen(open.size === ids.size ? new Set([0]) : ids)}
       >
-        {open.size === ids.size ? '收起全部分支' : '展开全部分支'}
+        {open.size === ids.size ? uiText('收起全部分支') : uiText('展开全部分支')}
       </button>
     </div>
   )

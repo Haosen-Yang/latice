@@ -79,12 +79,12 @@
 .mi-transfer .mi-align button:disabled {
   opacity: 0.42;
 }
-.mi-toolset button[aria-label='多选笔迹'][aria-pressed='true'] {
+.mi-toolset button[data-ui-label='多选笔迹'][aria-pressed='true'] {
   color: var(--phone-paper);
   background: var(--fg);
   border-radius: 22px;
 }
-.mi-toolset button[aria-label='多选笔迹'] span {
+.mi-toolset button[data-ui-label='多选笔迹'] span {
   color: inherit;
 }
 .ink-export {

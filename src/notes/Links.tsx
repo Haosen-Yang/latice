@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -88,8 +89,8 @@ export function NoteLinks(props: PickerProps) {
       <button
         type="button"
         className="nl-trigger"
-        title="关联笔记"
-        aria-label="关联笔记"
+        title={uiText('关联笔记')}
+        aria-label={uiText('关联笔记')}
         aria-haspopup="dialog"
         aria-expanded={shown}
         onClick={() => show(true)}
@@ -122,13 +123,13 @@ function LinkPicker({ books, value = [], change, self, close }: PickerProps & { 
   const remove = (key: string) => change(value.filter((ref) => noteKey(ref) !== key))
   const full = selected.size >= 50
   return (
-    <Drawer title="关联笔记" kind="note-links" close={close} done>
+    <Drawer title={uiText('关联笔记')} kind="note-links" close={close} done>
       <div className="nl-search">
         <Search size={18} />
         <input
           type="search"
-          placeholder="搜索笔记、摘录或书名"
-          aria-label="搜索关联笔记"
+          placeholder={uiText('搜索笔记、摘录或书名')}
+          aria-label={uiText('搜索关联笔记')}
           value={query}
           onChange={(e) => {
             search(e.target.value)
@@ -138,18 +139,18 @@ function LinkPicker({ books, value = [], change, self, close }: PickerProps & { 
       </div>
       <p className="nl-caption" role="status">
         {full
-          ? '最多关联 50 条，取消勾选可更换'
+          ? uiText('最多关联 50 条，取消勾选可更换')
           : selected.size
-            ? '已关联 ' + selected.size + ' 条'
-            : '选择要关联的笔记，可多选'}
+            ? uiText('已关联 ') + selected.size + uiText(' 条')
+            : uiText('选择要关联的笔记，可多选')}
       </p>
       {!query &&
         missing.map((ref) => (
           <button type="button" key={noteKey(ref)} className="nl-row" onClick={() => remove(noteKey(ref))}>
             <span className="nl-summary">
-              笔记暂不可用<small>可能已移至最近删除</small>
+              {uiText('笔记暂不可用')}<small>{uiText('可能已移至最近删除')}</small>
             </span>
-            <span>移除关联</span>
+            <span>{uiText('移除关联')}</span>
           </button>
         ))}
       {matches.slice(0, limit).map((node) => {
@@ -171,10 +172,10 @@ function LinkPicker({ books, value = [], change, self, close }: PickerProps & { 
       })}
       {matches.length > limit && (
         <button type="button" className="nl-more" onClick={() => setLimit(limit + 60)}>
-          显示更多
+          {uiText('显示更多')}
         </button>
       )}
-      {!matches.length && <p className="nl-empty">{query ? '没有匹配的笔记' : '还没有其他笔记'}</p>}
+      {!matches.length && <p className="nl-empty">{query ? uiText('没有匹配的笔记') : uiText('还没有其他笔记')}</p>}
     </Drawer>
   )
 }
@@ -218,7 +219,7 @@ export function DraftRelations({ books, value, self }: Omit<PickerProps, 'change
       ))}
       {entries.length > 2 && (
         <button type="button" className="nl-more" onClick={() => expand(!expanded)}>
-          {expanded ? '收起关联' : '全部关联 · ' + entries.length}
+          {expanded ? uiText('收起关联') : uiText('全部关联 · ') + entries.length}
         </button>
       )}
       {current &&
@@ -239,7 +240,7 @@ export function Relations({ books, book, mark, open }: RelationsProps) {
       <button type="button" className="nl-relations" aria-haspopup="dialog" onClick={() => show(true)}>
         <Link2 size={17} />
         <span>
-          {count === 1 ? direction[kind] + ' · ' + headline(index.get(first)!) : '关联笔记 · ' + count}
+          {count === 1 ? direction[kind] + ' · ' + headline(index.get(first)!) : uiText('关联笔记 · ') + count}
         </span>
         <ChevronRight size={15} />
       </button>
@@ -291,7 +292,7 @@ function LinkMap({
   })
   return (
     <div className="nl-map">
-      <div className="nl-web" role="group" aria-label="关联笔记关系图" style={{ height }}>
+      <div className="nl-web" role="group" aria-label={uiText('关联笔记关系图')} style={{ height }}>
         <svg
           viewBox={'0 0 100 ' + height}
           width="100%"
@@ -325,7 +326,7 @@ function LinkMap({
         </svg>
         <button className="nl-center" style={{ top: middle }} type="button" onClick={show}>
           <strong>{headline(node)}</strong>
-          <small>查看笔记</small>
+          <small>{uiText('查看笔记')}</small>
         </button>
         {buttons.map(({ x, y, neighbor, kind }) => {
           const Arrow = kind === 'both' ? ArrowLeftRight : kind === 'in' ? ArrowDownLeft : ArrowUpRight
@@ -352,7 +353,7 @@ function LinkMap({
           <button
             type="button"
             disabled={!part}
-            aria-label="上一组关联笔记"
+            aria-label={uiText('上一组关联笔记')}
             onClick={() => setPart(part - 1)}
           >
             <ChevronLeft size={18} />
@@ -363,14 +364,14 @@ function LinkMap({
           <button
             type="button"
             disabled={part === total - 1}
-            aria-label="下一组关联笔记"
+            aria-label={uiText('下一组关联笔记')}
             onClick={() => setPart(part + 1)}
           >
             <ChevronRight size={18} />
           </button>
         </div>
       )}
-      <p className="nl-howto">轻点分支继续展开，轻点中间查看笔记</p>
+      <p className="nl-howto">{uiText('轻点分支继续展开，轻点中间查看笔记')}</p>
     </div>
   )
 }
@@ -412,25 +413,25 @@ function Details({
   const back = path.length > 1 ? () => visit(path.slice(0, -1)) : undefined
   if (!node)
     return (
-      <Drawer title="关联笔记" kind="note-links" close={close} back={back}>
-        笔记暂不可用
+      <Drawer title={uiText('关联笔记')} kind="note-links" close={close} back={back}>
+        {uiText('笔记暂不可用')}
       </Drawer>
     )
   const { book, mark } = node
   return (
-    <Drawer title="关联笔记" kind="note-links" close={close} back={back}>
+    <Drawer title={uiText('关联笔记')} kind="note-links" close={close} back={back}>
       <div className="nl-detail" ref={content} tabIndex={-1}>
         <div className="nl-shortcuts">
           {!!node.adjacent.size && (
             <button type="button" onClick={() => setGraph(!graph)} aria-pressed={graph}>
               {graph ? <BookMarked size={18} /> : <Network size={18} />}
-              {graph ? '返回正文' : '关系图'}
+              {graph ? uiText('返回正文') : uiText('关系图')}
             </button>
           )}
           {group.length > 0 && (
             <button type="button" onClick={() => review(true)} aria-haspopup="dialog">
               <RotateCcw size={17} />
-              关联复习 · {group.length}
+              {uiText('关联复习 ·')} {group.length}
             </button>
           )}
         </div>
@@ -466,7 +467,7 @@ function Details({
                 <span>
                   {book.title} · {mark.label}
                 </span>
-                回到原文
+                {uiText('回到原文')}
               </button>
             ) : (
               <p className="nl-caption">{book.title}</p>
@@ -474,7 +475,7 @@ function Details({
             {edit && (
               <button className="nl-source" type="button" onClick={() => edit(node)}>
                 <Link2 size={18} />
-                <span>编辑笔记与关联</span>
+                <span>{uiText('编辑笔记与关联')}</span>
                 <ChevronRight size={16} />
               </button>
             )}
@@ -492,7 +493,7 @@ function Details({
             {!!mark.ink?.length && <Thumbnail ink={mark.ink} sheets={mark.sheets} />}
           </>
         )}
-        <p className="nl-caption">相关笔记 · {node.adjacent.size}</p>
+        <p className="nl-caption">{uiText('相关笔记 ·')} {node.adjacent.size}</p>
         {[...node.adjacent].map(([key, kind]) => (
           <button className="nl-row" type="button" key={key} onClick={() => select(key)}>
             <Summary node={index.get(key)!} prefix={direction[kind]} />
@@ -566,8 +567,8 @@ export function NoteNetwork({
       <Search size={17} />
       <input
         type="search"
-        aria-label={finding ? '查找终点' : '查找图谱笔记'}
-        placeholder={finding ? '搜索同一组的笔记' : '搜索标题、正文或手写文字'}
+        aria-label={finding ? uiText('查找终点') : uiText('查找图谱笔记')}
+        placeholder={finding ? uiText('搜索同一组的笔记') : uiText('搜索标题、正文或手写文字')}
         value={finding ? needle : query}
         onChange={(e) => {
           more(48)
@@ -592,7 +593,7 @@ export function NoteNetwork({
   }
   const list = (
     <>
-      {!picks.length && <p className="nl-caption">没有找到笔记。</p>}
+      {!picks.length && <p className="nl-caption">{uiText('没有找到笔记。')}</p>}
       {picks.slice(0, limit).map((item, i) => (
         <button
           type="button"
@@ -617,7 +618,7 @@ export function NoteNetwork({
       ))}
       {picks.length > limit && (
         <button type="button" className="nl-more" onClick={() => more(limit + 48)}>
-          显示更多
+          {uiText('显示更多')}
         </button>
       )}
     </>
@@ -625,7 +626,7 @@ export function NoteNetwork({
   return overlay(
     <>
       <Drawer
-        title={finding ? '关联路径' : '笔记图谱'}
+        title={finding ? uiText('关联路径') : uiText('笔记图谱')}
         kind="note-links"
         close={close}
         back={node ? previous : undefined}
@@ -638,8 +639,8 @@ export function NoteNetwork({
                   <>
                     <p className="nl-caption">
                       {path.length
-                        ? '最短路径 · ' + (path.length - 1) + ' 步'
-                        : '路径已变化，请重新选择终点。'}
+                        ? uiText('最短路径 · ') + (path.length - 1) + uiText(' 步')
+                        : uiText('路径已变化，请重新选择终点。')}
                     </p>
                     {path.map((item, i) => (
                       <button className="nl-row" type="button" key={item.key} onClick={() => show(item.key)}>
@@ -652,12 +653,12 @@ export function NoteNetwork({
                       </button>
                     ))}
                     <button type="button" className="nl-more" onClick={() => route('')}>
-                      更换终点
+                      {uiText('更换终点')}
                     </button>
                   </>
                 ) : (
                   <>
-                    <p className="nl-caption">从「{headline(node)}」出发，选一条笔记查看最短路径。</p>
+                    <p className="nl-caption">{uiText('从「')}{headline(node)}{uiText('」出发，选一条笔记查看最短路径。')}</p>
                     {field}
                     {list}
                   </>
@@ -668,7 +669,7 @@ export function NoteNetwork({
                 <div className="nl-shortcuts">
                   <button type="button" onClick={() => show(node.key)}>
                     <BookOpen size={17} />
-                    查看正文
+                    {uiText('查看正文')}
                   </button>
                   <button
                     type="button"
@@ -678,11 +679,11 @@ export function NoteNetwork({
                     }}
                   >
                     <Network size={17} />
-                    查关联路径
+                    {uiText('查关联路径')}
                   </button>
                 </div>
                 <LinkMap key={key} index={index} node={node} select={select} show={() => show(node.key)} />
-                <p className="nl-caption">同组 {paths.distance.size} 条笔记，轻点周围的笔记继续探索。</p>
+                <p className="nl-caption">{uiText('同组')} {paths.distance.size} {uiText('条笔记，轻点周围的笔记继续探索。')}</p>
                 {[...node.adjacent].slice(0, limit).map(([k, kind]) => (
                   <button type="button" key={k} className="nl-row" onClick={() => select(k)}>
                     <Summary node={index.get(k)!} prefix={direction[kind]} />
@@ -691,7 +692,7 @@ export function NoteNetwork({
                 ))}
                 {node.adjacent.size > limit && (
                   <button type="button" className="nl-more" onClick={() => more(limit + 48)}>
-                    显示更多
+                    {uiText('显示更多')}
                   </button>
                 )}
               </>
@@ -716,16 +717,16 @@ export function NoteNetwork({
                       more(48)
                     }}
                   >
-                    {label} {n}
+                    {uiText(label)} {n}
                   </button>
                 ))}
               </div>
               <p className="nl-caption">
                 {scope === 'solo'
-                  ? '打开笔记，点「编辑笔记与关联」后选择链条图标。'
+                  ? uiText('打开笔记，点「编辑笔记与关联」后选择链条图标。')
                   : scope === 'clusters' && !query.trim()
-                    ? '每组以关联最多的一条笔记为入口。'
-                    : '选择一条笔记开始探索。'}
+                    ? uiText('每组以关联最多的一条笔记为入口。')
+                    : uiText('选择一条笔记开始探索。')}
               </p>
               {list}
             </>

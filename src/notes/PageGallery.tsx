@@ -1,3 +1,4 @@
+import { uiText } from '../i18n'
 import { useRef, useState, useLayoutEffect, useMemo, memo } from 'react'
 import { ArrowLeft, ArrowRight, Copy, FilePlus2, Trash2, Download, Check } from 'lucide-react'
 import { Drawer } from '../Drawer'
@@ -135,7 +136,7 @@ export function PageGallery({
   return (
     <Drawer
       kind="ink-pages"
-      title="整理页面"
+      title={uiText('整理页面')}
       back={() => {
         if (!busy) close()
       }}
@@ -144,7 +145,7 @@ export function PageGallery({
         <button
           className="note-save"
           type="button"
-          aria-label="完成页面整理"
+          aria-label={uiText('完成页面整理')}
           onClick={done}
           disabled={!!busy}
         >
@@ -154,7 +155,7 @@ export function PageGallery({
     >
       <div className="leaf-overview">
         <span>
-          第 {page + 1} 页，共 {sheets.length} 页
+          {uiText('第')} {page + 1} {uiText('页，共')} {sheets.length} {uiText('页')}
         </span>
         <button
           type="button"
@@ -172,34 +173,34 @@ export function PageGallery({
           }}
         >
           <Download />
-          {busy ? '正在导出 ' + busy + '/' + pages : '导出 PDF'}
+          {busy ? uiText('正在导出 ') + busy + '/' + pages : uiText('导出 PDF')}
         </button>
       </div>
       {sheets.length > 100 && (
         <label className="leaf-export">
-          分卷导出
+          {uiText('分卷导出')}
           <select
-            aria-label="导出页码"
+            aria-label={uiText('导出页码')}
             value={start / 100}
             disabled={!!busy}
             onChange={(e) => chooseChunk(+e.target.value)}
           >
             {Array.from({ length: Math.ceil(sheets.length / 100) }, (_, i) => (
               <option key={i} value={i}>
-                第 {i * 100 + 1} 至 {Math.min(sheets.length, (i + 1) * 100)} 页
+                {uiText('第')} {i * 100 + 1} {uiText('至')} {Math.min(sheets.length, (i + 1) * 100)} {uiText('页')}
               </option>
             ))}
           </select>
         </label>
       )}
-      {error && <p role="alert">无法导出 PDF，请检查剩余空间。</p>}
+      {error && <p role="alert">{uiText('无法导出 PDF，请检查剩余空间。')}</p>}
       <div className="leaf-grid">
         {sheets.map((sheet, i) => (
           <button
             key={i}
             ref={page === i ? selected : null}
             type="button"
-            aria-label={'第 ' + (i + 1) + ' 页'}
+            aria-label={uiText('第 ') + (i + 1) + uiText(' 页')}
             aria-pressed={page === i}
             disabled={!!busy}
             onClick={() => {
@@ -219,13 +220,13 @@ export function PageGallery({
           </button>
         ))}
       </div>
-      <div className="leaf-tools" role="group" aria-label="整理页面">
+      <div className="leaf-tools" role="group" aria-label={uiText('整理页面')}>
         {removing ? (
           <>
-            <button onClick={() => ask(false)}>取消</button>
-            <span>删除第 {page + 1} 页？</span>
+            <button onClick={() => ask(false)}>{uiText('取消')}</button>
+            <span>{uiText('删除第')} {page + 1} {uiText('页？')}</span>
             <button className="leaf-remove" onClick={() => change('remove')}>
-              确认删除
+              {uiText('确认删除')}
             </button>
           </>
         ) : (

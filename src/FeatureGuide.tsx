@@ -1,4 +1,5 @@
 import { Cover } from './BookCover'
+import { uiText } from './i18n'
 import type { Book } from './library'
 import { useLayoutEffect, useRef, useState } from 'react'
 import {
@@ -344,10 +345,10 @@ export function searchFeatures(term: string, category = '常用') {
   const tokens = term.toLowerCase().trim().split(/\s+/).filter(Boolean)
   const score = (t: Topic) => {
     const title = compact(t.title)
-    if (title === parts) return 5
+    if (title === parts || compact(uiText(t.title)) === parts) return 5
     if (title.includes(parts)) return 4
     if (compact(t.tags).includes(parts)) return 3
-    const all = compact(t.title + t.line + t.tags + t.group)
+    const all = compact(t.title + t.line + t.tags + t.group + uiText(t.title) + uiText(t.line) + uiText(t.group))
     if (all.includes(parts)) return 2
     if (tokens.length > 1 && tokens.every((v) => all.includes(compact(v)))) return 1
     return 0
@@ -371,7 +372,7 @@ export function GuideList({
   return (
     <div className="find-topics">
       {!state.term.trim() && (
-        <nav aria-label="功能分类">
+        <nav aria-label={uiText('功能分类')}>
           {sections.map((c) => (
             <button
               key={c}
@@ -379,7 +380,7 @@ export function GuideList({
               aria-pressed={c === state.category}
               onClick={() => update({ ...state, category: c, offset: 0 })}
             >
-              {c}
+              {uiText(c)}
             </button>
           ))}
         </nav>
@@ -387,10 +388,10 @@ export function GuideList({
       {result.length === 0 ? (
         <div className="find-none">
           <Search />
-          <strong>没有找到这项功能</strong>
-          <p>试试「字体」「手写」或「同步」</p>
+          <strong>{uiText('没有找到这项功能')}</strong>
+          <p>{uiText('试试「字体」「手写」或「同步」')}</p>
           <button type="button" onClick={() => update({ term: '', category: '常用', offset: 0 })}>
-            浏览常用功能
+            {uiText('浏览常用功能')}
           </button>
         </div>
       ) : (
@@ -399,8 +400,8 @@ export function GuideList({
             <button type="button" key={title} onClick={() => go(to)}>
               <Icon aria-hidden="true" />
               <span>
-                <strong>{title}</strong>
-                <small>{line}</small>
+                <strong>{uiText(title)}</strong>
+                <small>{uiText(line)}</small>
               </span>
               <ChevronRight aria-hidden="true" />
             </button>
@@ -429,20 +430,20 @@ export function FeatureGuide({
     if (area) area.scrollTop = state.offset
   }, [state.offset, state.term, state.category])
   return (
-    <Drawer title="功能指南" kind="feature-guide" back={back} close={close}>
+    <Drawer title={uiText('功能指南')} kind="feature-guide" back={back} close={close}>
       <div className="find-input">
         <Search size={19} />
         <input
           type="search"
           ref={input}
-          aria-label="搜索功能"
-          placeholder="搜索功能或设置"
+          aria-label={uiText('搜索功能')}
+          placeholder={uiText('搜索功能或设置')}
           value={state.term}
           onChange={(e) => update({ ...state, term: e.target.value, offset: 0 })}
         />
         {state.term && (
           <button
-            aria-label="清空关键词"
+            aria-label={uiText('清空关键词')}
             onClick={() => {
               update({ ...state, term: '', offset: 0 })
               input.current?.focus()
@@ -488,13 +489,13 @@ export function GuideBooks({
       (b.title + ' ' + (b.author || '') + ' ' + b.format).toLowerCase().includes(query.trim().toLowerCase()),
   )
   return (
-    <Drawer kind="guide-books" title="选择图书" back={back} close={close}>
+    <Drawer kind="guide-books" title={uiText('选择图书')} back={back} close={close}>
       <div className="find-input">
         <Search size={19} />
         <input
           type="search"
-          aria-label="筛选图书"
-          placeholder="书名、作者或格式"
+          aria-label={uiText('筛选图书')}
+          placeholder={uiText('书名、作者或格式')}
           value={query}
           onChange={(e) => {
             setQuery(e.target.value)
@@ -502,23 +503,23 @@ export function GuideBooks({
           }}
         />
         {query && (
-          <button aria-label="清空关键词" onClick={() => setQuery('')}>
+          <button aria-label={uiText('清空关键词')} onClick={() => setQuery('')}>
             <X size={15} />
           </button>
         )}
       </div>
       <p className="hint">
         {purpose === 'info'
-          ? '选择图书后可编辑书名、作者与封面。'
+          ? uiText('选择图书后可编辑书名、作者与封面。')
           : purpose === 'write'
-            ? '打开后可直接在正文旁写字。点对勾保存。'
+            ? uiText('打开后可直接在正文旁写字。点对勾保存。')
             : purpose === 'lookup'
-              ? '打开后长按文字，点「查字」。'
+              ? uiText('打开后长按文字，点「查字」。')
               : purpose === 'extend'
-                ? '在横向翻页模式，长按选字后点「更多」里的「调整」。'
+                ? uiText('在横向翻页模式，长按选字后点「更多」里的「调整」。')
                 : purpose === 'mark'
-                  ? '选 PDF 可直接批注。其他书籍可长按文字摘录。'
-                  : '选书后可查看目录、添加书签或朗读。'}
+                  ? uiText('选 PDF 可直接批注。其他书籍可长按文字摘录。')
+                  : uiText('选书后可查看目录、添加书签或朗读。')}
       </p>
       <div className="guide-books">
         {matching.slice(0, limit).map((b) => (
@@ -531,17 +532,17 @@ export function GuideBooks({
             <ChevronRight />
           </button>
         ))}
-        {matching.length > limit && <button onClick={() => show(limit + 36)}>显示更多</button>}
+        {matching.length > limit && <button onClick={() => show(limit + 36)}>{uiText('显示更多')}</button>}
         {!matching.length && (
           <div className="find-none">
             <BookOpen />
-            <strong>{books.length ? '没有匹配的图书' : '还没有图书'}</strong>
-            {books.length > 0 && <button onClick={() => setQuery('')}>显示全部</button>}
+            <strong>{books.length ? uiText('没有匹配的图书') : uiText('还没有图书')}</strong>
+            {books.length > 0 && <button onClick={() => setQuery('')}>{uiText('显示全部')}</button>}
           </div>
         )}
         <button onClick={add}>
           <FolderInput />
-          导入书籍
+          {uiText('导入书籍')}
           <ChevronRight />
         </button>
       </div>

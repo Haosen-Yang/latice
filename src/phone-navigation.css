@@ -156,12 +156,12 @@
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
-:root[data-system='android'] .app .utilities button[title='整理书库'] {
+:root[data-system='android'] .app .utilities button[data-ui-title='整理书库'] {
   background: var(--floating);
   box-shadow: var(--lift-control);
   border-radius: 50%;
 }
-:root[data-system='android'] .app .utilities button[title='整理书库'] svg {
+:root[data-system='android'] .app .utilities button[data-ui-title='整理书库'] svg {
   width: 21px;
   height: 21px;
 }

@@ -15,6 +15,7 @@ try {
     try {
       const page = await b.newPage({
         ...(phone ? devices['iPhone 15 Pro'] : devices['Desktop Chrome']),
+        locale: 'zh-CN',
         viewport: phone ? { width: 393, height: 852 } : { width: 1280, height: 850 },
         reducedMotion: 'reduce',
         deviceScaleFactor: process.env.CAPTURE ? 2 : 1,
