@@ -2,7 +2,9 @@
 
 ## 在手机上安装
 
-只需要 latice-Android.apk。可以用 USB 文件传输把它复制到手机的 Download 目录。在「文件管理」找到这个文件，轻点打开，按手机的安装提示确认。若提示安装受限，先核对文件来源、签名及设备管理限制，不用关闭手机的安全防护。安装后可断开电脑。
+在手机上 **[下载最新版 latice-Android.apk](https://github.com/Haosen-Yang/latice/releases/latest/download/latice-Android.apk)**，打开下载的文件，按系统提示安装。也可以用电脑下载，再通过 USB 把文件复制到手机的 Download 目录，在「文件管理」中打开。
+
+[GitHub Releases](https://github.com/Haosen-Yang/latice/releases/latest) 提供更新说明和 APK 的 SHA-256 校验值。安装只需下载 `latice-Android.apk`。若提示安装受限，先核对文件来源、签名及设备管理限制，不用关闭手机的安全防护。
 
 本包面向可运行 Android 应用的 HarmonyOS 4 手机和 Android 8.0 及以上设备，依赖较新的系统 WebView。无须 DevEco Studio、华为开发者账号或 Windows 安装助手。HarmonyOS 5 及以上机型能否经卓易通安装取决于设备，原生鸿蒙平板另有独立工程。iPhone 不支持 APK。
 

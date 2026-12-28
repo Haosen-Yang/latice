@@ -10,9 +10,9 @@
 <p align="center">
   <strong>简体中文</strong> &nbsp;·&nbsp; <a href="README.en.md" lang="en">English</a>
   &ensp; / &ensp;
-  <a href="#快速开始">快速开始</a>
+  <a href="https://github.com/Haosen-Yang/latice/releases/latest/download/latice-Android.apk"><strong>下载 APK</strong></a>
   &nbsp;·&nbsp;
-  <a href="docs/guide.md">使用指南</a>
+  <a href="#快速开始">快速开始</a>
 </p>
 
 ![latice 安卓版，从书架打开《浮生六记》，在原文标记一句话，在笔记里重读摘录和想法](docs/images/reading-zh.webp)
@@ -43,7 +43,9 @@ latice 是一款本地优先的阅读器。你可以离线读书、查字、写�
 
 ## 快速开始
 
-仓库提供源码与构建资源，安装包和签名另行保管。各平台的功能与安装方式有所不同。
+在 Android 或支持 APK 的鸿蒙 4 手机上 **[下载最新版 APK](https://github.com/Haosen-Yang/latice/releases/latest/download/latice-Android.apk)**，轻点下载的文件即可安装。更新前请先备份书库和笔记，保留原应用，按系统提示选择「更新」。
+
+[版本说明与校验值](https://github.com/Haosen-Yang/latice/releases/latest) · [使用指南](docs/guide.md)
 
 | 平台 | 从哪里开始 |
 | --- | --- |

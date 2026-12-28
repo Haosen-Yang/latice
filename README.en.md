@@ -10,9 +10,9 @@
 <p align="center">
   <a href="README.md" lang="zh-Hans">简体中文</a> &nbsp;·&nbsp; <strong>English</strong>
   &ensp; / &ensp;
-  <a href="#quick-start">Quick start</a>
+  <a href="https://github.com/Haosen-Yang/latice/releases/latest/download/latice-Android.apk"><strong>Download APK</strong></a>
   &nbsp;·&nbsp;
-  <a href="docs/guide.md">Guide (中文)</a>
+  <a href="#quick-start">Quick start</a>
 </p>
 
 ![The latice bookshelf, a highlighted passage in Six Records of a Floating Life, and the note saved with it](docs/images/reading-en.webp)
@@ -43,7 +43,9 @@ Open the included *Six Records of a Floating Life* (浮生六记). Early in the 
 
 ## Quick start
 
-This repository contains source code and build assets. Installers and signing keys are kept separately. Features vary by platform. The linked guides are in Chinese.
+On Android or an APK-compatible HarmonyOS 4 phone, **[download the latest APK](https://github.com/Haosen-Yang/latice/releases/latest/download/latice-Android.apk)** and tap the file to install it. To upgrade, back up your library and notes, keep the existing app installed, and choose **Update** when prompted.
+
+[Release notes and checksum](https://github.com/Haosen-Yang/latice/releases/latest) · [User guide (中文)](docs/guide.md)
 
 | Platform | Getting started |
 | --- | --- |
