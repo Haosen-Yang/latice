@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The two halves of src/latice.svg hinge at x=60. Keep the turn and lettering
+     in one animated vector, so drawing the first WebView cannot pause the sequence. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector android:width="156dp" android:height="176dp"
+            android:viewportWidth="156" android:viewportHeight="176">
+            <group android:translateX="14" android:scaleX="1.066667" android:scaleY="1.066667">
+                <group android:name="left" android:pivotX="60" android:pivotY="50"
+                    android:scaleX="0.26" android:scaleY="0.95" android:translateY="12">
+                    <path android:name="leftInk" android:fillColor="?attr/launchInk" android:fillAlpha="0.44"
+                        android:pathData="M8,6.78 l17,5.44 c2.21,0.707 4,3.07 4,5.28 v26 c0,2.21 -1.79,3.427 -4,2.72 l-17,-5.44 c-2.21,-0.707 -4,-3.07 -4,-5.28 v-26 c0,-2.21 1.79,-3.427 4,-2.72 Z
+                            M37,16.06 l17,5.44 c2.21,0.707 4,3.07 4,5.28 v26 c0,2.21 -1.79,3.427 -4,2.72 l-17,-5.44 c-2.21,-0.707 -4,-3.07 -4,-5.28 v-26 c0,-2.21 1.79,-3.427 4,-2.72 Z
+                            M8,44.78 l17,5.44 c2.21,0.707 4,3.07 4,5.28 v26 c0,2.21 -1.79,3.427 -4,2.72 l-17,-5.44 c-2.21,-0.707 -4,-3.07 -4,-5.28 v-26 c0,-2.21 1.79,-3.427 4,-2.72 Z
+                            M37,54.06 l17,5.44 c2.21,0.707 4,3.07 4,5.28 v26 c0,2.21 -1.79,3.427 -4,2.72 l-17,-5.44 c-2.21,-0.707 -4,-3.07 -4,-5.28 v-26 c0,-2.21 1.79,-3.427 4,-2.72 Z"/>
+                </group>
+                <group android:name="right" android:pivotX="60" android:pivotY="50"
+                    android:scaleX="0.26" android:scaleY="0.95" android:translateY="12">
+                    <path android:name="rightInk" android:fillColor="?attr/launchInk" android:fillAlpha="0.44"
+                        android:pathData="M66,21.5 l17,-5.44 c2.21,-0.707 4,0.51 4,2.72 v26 c0,2.21 -1.79,4.573 -4,5.28 l-17,5.44 c-2.21,0.707 -4,-0.51 -4,-2.72 v-26 c0,-2.21 1.79,-4.573 4,-5.28 Z
+                            M66,59.5 l17,-5.44 c2.21,-0.707 4,0.51 4,2.72 v26 c0,2.21 -1.79,4.573 -4,5.28 l-17,5.44 c-2.21,0.707 -4,-0.51 -4,-2.72 v-26 c0,-2.21 1.79,-4.573 4,-5.28 Z
+                            M95,50.22 l17,-5.44 c2.21,-0.707 4,0.51 4,2.72 v26 c0,2.21 -1.79,4.573 -4,5.28 l-17,5.44 c-2.21,0.707 -4,-0.51 -4,-2.72 v-26 c0,-2.21 1.79,-4.573 4,-5.28 Z"/>
+                    <path android:name="accent" android:fillColor="#ff6c20" android:fillAlpha="0.44"
+                        android:pathData="M95,12.22 l17,-5.44 c2.21,-0.707 4,0.51 4,2.72 v26 c0,2.21 -1.79,4.573 -4,5.28 l-17,5.44 c-2.21,0.707 -4,-0.51 -4,-2.72 v-26 c0,-2.21 1.79,-4.573 4,-5.28 Z"/>
+                </group>
+                <group android:name="turn" android:pivotX="60" android:scaleX="0.866">
+                    <path android:name="leaf" android:fillColor="?attr/launchPaper" android:fillAlpha="0"
+                        android:pathData="M60,26 Q60,23 63,22.04 L111,6.68 Q114,5.72 114,8.72 V73.72 Q114,76.72 111,77.68 L63,93.04 Q60,94 60,91 Z"/>
+                </group>
+            </group>
+            <!-- src/latice-type.svg, at its original 156 x 50 size. -->
+            <group android:name="name" android:translateY="136">
+                <path android:name="letters" android:strokeColor="?attr/launchInk" android:strokeAlpha="0"
+                    android:strokeWidth="6.4" android:strokeLineCap="round" android:strokeLineJoin="round"
+                    android:pathData="M5.5,6 V41.5 M15.5,28.7 a12.9,12.9 0,1 0,25.8 0 a12.9,12.9 0,1 0,-25.8 0
+                        M41.3,16 v25.5 M56,7.5 V32 c0,6.5 3.2,9.5 9.4,9.5 M49.8,16 H65 M77,16 v25.5
+                        M110.6,19.4 A13.1,13.1 0,1 0,110.6 38
+                        M122.8,27.5 h25.4 c-0.35,-7 -5.4,-11.9 -12.65,-11.9 -7.45,0 -13.05,5.55 -13.05,13.05 0,7.9 5.8,13.15 13.8,13.15 4.55,0 7.85,-1.65 10.1,-4.05"/>
+                <path android:name="dot" android:fillColor="?attr/launchInk" android:fillAlpha="0"
+                    android:pathData="M73.1,5.5 a3.9,3.9 0,1 0,7.8 0 a3.9,3.9 0,1 0,-7.8 0"/>
+            </group>
+        </vector>
+    </aapt:attr>
+    <target android:name="left">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator android:propertyName="scaleX" android:valueType="floatType"
+                    android:valueFrom="0.26" android:valueTo="1" android:startOffset="0"
+                    android:duration="520" android:interpolator="@android:interpolator/linear_out_slow_in"/>
+                <objectAnimator android:propertyName="scaleY" android:valueType="floatType"
+                    android:valueFrom="0.95" android:valueTo="1" android:startOffset="0"
+                    android:duration="520" android:interpolator="@android:interpolator/linear_out_slow_in"/>
+                <objectAnimator android:propertyName="translateY" android:valueType="floatType"
+                    android:valueFrom="12" android:valueTo="0" android:startOffset="0"
+                    android:duration="520" android:interpolator="@android:interpolator/linear_out_slow_in"/>
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="leftInk">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator android:propertyName="fillAlpha" android:valueType="floatType"
+                    android:valueFrom="0.44" android:valueTo="1" android:startOffset="0"
+                    android:duration="330" android:interpolator="@android:interpolator/linear_out_slow_in"/>
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="right">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator android:propertyName="scaleX" android:valueType="floatType"
+                    android:valueFrom="0.26" android:valueTo="1" android:startOffset="36"
+                    android:duration="520" android:interpolator="@android:interpolator/linear_out_slow_in"/>
+                <objectAnimator android:propertyName="scaleY" android:valueType="floatType"
+                    android:valueFrom="0.95" android:valueTo="1" android:startOffset="36"
+                    android:duration="520" android:interpolator="@android:interpolator/linear_out_slow_in"/>
+                <objectAnimator android:propertyName="translateY" android:valueType="floatType"
+                    android:valueFrom="12" android:valueTo="0" android:startOffset="36"
+                    android:duration="520" android:interpolator="@android:interpolator/linear_out_slow_in"/>
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="rightInk">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator android:propertyName="fillAlpha" android:valueType="floatType"
+                    android:valueFrom="0.44" android:valueTo="1" android:startOffset="36"
+                    android:duration="330" android:interpolator="@android:interpolator/linear_out_slow_in"/>
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="accent">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator android:propertyName="fillAlpha" android:valueType="floatType"
+                    android:valueFrom="0.44" android:valueTo="1" android:startOffset="36"
+                    android:duration="330" android:interpolator="@android:interpolator/linear_out_slow_in"/>
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="turn">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator android:propertyName="scaleX" android:valueType="floatType"
+                    android:valueFrom="0.866" android:valueTo="-1" android:startOffset="118"
+                    android:duration="420" android:interpolator="@android:interpolator/fast_out_slow_in"/>
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="leaf">
+        <aapt:attr name="android:animation">
+            <set android:ordering="sequentially">
+                <objectAnimator android:propertyName="fillAlpha" android:valueType="floatType"
+                    android:valueFrom="0" android:valueTo="0.79" android:startOffset="118"
+                    android:duration="109" android:interpolator="@android:interpolator/linear_out_slow_in"/>
+                <objectAnimator android:propertyName="fillAlpha" android:valueType="floatType"
+                    android:valueFrom="0.79" android:valueTo="0" android:startOffset="135"
+                    android:duration="176" android:interpolator="@android:interpolator/fast_out_linear_in"/>
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="name">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator android:propertyName="translateY" android:valueType="floatType"
+                    android:valueFrom="136" android:valueTo="126" android:startOffset="214"
+                    android:duration="365" android:interpolator="@android:interpolator/linear_out_slow_in"/>
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="letters">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator android:propertyName="strokeAlpha" android:valueType="floatType"
+                    android:valueFrom="0" android:valueTo="1" android:startOffset="214"
+                    android:duration="365" android:interpolator="@android:interpolator/linear_out_slow_in"/>
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="dot">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator android:propertyName="fillAlpha" android:valueType="floatType"
+                    android:valueFrom="0" android:valueTo="1" android:startOffset="214"
+                    android:duration="365" android:interpolator="@android:interpolator/linear_out_slow_in"/>
+            </set>
+        </aapt:attr>
+    </target>
+</animated-vector>

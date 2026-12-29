@@ -1,5 +1,4 @@
 import { installLaunch } from './launch'
-import { primeGlyphs } from './prime-glyphs'
 
 // Paint the brand before evaluating the reader, index or document parsers.
 const root = document.documentElement
@@ -39,40 +38,8 @@ if (design.covers !== 'modern') {
 const fonts = document.createElement('link')
 fonts.rel = 'stylesheet'
 fonts.href = '/fonts/faces.css'
-fonts.onload = () => {
-  const reading = stored('moyu-pref')
-  if (reading.font && reading.font !== '思源宋体') return
-  const weight = reading.weight || 400,
-    size = reading.size || 20
-  const chinese = Array.from(new Set([weight, 600]), (n) =>
-    document.fonts.load(n + ' ' + size + 'px "Noto Serif SC"', '书'),
-  )
-  const preload = Promise.all(chinese)
-  void preload.catch(() => {})
-  if (root.dataset.limited || !window.requestIdleCallback || !root.hasAttribute('data-prepared-books')) return
-  if (reading.latin && reading.latin !== 'Source Serif 4') return
-  const last = stored('moyu-last-section')
-  // Don't open any user file on launch. For returning readers we prepare
-  // only a known sample if it still starts at its first chapter.
-  if (last.id && (!/^classic-\d+$/.test(last.id) || last.chapter)) return
-  const warm = new AbortController()
-  const stop = () => warm.abort()
-  document.addEventListener('pointerdown', stop, { once: true })
-  const latin = [weight, 700].map((n) => document.fonts.load(n + ' ' + size + 'px "Source Serif 4"', 'a'))
-  void Promise.all([fetch('/books/openings.json').then((response) => response.json()), preload, ...latin])
-    .then(([openings]) => {
-      const glyphs = openings[last.id || 'classic-25192']
-      if (!glyphs || warm.signal.aborted) return
-      const font =
-        weight +
-        ' ' +
-        size +
-        'px "Source Serif 4","Noto Serif SC","Latice Han Serif","Latice Han Extended",system-ui,sans-serif'
-      return primeGlyphs(glyphs, font, reading.letter ?? 0.5, warm.signal, true)
-    })
-    .catch(() => {}) // Preview only. The normal book load still reports errors.
-    .finally(() => document.removeEventListener('pointerdown', stop))
-}
+// Register available UI faces now. Actual reading fonts and chapter shaping
+// are scheduled together for the visible book after the shelf is uncovered.
 document.head.appendChild(fonts)
 
 const load = () => {

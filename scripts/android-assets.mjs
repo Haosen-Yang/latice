@@ -23,6 +23,26 @@ writeFileSync(
 )
 copyOcr(dir)
 
+// Large Unicode ranges for decorative reading faces aren't needed on the shelf.
+// Keep the UI faces and the rare-character fallbacks in the base stylesheet.
+function splitReadingFonts() {
+  const catalog = JSON.parse(readFileSync(new URL('font-list.json', import.meta.url), 'utf8'))
+  const core = join(dir, 'fonts/faces.css')
+  let css = readFileSync(core, 'utf8')
+  for (const { sheet, family } of catalog) {
+    if (!sheet) continue
+    const rules = []
+    css = css.replace(/@font-face\s*\{[^}]*\}/g, (rule) => {
+      if (!rule.includes('font-family:"' + family + '"')) return rule
+      rules.push(rule)
+      return ''
+    })
+    if (!rules.length) throw Error('Missing optional font: ' + family)
+    writeFileSync(join(dir, 'fonts', sheet + '.css'), rules.join('\n'))
+  }
+  writeFileSync(core, css)
+}
+
 // Only process generated Android assets. The source PNGs remain available
 // for other targets and for rebuilding at a different quality.
 async function compactArtwork(page) {
@@ -75,16 +95,9 @@ try {
   const page = await browser.newPage()
   await page.route('**/*', (route) => route.abort())
   await compactArtwork(page)
+  splitReadingFonts()
   await page.addScriptTag({ content: output[0].code })
-  // Render the existing vector wordmark once; the native intro only tints it.
-  await page.setViewportSize({ width: 552, height: 177 })
-  await page.setContent(
-    '<style>body{margin:0}svg{width:100%;display:block}</style>' +
-      readFileSync('src/latice-type.svg', 'utf8'),
-  )
-  await page.screenshot({ path: join(dir, 'latice-type.png'), omitBackground: true })
   const books = join(dir, 'books')
-  const openings = {}
   for (const file of readdirSync(books).filter((name) => /^\d+\.epub$/.test(name))) {
     const parsed = await page.evaluate(
       ({ data, file }) => {
@@ -100,18 +113,9 @@ try {
       edition.oldOffsets = JSON.parse(readFileSync(new URL('shanhai-offsets.json', import.meta.url), 'utf8'))
       prepared = JSON.stringify(edition)
     }
-    // Only unordered glyphs from bundled, public-domain first chapters.
-    const html = JSON.parse(parsed).chapters[0]?.html || ''
-    openings['classic-' + file.split('.')[0]] = [
-      ...new Set(html.replace(/<[^>]*>/g, '').match(/[\u3000-\u9fff\uf900-\ufaff\u{20000}-\u{323af}]/gu)),
-    ]
-      .slice(0, 1800)
-      .sort()
-      .join('')
     writeFileSync(join(books, file.replace('.epub', '.json')), prepared)
     console.log('Prepared', file, JSON.parse(parsed).chapters.length, 'chapters')
   }
-  writeFileSync(join(books, 'openings.json'), JSON.stringify(openings))
 } finally {
   await browser.close()
 }

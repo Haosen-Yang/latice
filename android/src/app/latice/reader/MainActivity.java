@@ -54,12 +54,10 @@ public final class MainActivity extends Activity {
     private LaticeAi ai;
     private WebView web;
     private FrameLayout root;
-    private LaunchCover launchCover;
+    private volatile LaunchCover launchCover;
     private BookLift lift;
     private boolean paused;
     private boolean limitedRam;
-    private boolean introStarted;
-    private volatile long launchAt;
     private android.content.SharedPreferences visualPrefs;
     private String lastSystemLanguage;
     private LaticeVoice voice;
@@ -93,8 +91,7 @@ public final class MainActivity extends Activity {
         if (state == null) acceptPairing(getIntent());
         if (state == null && motion) {
             showLaunch(dark);
-            // Let the native logo and its property animations submit to the
-            // compositor before WebView construction can occupy this thread.
+            // Submit the animated vector before WebView construction occupies the UI thread.
             root.postOnAnimation(() -> root.postOnAnimation(() -> root.post(this::startReader)));
         } else startReader();
     }
@@ -554,10 +551,8 @@ public final class MainActivity extends Activity {
         }
         // Keep the first animation independent of the WebView renderer. Only
         // the initial navigation can create this overlay, never a document.
-        @JavascriptInterface public int beginIntro(boolean dark) {
-            long t = launchAt;
-            runOnUiThread(() -> showLaunch(dark));
-            return t == 0 ? 0 : (int) Math.max(0, Math.min(750, android.os.SystemClock.uptimeMillis() - t));
+        @JavascriptInterface public boolean beginIntro(boolean dark) {
+            return launchCover != null;
         }
         @JavascriptInterface public void rememberAppearance(boolean dark, boolean automatic) {
             visualPrefs.edit().putBoolean("dark",dark).putBoolean("automatic",automatic).apply();
@@ -567,16 +562,21 @@ public final class MainActivity extends Activity {
                 if (owner == web && web.hasWindowFocus()) web.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY);
             });
         }
-        @JavascriptInterface public void endIntro(boolean animate) {
+        @JavascriptInterface public boolean endIntro(boolean animate) {
+            LaunchCover cover = launchCover;
+            if (cover == null) return false;
             runOnUiThread(() -> {
-                if (launchCover == null || isFinishing() || isDestroyed()) return;
+                if (owner != web || launchCover != cover || isFinishing() || isDestroyed()) return;
                 if (!animate) { dismissLaunch(false); return; }
                 // The shelf's DOM has committed. Let the WebView finish the
                 // corresponding draw before revealing the live controls.
                 web.postVisualStateCallback(1, new WebView.VisualStateCallback() {
-                    @Override public void onComplete(long requestId) { dismissLaunch(true); }
+                    @Override public void onComplete(long requestId) {
+                        if (owner == web && launchCover == cover) cover.dismiss(true);
+                    }
                 });
             });
+            return true;
         }
 
 
@@ -706,11 +706,14 @@ public final class MainActivity extends Activity {
     }
 
     private void showLaunch(boolean dark) {
-        if (introStarted || isFinishing() || isDestroyed()) return;
-        introStarted = true;
-        launchCover = new LaunchCover(this, dark);
+        if (launchCover != null || isFinishing() || isDestroyed()) return;
+        launchCover = new LaunchCover(this, dark, () -> {
+            launchCover = null;
+            if (web != null && !isFinishing() && !isDestroyed()) {
+                web.evaluateJavascript("document.dispatchEvent(new Event('latice-intro-finished'))", null);
+            }
+        });
         root.addView(launchCover, new FrameLayout.LayoutParams(-1, -1));
-        launchAt = android.os.SystemClock.uptimeMillis();
     }
 
     // Prefer a seamless mode only during active reading gestures. Leave the
@@ -772,7 +775,6 @@ public final class MainActivity extends Activity {
     private void dismissLaunch(boolean animate) {
         if (launchCover == null) return;
         launchCover.dismiss(animate);
-        launchCover = null;
     }
 
     @Override public void onTrimMemory(int level) {

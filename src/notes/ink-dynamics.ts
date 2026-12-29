@@ -1,5 +1,27 @@
 import type { Point } from './ink'
 
+// WebViews differ in whether they report the changed button or just its mask.
+export function eraserButton(e: Pick<PointerEvent, 'pointerType' | 'button' | 'buttons'>, barrel: boolean) {
+  return (
+    e.pointerType === 'pen' &&
+    (e.button === 5 || !!(e.buttons & 32) || (barrel && (e.button === 2 || !!(e.buttons & 2))))
+  )
+}
+
+export function readerPenSettings() {
+  try {
+    const prefs = JSON.parse(localStorage.getItem('latice-brushes') || '{}')
+    return {
+      pressure: prefs.pressure !== false,
+      buttonErase: prefs.buttonErase !== false,
+      sensitivity: Number.isFinite(prefs.sensitivity) ? prefs.sensitivity : 50,
+      calibration: prefs.calibration as PressureRange | undefined,
+    }
+  } catch {
+    return { pressure: true, buttonErase: true, sensitivity: 50, calibration: undefined }
+  }
+}
+
 // Coordinates are stored in page units. Convert speed to screen pixels/ms,
 // so changing zoom or pen sampling rate doesn't change the brush response.
 export function forceAt(force: number, sensitivity: number) {

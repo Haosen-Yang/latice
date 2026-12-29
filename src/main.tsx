@@ -115,7 +115,8 @@ import './mobile-reading.css'
 import './notes/polish.css'
 import './ai/polish.css'
 import './notes/workspace.css'
-import { installLaunch } from './launch'
+import { afterIntroIdle, installLaunch } from './launch'
+import { prepareReadingFonts } from './Typefaces'
 import { openVolume, beginBook, endBookMotion, type BookArrival } from './motion'
 import './phone-ui.css'
 import './phone-library.css'
@@ -343,15 +344,20 @@ function App() {
   // When users beat the idle task, open() starts both reads in parallel.
   useEffect(() => {
     if (!android || !loaded || !window.requestIdleCallback) return
-    let next = requestIdleCallback(() => {
+    let next = 0
+    const cancel = afterIntroIdle(() => {
       if (document.hidden) return
-      void loadReader().catch(() => {})
-      if (!document.documentElement.dataset.limited)
+      void loadReader().then(() => {
+        if (document.documentElement.dataset.limited || document.hidden || loadingBook.current) return
         next = requestIdleCallback(() => {
-          if (!document.hidden) void loadQuickNote().catch(() => {})
+          if (!document.hidden && !loadingBook.current) void loadQuickNote().catch(() => {})
         })
+      }).catch(() => {})
     })
-    return () => cancelIdleCallback(next)
+    return () => {
+      cancel()
+      if (next) cancelIdleCallback(next)
+    }
   }, [loaded])
   const [session, read] = useState<{
     ReaderView: typeof import('./Reader').Reader
@@ -702,6 +708,7 @@ function App() {
       const [{ Reader: ReaderView }, content] = await Promise.all([
         loadReader(),
         parsed ?? loadContent(b, at),
+        prepareReadingFonts(appearance, b.format),
       ])
       if (arrival && !operation.signal.aborted) {
         const first = content.doc?.chapters[at]?.html
@@ -992,6 +999,8 @@ function App() {
     const { signal } = controller
     async function prepare() {
       if (document.hidden || signal.aborted || loadingBook.current) return
+      await prepareReadingFonts(candidatePrefs, book.format)
+      if (signal.aborted || document.hidden || loadingBook.current) return
       let doc = recentDocument(book.id)
       if (
         !doc &&
@@ -1004,12 +1013,12 @@ function App() {
       const first = doc.chapters[atChapter]
       if (first) await prepareChapter(first.html, candidatePrefs, signal, true)
     }
-    const idle = requestIdleCallback(() => {
+    const cancel = afterIntroIdle(() => {
       // A failed preview must not prevent opening the book with normal error reporting.
       void prepare().catch(() => {})
     })
     return () => {
-      cancelIdleCallback(idle)
+      cancel()
       controller.abort()
     }
   }, [candidate, atChapter, candidatePrefs])

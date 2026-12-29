@@ -39,16 +39,34 @@ export function savedTargets(pins: PagePin[]): Target[] {
   return targets
 }
 
-export function eraseSaved(mask: Erased, targets: Target[], p: Point) {
+// Reflowed highlighter bands are rectangles, including on vertical pages.
+// Test the sweep against the two coordinate axes and its own normal.
+function crossesBand(a: Point, b: Point, box: DOMRect) {
+  const left = box.left - 5,
+    right = box.right + 5
+  const top = box.top - 5,
+    bottom = box.bottom + 5
+  if (
+    Math.max(a[0], b[0]) < left ||
+    Math.min(a[0], b[0]) > right ||
+    Math.max(a[1], b[1]) < top ||
+    Math.min(a[1], b[1]) > bottom
+  )
+    return false
+  const nx = a[1] - b[1],
+    ny = b[0] - a[0]
+  return (
+    Math.abs(nx * (left + right - 2 * a[0]) + ny * (top + bottom - 2 * a[1])) <=
+    Math.abs(nx) * (right - left) + Math.abs(ny) * (bottom - top)
+  )
+}
+
+export function eraseSaved(mask: Erased, targets: Target[], p: Point, from = p) {
   let result = mask
   for (const { mark, index, bands, stroke } of targets) {
     const prior = result.get(mark)
     if (prior?.has(index)) continue
-    const hit =
-      bands?.some(
-        (b) => p[0] >= b.left - 5 && p[0] <= b.right + 5 && p[1] >= b.top - 5 && p[1] <= b.bottom + 5,
-      ) ||
-      (stroke && touches(stroke, p))
+    const hit = bands?.some((b) => crossesBand(from, p, b)) || (stroke && touches(stroke, p, from))
     if (hit) {
       const next = new Map(result)
       next.set(mark, new Set(prior).add(index))

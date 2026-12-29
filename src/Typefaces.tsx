@@ -1,6 +1,6 @@
 import { uiText } from './i18n'
 import { android } from './android'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Check, ChevronDown, Search, X } from 'lucide-react'
 import catalog from '../scripts/font-list.json'
 import type { Prefs } from './Panels'
@@ -49,6 +49,48 @@ const device: Record<string, string> = {
 const built: Record<string, string> = Object.fromEntries(
   catalog.map(({ name, family }) => [name, '"' + family + '"']),
 )
+const pendingSheets = new Map<string, Promise<void>>()
+function ensureReadingFace(font: string) {
+  if (!android || !document.documentElement.hasAttribute('data-prepared-books')) return
+  const sheet = catalog.find((f) => f.name === font || f.family === font)?.sheet
+  if (!sheet) return
+  const existing = pendingSheets.get(sheet)
+  if (existing) return existing
+  const pending = new Promise<void>((resolve) => {
+    const link = document.createElement('link')
+    link.rel = 'stylesheet'
+    link.href = '/fonts/' + sheet + '.css'
+    link.onload = () => resolve()
+    link.onerror = () => {
+      pendingSheets.delete(sheet)
+      link.remove()
+      resolve() // Keep the normal CJK fallback available if a sheet is missing.
+    }
+    document.head.appendChild(link)
+  })
+  pendingSheets.set(sheet, pending)
+  return pending
+}
+
+// Start alongside the chapter read, even if a tap beats the shelf's idle job.
+// Otherwise a whole paginated chapter can lay out once in the system fallback
+// and again as soon as the bundled face arrives.
+export async function prepareReadingFonts(p: Prefs, format: string) {
+  if (!android || !document.documentElement.hasAttribute('data-prepared-books')) return
+  if (/^(PDF|CBZ|CBR|PPTX?)$/.test(format)) return
+  const { font, customFont, size, weight, latin } = p
+  if (font !== '思源宋体') return ensureReadingFace(font === '自定' ? customFont : font)
+  const faces = [...new Set([weight, 600])].map((n) =>
+    document.fonts.load(n + ' ' + size + 'px "Noto Serif SC"', '书'),
+  )
+  if (latin === 'Source Serif 4') {
+    for (const n of new Set([weight, 700]))
+      faces.push(document.fonts.load(n + ' ' + size + 'px "Source Serif 4"', 'a'))
+  }
+  // A damaged optional font should still allow the book to open.
+  await Promise.all(faces).catch(() => {})
+}
+
 const categories: Record<string, string> = {
   sans: '无衬线',
   serif: '衬线',
@@ -96,6 +138,11 @@ export function fontFamily(p: Prefs, local?: string, latinLocal?: string) {
 type Props = { p: Prefs; patch: (values: Partial<Prefs>) => void }
 export function Typefaces({ p, patch }: Props) {
   const [expanded, expand] = useState<'zh' | 'en' | null>(null)
+  useEffect(() => {
+    if (expanded === 'zh') {
+      for (const font of catalog) if (font.sheet) void ensureReadingFace(font.name)
+    }
+  }, [expanded])
   const [term, search] = useState('')
   const [category, filter] = useState('all')
   const cn = useAppearance(p.fontId),

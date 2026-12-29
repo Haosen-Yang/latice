@@ -32,6 +32,7 @@ const types = {
   '.css': 'text/css',
   '.html': 'text/html',
   '.png': 'image/png',
+  '.webp': 'image/webp',
   '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2',
   '.ttf': 'font/ttf',
@@ -93,8 +94,22 @@ await page.addInitScript(() => {
   window.LaticeReading = { apply() {} }
   if (location.search === '?native') {
     window.intro = []
-    window.LaticeReading.beginIntro = (dark) => window.intro.push(dark ? 'dark' : 'light')
-    window.LaticeReading.endIntro = (animate) => window.intro.push(animate ? 'fade' : 'stop')
+    // CSS may load the serif face for the visible shelf quotation. Only
+    // explicit FontFaceSet.load calls are speculative reading warm-ups.
+    window.warmedFonts = []
+    const loadFont = document.fonts.load.bind(document.fonts)
+    document.fonts.load = (...args) => {
+      window.warmedFonts.push(args[0])
+      return loadFont(...args)
+    }
+    window.LaticeReading.beginIntro = (dark) => {
+      window.intro.push(dark ? 'dark' : 'light')
+      return true
+    }
+    window.LaticeReading.endIntro = (animate) => {
+      window.intro.push(animate ? 'fade' : 'stop')
+      return true
+    }
     document.addEventListener('latice-shelf-ready', () => window.intro.push('shelf'))
   }
   const probe = (window.motionProbe = {
@@ -449,6 +464,55 @@ try {
   await page.goto(origin + '/index.html?native')
   await shelf()
   assert.deepEqual(await page.evaluate(() => window.intro), ['dark', 'shelf', 'fade'])
+  // Hold the native cover for several frames after the shelf is ready.
+  // A WebView idle slot during that time is not an invitation to load the editor.
+  await page.waitForTimeout(240)
+  assert.deepEqual(await page.evaluate(() => window.warmedFonts), [])
+  const speculative = await page.evaluate(() =>
+    performance.getEntriesByType('resource')
+      .map((r) => new URL(r.name).pathname)
+      .filter((name) => /\/(Reader-|QuickNote-|openings\.json|xiaolai\.css)/.test(name)),
+  )
+  assert.deepEqual(speculative, [], 'Book and note preloads ran under the native intro')
+  await page.evaluate(() => document.dispatchEvent(new Event('latice-intro-finished')))
+  await page.waitForFunction(() => performance.getEntriesByType('resource').some((r) => /\/Reader-.*\.js$/.test(r.name)))
+  // Tap in the same task as the handoff, before the first idle callback.
+  // Keep the default text face pending until we know the tap requested it.
+  await page.reload()
+  await shelf()
+  const requested = await page.evaluate(() => {
+    const load = document.fonts.load.bind(document.fonts)
+    const gate = new Promise((resolve) => { window.releaseFont = resolve })
+    document.fonts.load = (...args) => {
+      const pending = load(...args)
+      return args[0].includes('Noto Serif SC') ? gate.then(() => pending) : pending
+    }
+    document.dispatchEvent(new Event('latice-intro-finished'))
+    document.querySelector('.book-feature').click()
+    return window.warmedFonts
+  })
+  assert(requested.some((font) => font.includes('Noto Serif SC')), 'An immediate tap missed the default font')
+  await page.waitForFunction(() => performance.getEntriesByType('resource').some((r) => /\/Reader-.*\.js$/.test(r.name)))
+  assert.equal(await el('.reader article').count(), 0, 'Chapter mounted before the reading font was ready')
+  await page.evaluate(() => window.releaseFont())
+  await el('.reader article').first().waitFor()
+  await clearLayers()
+  await back()
+  await shelf()
+  // The optional font must be available even on an immediate first open.
+  await page.evaluate(() => {
+    const prefs = JSON.parse(localStorage.getItem('moyu-pref') || '{}')
+    localStorage.setItem('moyu-pref', JSON.stringify({ ...prefs, font: '小赖字体' }))
+  })
+  await page.reload()
+  await shelf()
+  await page.evaluate(() => document.dispatchEvent(new Event('latice-intro-finished')))
+  await el('.book-feature').first().tap()
+  await el('article').first().waitFor()
+  assert(await page.evaluate(async () => {
+    const faces = await document.fonts.load('20px "Xiaolai SC"', '山')
+    return faces.length > 0 && faces.every((face) => face.status === 'loaded')
+  }), 'Selected typeface missing on the first page')
   assert.deepEqual(errors, [])
   console.table(metrics)
   await writeFile(resolve(out, 'frames.json'), JSON.stringify(metrics, null, 2))

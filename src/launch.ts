@@ -5,6 +5,22 @@ import './launch.css'
 const androidLaunch = import.meta.env.MODE === 'android'
 let ready = !androidLaunch
 let usedNativeIntro = false
+let coveringShelf = false
+
+// Idle time in the WebView can still coincide with the native book turn.
+// Start speculative work only after the actual cover has left the window.
+export function afterIntroIdle(work: () => void) {
+  let ticket = 0
+  const queue = () => {
+    ticket = requestIdleCallback(work)
+  }
+  if (coveringShelf) document.addEventListener('latice-intro-finished', queue, { once: true })
+  else queue()
+  return () => {
+    document.removeEventListener('latice-intro-finished', queue)
+    if (ticket) cancelIdleCallback(ticket)
+  }
+}
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 type EndReason = 'done' | 'background' | 'skip'
 let dismiss: ((reason: EndReason) => void) | undefined
@@ -18,11 +34,15 @@ function play(preview: boolean, ended?: (reason: EndReason) => void, startShelf?
   const host = window.LaticeReading
   const native =
     androidLaunch && !preview && !ready && !usedNativeIntro && !!host?.beginIntro && !!host.endIntro
-  let elapsed = 0
   if (native) {
     usedNativeIntro = true
-    elapsed = Number(host.beginIntro!(document.documentElement.dataset.mode === 'dark')) || 0
+    // The Activity may already have skipped the intro (resume or renderer restart).
+    if (host.beginIntro!(document.documentElement.dataset.mode === 'dark') === false) return
     layer.dataset.native = 'true'
+  }
+  if (androidLaunch && !preview) {
+    coveringShelf = true
+    document.addEventListener('latice-intro-finished', () => { coveringShelf = false }, { once: true })
   }
   const mark = native
     ? ''
@@ -80,9 +100,11 @@ function play(preview: boolean, ended?: (reason: EndReason) => void, startShelf?
     window.removeEventListener('wheel', skip, true)
     document.removeEventListener('visibilitychange', hidden)
     reduced.removeEventListener('change', skip)
-    if (native) host!.endIntro!(reason === 'done')
+    const awaitingCover = native && host!.endIntro!(reason === 'done') === true
     modal?.close()
     layer.remove()
+    if (androidLaunch && !preview && !awaitingCover)
+      document.dispatchEvent(new Event('latice-intro-finished'))
     ended?.(reason)
   }
   dismiss = finish
@@ -93,16 +115,10 @@ function play(preview: boolean, ended?: (reason: EndReason) => void, startShelf?
   reduced.addEventListener('change', skip)
   layer.addEventListener('animationend', endedAnimation)
   if (native) {
-    // The platform draws its own leaves. Keep this transparent input target
-    // above the library until both the native turn and shelf are ready.
+    // The platform waits for the vector's completion and a painted WebView.
+    // Signal readiness immediately instead of estimating elapsed animation time.
     layer.dataset.playing = 'true'
-    settle = window.setTimeout(
-      () => {
-        played = true
-        reveal()
-      },
-      Math.max(0, 610 - elapsed),
-    )
+    played = true
     watchdog = window.setTimeout(() => finish('done'), 4000)
     return
   }

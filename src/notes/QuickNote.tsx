@@ -283,7 +283,7 @@ export function QuickNote({
   const anchored = !!existing?.ink?.some((s) => s.margin) || !!draft.restoredOrigin?.marginInk
   const onOriginal = !!existing?.pdfInk || anchored
   const guide = anchored ? (
-    <p className="margin-retain">{uiText('回到原页即可修改画线。要擦除旧笔迹，在橡皮擦中开启「含已保存」。')}</p>
+    <p className="margin-retain">{uiText('回到原页，选橡皮划过要擦掉的笔迹。已保存的笔迹也能擦。')}</p>
   ) : null
   const history = useRef(new TextHistory())
   const heading = useRef<HTMLInputElement>(null)

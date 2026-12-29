@@ -4,7 +4,7 @@ import { ChevronRight, Download, Archive, Copy } from 'lucide-react'
 import { Drawer } from './Drawer'
 import './about-latice.css'
 
-const version = '0.8.0'
+const version = '0.8.2'
 function AboutContent({ close, backup }: { close: () => void; backup: () => void }) {
   const [info] = useState(() => window.LaticeReading?.runtimeInfo?.() || '')
   const [copied, status] = useState('')
@@ -40,7 +40,7 @@ function AboutContent({ close, backup }: { close: () => void; backup: () => void
         <h3>{uiText('这版新用法')}</h3>
         <p>{uiText('长按封面看选项。在书库网格里按住拖动可排序，双指捏合调整封面大小。列表中左滑可标为已读或移除。')}</p>
         <p>{uiText('长按选字，点「查字」查看词义与读音。点词组旁的笔记图标保存生词，在笔记里搜「生词」就能复习。')}</p>
-        <p>{uiText('用触控笔在原文旁直接写。点墨色调笔宽或移动工具栏。修改旧笔迹时，选橡皮擦，再点「含已保存」。')}</p>
+        <p>{uiText('用触控笔在原文旁直接写。点橡皮就能擦掉已保存的笔迹。再点一次，可选「仅本次」。')}</p>
         <p>{uiText('点正文中央，再选「朗读」。锁屏后可用媒体控件继续、暂停或切换段落。')}</p>
         <h3>{uiText('外接键盘')}</h3>
         <p>{uiText('Ctrl + 1 至 4 切换首页、书库、笔记和我的。Ctrl + K 搜索，Ctrl + N 随手记。')}</p>

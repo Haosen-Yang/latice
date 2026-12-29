@@ -18,6 +18,7 @@ import { errorMessage, saveBook, type Book } from '../library'
 import { Drawer } from '../Panels'
 import { harmony } from '../harmony/platform'
 import { paint, touches, width, height, type Stroke, type Point } from '../notes/ink'
+import { eraserButton, readerPenSettings } from '../notes/ink-dynamics'
 import type { PdfBook } from './index'
 import { projected, paintPage, pageInk, withPageInk } from './ink'
 import { exportDocument, exportImage } from './export'
@@ -38,7 +39,13 @@ const tools = [
   ['hand', '移动页面', Hand],
 ] as const
 type Tool = (typeof tools)[number][0]
-type Pending = { id: number; stroke: Stroke; erase: boolean; kept: Stroke[] }
+type Pending = {
+  id: number
+  stroke: Stroke
+  kept: Stroke[]
+  erase?: Map<Stroke, Stroke>
+  last?: Point
+}
 interface Props {
   sheet: PdfBook
   page: number
@@ -101,6 +108,7 @@ function PageLayer({
   const undo = useRef<Stroke[][]>([])
   const redo = useRef<Stroke[][]>([])
   const palm = useRef(-Infinity)
+  const [penSettings] = useState(readerPenSettings)
   const scroll = useRef<{ id: number; x: number; y: number; left: number; top: number } | undefined>(
     undefined,
   )
@@ -176,6 +184,7 @@ function PageLayer({
     return () => window.removeEventListener('keydown', key, true)
   })
   const editTool = (mode: Tool) => {
+    palm.current = -Infinity
     if (mode === tool && (mode === 'pen' || mode === 'marker')) show(true)
     else choose(mode)
   }
@@ -198,6 +207,10 @@ function PageLayer({
     const samples = event.nativeEvent.getCoalescedEvents?.()
     const points = draft.stroke.points
     const start = points.length
+    const kept = draft.kept.length
+    // Store coordinates in page units, but keep the hit area stable on a
+    // narrow screen, at fit-to-width and after zooming in.
+    const radius = ((event.pointerType === 'touch' ? 12 : 8) * width) / rect.width
     for (const sample of samples?.length ? samples : [event.nativeEvent]) {
       const x =
         Math.round(Math.max(0, Math.min(1, (sample.clientX - rect.left) / rect.width)) * width * 10) / 10
@@ -207,14 +220,19 @@ function PageLayer({
       const p: Point = [x, y, Math.round(pressure * 100) / 100]
       if (draft.erase) {
         const pos: Point = [x, (y * width * aspect) / height, 1]
-        draft.kept = draft.kept.filter((line) => !touches(projected(line, aspect), pos))
+        const projectedInk = draft.erase
+        draft.kept = draft.kept.filter((line) =>
+          line.locked || line.text || !touches(projectedInk.get(line)!, pos, draft.last, radius),
+        )
+        draft.last = pos
       } else {
         const prev = points.at(-1)
         if (!prev || Math.abs(prev[0] - x) + Math.abs(prev[1] - y) > 0.36) points.push(p)
       }
     }
-    if (draft.erase) paintPage(surface, draft.kept)
-    else if (draft.stroke.marker) paintPage(surface, [...ink, draft.stroke])
+    if (draft.erase) {
+      if (kept !== draft.kept.length) paintPage(surface, draft.kept)
+    } else if (draft.stroke.marker) paintPage(surface, [...ink, draft.stroke])
     else if (points.length > start) {
       const segment = { ...draft.stroke, points: points.slice(Math.max(0, start - 1)) }
       paint(surface.getContext('2d')!, projected(segment, aspect), start ? 1 : 0)
@@ -222,12 +240,13 @@ function PageLayer({
   }
   function start(e: Pointer<HTMLCanvasElement>) {
     e.stopPropagation()
-    if (!drawing || current.current || (e.button !== 0 && e.button !== 5)) return
+    const hardwareErase = eraserButton(e, penSettings.buttonErase)
+    if (!drawing || current.current || (e.button !== 0 && !hardwareErase)) return
     if (e.pointerType === 'pen') scroll.current = undefined
     if (e.pointerType === 'touch' && (!e.isPrimary || e.timeStamp - palm.current < 400)) return
     e.preventDefault()
     if (e.nativeEvent.isTrusted) e.currentTarget.setPointerCapture(e.pointerId)
-    if (tool === 'hand' || (!finger && e.pointerType === 'touch')) {
+    if ((tool === 'hand' && !hardwareErase) || (!finger && e.pointerType === 'touch')) {
       const area = e.currentTarget.closest('.read-area')
       if (area)
         scroll.current = {
@@ -239,10 +258,14 @@ function PageLayer({
         }
       return
     }
+    const aspect = e.currentTarget.height / e.currentTarget.width
     current.current = {
       id: e.pointerId,
       kept: ink,
-      erase: tool === 'eraser' || e.button === 5,
+      // Project only once per eraser pass, leaving the originals intact for undo.
+      erase: tool === 'eraser' || hardwareErase
+        ? new Map(ink.map((line) => [line, projected(line, aspect)]))
+        : undefined,
       stroke: { ...brushes[brush], marker: tool === 'marker', points: [] },
     }
     move(e)
@@ -251,10 +274,10 @@ function PageLayer({
     if (e.pointerId === scroll.current?.id) scroll.current = undefined
     const draft = current.current
     if (!draft || draft.id !== e.pointerId) return
-    if (e.type === 'pointerup' && e.pointerType !== 'touch') move(e)
+    if (e.type === 'pointerup' && (draft.erase || e.pointerType !== 'touch')) move(e)
     current.current = null
     if (e.pointerType === 'pen') palm.current = e.timeStamp
-    if (e.type !== 'pointerup' && e.pointerType === 'touch') {
+    if (e.type !== 'pointerup' && (draft.erase || e.pointerType === 'touch')) {
       paintPage(e.currentTarget, ink)
       return
     }

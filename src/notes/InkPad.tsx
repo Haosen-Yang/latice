@@ -4,6 +4,7 @@ import { JournalPicture } from './JournalPicture'
 import { android } from '../android'
 import { MobileInk } from '../Deferred'
 import { sheetAt, sheetCount } from './ink-edit'
+import { eraserButton, readerPenSettings } from './ink-dynamics'
 import { nativeHandwriting } from '../harmony/platform'
 import { command, editing } from '../keyboard'
 import { InkPreview } from '../harmony/InkPreview'
@@ -54,7 +55,7 @@ export function Thumbnail({ ink, sheets }: { ink: Stroke[]; sheets?: InkSheet[] 
     </div>
   )
 }
-type Draw = { id: number; pointerType: string; stroke: Stroke; erasing: boolean; snapshot: Stroke[] }
+type Draw = { id: number; pointerType: string; stroke: Stroke; erasing: boolean; snapshot: Stroke[]; last?: Point }
 const colors = [
   ['墨黑', '#252831'],
   ['蓝色', '#305dd1'],
@@ -95,6 +96,7 @@ function BrowserInk({ ink, change }: { ink: Stroke[]; change: (data: Stroke[]) =
   const brush = mode === 'marker' ? 'marker' : 'pen'
   const { color, size } = brushes[brush]
   const [penOnly, restrict] = useState(() => localStorage.getItem('moyu-pen-only') === '1')
+  const [penSettings] = useState(readerPenSettings)
   useLayoutEffect(() => {
     render(ref.current!, ink)
   }, [ink])
@@ -121,7 +123,9 @@ function BrowserInk({ ink, change }: { ink: Stroke[]; change: (data: Stroke[]) =
           : 1
       const p: Point = [x, y, pressure]
       if (draw.erasing) {
-        draw.snapshot = draw.snapshot.filter((s) => !touches(s, p))
+        const radius = ((sample.pointerType === 'touch' ? 12 : 8) * width) / box.width
+        draw.snapshot = draw.snapshot.filter((s) => s.locked || s.text || !touches(s, p, draw.last, radius))
+        draw.last = p
       } else {
         const prev = stroke.points.at(-1)
         if (!prev || Math.abs(prev[0] - x) + Math.abs(prev[1] - y) > 0.5) stroke.points.push(p)
@@ -134,10 +138,10 @@ function BrowserInk({ ink, change }: { ink: Stroke[]; change: (data: Stroke[]) =
   function finish(e: PenEvent<HTMLCanvasElement>) {
     const current = pending.current
     if (!current || current.id !== e.pointerId) return
-    if (e.type === 'pointerup' && e.pointerType !== 'touch') move(e)
+    if (e.type === 'pointerup' && (current.erasing || e.pointerType !== 'touch')) move(e)
     pending.current = undefined
     if (current.pointerType === 'pen') lastPenUp.current = e.timeStamp
-    if (current.pointerType === 'touch' && e.type !== 'pointerup') {
+    if ((current.erasing || current.pointerType === 'touch') && e.type !== 'pointerup') {
       render(e.currentTarget, ink)
       return
     }
@@ -167,7 +171,10 @@ function BrowserInk({ ink, change }: { ink: Stroke[]; change: (data: Stroke[]) =
               title={name}
               aria-label={name}
               aria-pressed={mode === v}
-              onClick={() => tool(v)}
+              onClick={() => {
+                if (v === 'erase') lastPenUp.current = -Infinity
+                tool(v)
+              }}
             >
               <PenTip kind={v} color={v === 'erase' ? '#ff9f97' : brushes[v].color} />
             </button>
@@ -253,7 +260,7 @@ function BrowserInk({ ink, change }: { ink: Stroke[]; change: (data: Stroke[]) =
           pending.current = {
             id: e.pointerId,
             pointerType: e.pointerType,
-            erasing: mode === 'erase' || e.button === 5 || !!(e.buttons & 32),
+            erasing: mode === 'erase' || eraserButton(e, penSettings.buttonErase),
             snapshot: ink,
             stroke: { color, width: size, marker: mode === 'marker', points: [] },
           }

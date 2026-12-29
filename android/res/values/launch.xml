@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="launchInk" format="color"/>
+    <attr name="launchPaper" format="color"/>
+    <style name="LaunchLight">
+        <item name="launchInk">#171719</item>
+        <item name="launchPaper">#fff6e6</item>
+    </style>
+    <style name="LaunchDark">
+        <item name="launchInk">#f6f6fa</item>
+        <item name="launchPaper">#e8dac6</item>
+    </style>
+</resources>

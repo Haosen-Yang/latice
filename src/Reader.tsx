@@ -1788,6 +1788,7 @@ export function Reader({
                 chapter={chapter}
                 enabled={(!panel || panel === 'write') && !selection && !voice.current}
                 manual={panel === 'write'}
+                edit={writeInMargin}
                 pins={visiblePins}
                 hideStrokes={hideStrokes}
                 update={update}

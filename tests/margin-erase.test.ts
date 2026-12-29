@@ -2,7 +2,8 @@ import { describe, it, expect } from 'vitest'
 import { attachPen, inkRecord, markerAxis, type InkBase } from '../src/margin-anchor'
 import { applyEraser, none, savedTargets, eraseSaved } from '../src/margin-erase'
 import type { Book, Mark } from '../src/library'
-import type { Stroke } from '../src/notes/ink'
+import { touches, type Stroke } from '../src/notes/ink'
+import { eraserButton } from '../src/notes/ink-dynamics'
 
 const base: InkBase = {
   at: { chapter: 0, ratio: 0, percent: 0 },
@@ -47,6 +48,44 @@ const pin = {
 }
 const book = { marks: [mark] } as Book
 describe('原页笔迹', () => {
+  it('橡皮扫过两次采样之间的细线和孤立墨点，不误擦相邻的笔画', () => {
+    expect(touches(line, [80, 60, 1], [80, 0, 1])).toBe(true)
+    expect(touches(line, [120, 25, 1], [40, 25, 1])).toBe(true)
+    expect(touches(line, [120, 43, 1], [40, 43, 1])).toBe(false)
+    expect(touches(line, [124, 12, 1], [88, -24, 1])).toBe(false)
+    const dot: Stroke = { ...line, points: [[78, 27, 1]] }
+    expect(touches(dot, [20, 27, 1], [130, 27, 1])).toBe(true)
+    expect(touches(dot, [78, 37, 1], undefined, 8)).toBe(false)
+    expect(touches(dot, [78, 37, 1], undefined, 12)).toBe(true)
+  })
+
+  it('擦除已保存的钢笔线和换行后的荧光笔，只命中手势经过的位置', () => {
+    const targets = savedTargets([pin])
+    const hit = eraseSaved(none, targets, [80, 75, 1], [80, 0, 1])
+    expect([...hit.get(mark)!]).toEqual([0])
+    const marker = {
+      ...mark,
+      ink: [{ ...mark.ink![0], marker: true, margin: { ...mark.ink![0].margin!, span: '山海经' } }],
+    }
+    const bands = [
+      { left: 120, right: 270, top: 60, bottom: 80 },
+      { left: 20, right: 90, top: 90, bottom: 110 },
+    ] as DOMRect[]
+    const highlight = savedTargets([{ ...pin, mark: marker, inkRects: [bands] }])
+    expect(eraseSaved(none, highlight, [50, 130, 1], [50, 70, 1]).get(marker)?.has(0)).toBe(true)
+    expect(eraseSaved(none, highlight, [142, 126, 1], [62, 50, 1])).toBe(none)
+  })
+
+  it('侧键可关闭，翻转笔尾不受该开关影响，鼠标右键不能误擦', () => {
+    const pen = { pointerType: 'pen', button: 2, buttons: 2 }
+    expect(eraserButton(pen, true)).toBe(true)
+    expect(eraserButton(pen, false)).toBe(false)
+    expect(eraserButton({ ...pen, button: 0, buttons: 3 }, true)).toBe(true)
+    expect(eraserButton({ ...pen, button: 5, buttons: 0 }, false)).toBe(true)
+    expect(eraserButton({ ...pen, button: 0, buttons: 32 }, false)).toBe(true)
+    expect(eraserButton({ ...pen, pointerType: 'mouse' }, true)).toBe(false)
+  })
+
   it('只吸附直线荧光笔，圈画保留原笔形', () => {
     expect(markerAxis(line)).toBeUndefined()
     expect(markerAxis({ ...line, marker: true })).toBe('x')

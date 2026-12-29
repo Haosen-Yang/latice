@@ -59,6 +59,7 @@ import { visible, viewport, overview, toPaper, frameTransform, type Frame } from
 import { BoardPaper, PhotoHandle, photoStyle } from './BoardPaper'
 import {
   stylusForce,
+  eraserButton,
   inkSample,
   isPalm,
   handNearNib,
@@ -603,6 +604,10 @@ export function MobileInk({
     hand(false)
   }
   function chooseTool(kind: Tool) {
+    if (kind === 'erase' || kind === 'partial') {
+      lastPen.current = -Infinity
+      nibLocation.current = undefined
+    }
     extend(false)
     select([])
     options('')
@@ -740,10 +745,9 @@ export function MobileInk({
       config.nib,
       config.calibration,
     )
-    const stylusButton =
-      e.pointerType === 'pen' && config.buttonErase && (e.button === 2 || (e.buttons & 2) !== 0)
-    let kind: Drawing['kind'] =
-      stylusButton || e.button === 5 || (e.buttons & 32) !== 0 ? (config.partial ? 'partial' : 'erase') : tool
+    let kind: Drawing['kind'] = eraserButton(e, config.buttonErase)
+      ? config.partial ? 'partial' : 'erase'
+      : tool
     const append = kind === 'lasso' && (adding || e.shiftKey)
     let box: ReturnType<typeof bounds> | undefined
     if (selected.length && kind === 'lasso' && !append) {

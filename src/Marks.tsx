@@ -670,7 +670,7 @@ function Item({
           <div className="mk-editor-tools">
             <NoteHelp text={note} change={write} />
             {anchored ? (
-              <p className="hint">{uiText('请回原页修改画线。要擦除旧笔迹，在橡皮擦中开启「含已保存」。')}</p>
+              <p className="hint">{uiText('回到原页，选橡皮划过要擦掉的笔迹。已保存的笔迹也能擦。')}</p>
             ) : m.pdfInk ? (
               <p className="hint">{uiText('请回到 PDF 原页编辑批注笔迹。')}</p>
             ) : (

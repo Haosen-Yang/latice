@@ -1,4 +1,4 @@
-// node tests/android.mjs [assets-directory] or --apk [path/to/latice-Android.apk] [--page-marks | --local-epub | --han | --keyboard | --long-chapter | --margin-ink | --language]
+// node tests/android.mjs [assets-directory] or --apk [path/to/latice-Android.apk] [--page-marks | --local-epub | --han | --keyboard | --long-chapter | --margin-ink | --pdf-ink | --language]
 // Serve only the files shipped to the WebView, without the desktop HTTP server.
 import { strict as assert } from 'node:assert'
 import { createHash } from 'node:crypto'
@@ -23,6 +23,7 @@ const [target, file] = process.argv
         '--keyboard',
         '--long-chapter',
         '--margin-ink',
+        '--pdf-ink',
         '--language',
       ].includes(arg),
   )
@@ -735,6 +736,100 @@ async function checkLongChapter() {
   )
 }
 
+async function checkPdfInk() {
+  const pdf = await PDFDocument.create()
+  pdf.addPage([400, 500]).drawText('Ink', { x: 48, y: 405 })
+  await el('input[type=file]').first().setInputFiles({
+    name: '擦除测试.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from(await pdf.save()),
+  })
+  const canvas = el('.page-ink')
+  const openTools = async () => {
+    await el('.moyu-pdf-text span').filter({ hasText: 'Ink' }).waitFor()
+    const area = await el('.reader .read-area').boundingBox()
+    await page.touchscreen.tap(area.x + area.width / 2, area.y + area.height / 2)
+    await button('批注').tap()
+    await el('.page-ink[data-writing=true]').waitFor()
+  }
+  const hasInk = () => canvas.evaluate((c) =>
+    c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v, i) => i % 4 === 3 && v),
+  )
+  const waitForInk = async (count) => {
+    await page.waitForFunction(() => document.querySelector('.page-ink-status')?.textContent !== '保存中…')
+    const actual = await page.evaluate(async () => {
+      const rows = await new Promise((resolve) => {
+        const db = indexedDB.open('moyu-library')
+        db.onsuccess = () => {
+          const q = db.result.transaction('books').objectStore('books').getAll()
+          q.onsuccess = () => {
+            db.result.close()
+            resolve(q.result)
+          }
+        }
+      })
+      return rows.flatMap((b) => b.marks || []).filter((m) => m.pdfInk).flatMap((m) => m.ink).length
+    })
+    assert.equal(actual, count, 'PDF stroke count on disk')
+    assert.equal(await hasInk(), !!count, 'PDF preview must match storage')
+  }
+  const input = await context.newCDPSession(page)
+  const swipe = async (dx, dy, barrel = false) => {
+    const box = await canvas.boundingBox()
+    for (const [type, sign] of [['mousePressed', -1], ['mouseMoved', 1], ['mouseReleased', 1]]) {
+      await input.send('Input.dispatchMouseEvent', {
+        type,
+        x: box.x + box.width / 2 + sign * dx,
+        y: box.y + box.height / 2 + sign * dy,
+        pointerType: 'pen',
+        button: barrel ? 'right' : 'left',
+        buttons: type === 'mouseReleased' ? 0 : barrel ? 2 : 1,
+        force: 0.65,
+        clickCount: 1,
+      })
+    }
+  }
+  await openTools()
+  await swipe(50, 0)
+  await waitForInk(1)
+  await button('完成批注').tap()
+  await back()
+  await el('.book-grid').waitFor()
+  await el('.book-body[title="擦除测试"]').first().tap()
+  await openTools()
+  await button('橡皮').tap()
+  // The two pointer samples both miss the pen line, but the sweep crosses it.
+  await swipe(0, 54)
+  await waitForInk(0)
+  await button('撤销笔迹').tap()
+  await waitForInk(1)
+  await button('钢笔').tap()
+  await swipe(0, 54, true)
+  await waitForInk(0)
+  assert.equal(await button('钢笔').getAttribute('aria-pressed'), 'true')
+  await button('撤销笔迹').tap()
+  await waitForInk(1)
+  await button('橡皮').tap()
+  const box = await canvas.boundingBox()
+  const x = box.x + box.width / 2, y = box.y + box.height / 2 + 8
+  await input.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+  assert.equal(await hasInk(), false, 'The stroke disappears while touching it')
+  await input.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] })
+  await waitForInk(1)
+  await page.touchscreen.tap(x, y)
+  await waitForInk(0)
+  await button('完成批注').tap()
+  await back()
+  await el('.book-grid').waitFor()
+  await page.reload()
+  await el('.book-body[title="擦除测试"]').first().tap()
+  await openTools()
+  await waitForInk(0)
+  await input.detach()
+  assert.deepEqual(errors, [])
+  console.log('PDF saved ink, fast sweep, undo, barrel, touch and reload OK')
+}
+
 async function checkMarginInk() {
   await page.setViewportSize({ width: 360, height: 790 })
   await page.goto(origin + '/index.html')
@@ -846,17 +941,23 @@ async function checkMarginInk() {
   const [first] = await centers()
   await page.waitForTimeout(210)
   await begin()
-  // A barrel-button gesture alone cannot remove a previously saved annotation.
   await line(first[0] - 3, first[1], 9, true)
   await page.waitForTimeout(120)
-  assert((await centers())[0], 'Barrel button must respect the default eraser scope')
-  await button('擦除本次笔画').tap()
+  assert.equal((await centers())[0], null, 'Pen button erases saved strokes by default')
+  await button('撤销本次笔画').tap()
+  await button('橡皮').tap()
+  // A second tap shows scope options. Explicit protection must still work.
+  await button('橡皮').tap()
+  assert.equal(await button('含已保存').getAttribute('aria-pressed'), 'true')
+  await button('仅本次').tap()
   await line(first[0] - 3, first[1], 9)
   await page.waitForTimeout(120)
-  assert((await centers())[0], 'Default eraser must not affect saved strokes')
-  if (!(await button('含已保存').isVisible())) await button('擦除本次笔画').tap()
-  await button('含已保存').tap()
-  await line(first[0] - 3, first[1], 9)
+  assert.ok((await centers())[0], 'Respect the user-selected scope')
+  await button('退出原页手写').tap()
+  await detached('.read-ink-tools')
+  await begin()
+  await button('橡皮').tap()
+  await page.touchscreen.tap(...first)
   await page.waitForTimeout(210)
   assert.equal((await centers())[0], null)
   await button('撤销本次笔画').tap()
@@ -874,6 +975,40 @@ async function checkMarginInk() {
   await page.waitForTimeout(210)
   const final = await centers()
   assert(!final[0] && final[1])
+  // A pen stroke can be the first action in ordinary reading mode. Tapping
+  // the eraser must keep editing open beyond the normal quick-save timeout.
+  await line(96, 358)
+  await button('橡皮').tap()
+  await page.waitForTimeout(1600)
+  assert.equal(await button('橡皮').getAttribute('aria-pressed'), 'true')
+  await page.touchscreen.tap(109, 358)
+  assert.equal(await saved(), undefined, 'Finger can erase a fresh stylus stroke')
+  await button('撤销本次笔画').tap()
+  assert.equal((await saved()).ink.length, 1)
+  await button('重做本次笔画').tap()
+  await button('退出原页手写').tap()
+  await detached('.read-ink-tools')
+  assert.ok((await centers())[1], 'Unrelated ink remains')
+  // Direct pen input in reading mode auto-saves. A hardware eraser must
+  // still work without opening a menu or finding a fresh text anchor.
+  const inkAt = (x, y) => preview.evaluate((c, [x, y]) => {
+    const box = c.getBoundingClientRect()
+    const i = (x - box.left) * c.width / box.width
+    const j = (y - box.top) * c.height / box.height
+    return c.getContext('2d').getImageData(i - 3, j - 3, 6, 6).data.some((v, k) => k % 4 === 3 && v)
+  }, [x, y])
+  await line(122, 232)
+  await button('橡皮').waitFor()
+  await detached('.read-ink-tools')
+  assert(await inkAt(134, 232))
+  await page.evaluate(() => { document.caretRangeFromPoint = undefined })
+  await line(131, 232, 8, true)
+  await el('.read-ink-tools').waitFor()
+  await detached('.read-ink-tools')
+  await page.evaluate(() => { delete document.caretRangeFromPoint })
+  assert.equal(await inkAt(134, 232), false)
+  assert.ok((await centers())[1])
+  await input.detach()
   assert.deepEqual(errors, [])
   console.log('2 independently linked lines, palette, width, dock, undo/redo and saved erasure OK')
 }
@@ -1050,6 +1185,7 @@ async function runChecks() {
   const response = await page.goto(origin + '/index.html')
   assert.equal(response.headers()['content-security-policy'], policy)
   await el('.book-grid').waitFor()
+  if (process.argv.includes('--pdf-ink')) return checkPdfInk()
   if (languageOnly) return checkLanguage()
   if (process.argv.includes('--keyboard')) return checkKeyboard()
   if (pageMarksOnly) return checkPageMarks()

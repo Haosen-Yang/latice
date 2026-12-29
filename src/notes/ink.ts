@@ -315,14 +315,48 @@ export function picture(ink: Stroke[], page?: InkSheet) {
   render(canvas, ink, true, sheetHeight(ink, page), page)
   return canvas.toDataURL('image/png')
 }
-// Measure the distance to each segment, including the gap between two fast pen samples.
-export function touches(stroke: Stroke, [x, y]: Point) {
-  const radius = 12 + stroke.width * (stroke.marker ? 2 : 0.6)
-  return stroke.points.some(([ax, ay], i, p) => {
-    const b = p[i + 1] || p[i]
-    const dx = b[0] - ax,
-      dy = b[1] - ay
-    const fraction = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)))
-    return (ax + fraction * dx - x) ** 2 + (ay + fraction * dy - y) ** 2 <= radius ** 2
-  })
+
+function nearSegment(p: Point, a: Point, b: Point, radius2: number) {
+  const dx = b[0] - a[0],
+    dy = b[1] - a[1]
+  const x = p[0] - a[0],
+    y = p[1] - a[1]
+  const t = Math.min(1, Math.max(0, (x * dx + y * dy) / (dx * dx + dy * dy || 1)))
+  return (x - t * dx) ** 2 + (y - t * dy) ** 2 <= radius2
+}
+
+function side(a: Point, b: Point, p: Point) {
+  return (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
+}
+
+// A fast eraser can cross a thin line between two pointer samples. Test the
+// entire sweep. For disjoint segments the closest pair includes an endpoint.
+export function touches(stroke: Stroke, to: Point, from = to, size = 12) {
+  const radius = size + stroke.width * (stroke.marker ? 2 : 0.6)
+  const r2 = radius * radius
+  const left = Math.min(from[0], to[0]) - radius,
+    right = Math.max(from[0], to[0]) + radius
+  const top = Math.min(from[1], to[1]) - radius,
+    bottom = Math.max(from[1], to[1]) + radius
+  const points = stroke.points
+  for (let i = 0; i < points.length; i++) {
+    const a = points[i],
+      b = points[i + 1] ?? a
+    if (
+      (a[0] < left && b[0] < left) ||
+      (a[0] > right && b[0] > right) ||
+      (a[1] < top && b[1] < top) ||
+      (a[1] > bottom && b[1] > bottom)
+    )
+      continue
+    if (nearSegment(to, a, b, r2)) return true
+    if (from === to) continue
+    if (
+      nearSegment(from, a, b, r2) ||
+      nearSegment(a, from, to, r2) ||
+      (side(a, b, from) * side(a, b, to) < 0 && side(from, to, a) * side(from, to, b) < 0)
+    )
+      return true
+  }
+  return false
 }

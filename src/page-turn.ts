@@ -16,8 +16,8 @@ declare global {
       showDownloads?: () => void;
       takeInterruptedBook?: () => string;
       openedBook?: (id: string) => void;
-      beginIntro?: (dark: boolean) => void;
-      endIntro?: (animate: boolean) => void;
+      beginIntro?: (dark: boolean) => boolean;
+      endIntro?: (animate: boolean) => boolean;
       beginBook?: (
         ticket: number,
         rgb: number,

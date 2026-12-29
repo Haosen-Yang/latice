@@ -493,7 +493,7 @@ try {
       assert.equal(strokes.length, 100)
       assert.ok(strokes.every((stroke) => stroke.points.length === 3))
       await shot('dense')
-      await button('擦除本次笔画').tap()
+      await button('橡皮').tap()
       await trace(65, 280, 3)
       await button('撤销本次笔画').tap()
       await back()
