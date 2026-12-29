@@ -43,6 +43,7 @@ public final class MainActivity extends Activity {
     private static final String ROOT = "https://" + HOST + "/index.html";
     private static final int OPEN = 11, SAVE = 12;
     private final Exporter files = new Exporter();
+    private final IncomingDocuments incoming = new IncomingDocuments();
     private final AtomicReference<String> pairing = new AtomicReference<>("");
     private final AtomicReference<String> readingBook = new AtomicReference<>("");
     private final AtomicReference<String> interrupted = new AtomicReference<>("");
@@ -62,8 +63,12 @@ public final class MainActivity extends Activity {
     private String lastSystemLanguage;
     private LaticeVoice voice;
     private boolean volumeTurns;
+    private boolean swipeTurns;
     private boolean immersiveReading;
+    private final PageSwipe pageSwipe = new PageSwipe();
+    private final AtomicReference<StylusButton> stylusButton = new AtomicReference<>();
     private int shelfColor;
+    private volatile boolean systemDark;
     private int paperColor;
     private String lastCutout = "";
     private int held;
@@ -81,14 +86,15 @@ public final class MainActivity extends Activity {
         else if (Build.VERSION.SDK_INT >= 33) BackKey.register(this);
         visualPrefs = InterfaceLanguage.preferences(this);
         lastSystemLanguage = InterfaceLanguage.system().toLanguageTag();
-        boolean systemDark = (getResources().getConfiguration().uiMode & 48) == 32;
+        systemDark = isNight(getResources().getConfiguration());
         boolean dark = visualPrefs.getBoolean("automatic", true) ? systemDark : visualPrefs.getBoolean("dark", false);
         shelfColor = dark ? 0xff09090a : 0xffffffff;
         paintWindow();
         // Present the first native frame concurrently with navigation, before V8 starts.
         boolean motion = android.provider.Settings.Global.getFloat(getContentResolver(),
                 android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0;
-        if (state == null) acceptPairing(getIntent());
+        if (state == null && !acceptPairing(getIntent()))
+            incoming.receive(this, getIntent(), this::refreshIncoming);
         if (state == null && motion) {
             showLaunch(dark);
             // Submit the animated vector before WebView construction occupies the UI thread.
@@ -143,8 +149,16 @@ public final class MainActivity extends Activity {
 
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        if (acceptPairing(intent) && web != null)
-            web.evaluateJavascript("window.dispatchEvent(new Event('latice-pair'))", null);
+        if (acceptPairing(intent)) {
+            if (web != null) web.evaluateJavascript("window.dispatchEvent(new Event('latice-pair'))", null);
+        } else if (incoming.receive(this, intent, this::refreshIncoming)) refreshIncoming();
+    }
+
+    private void refreshIncoming() {
+        runOnUiThread(() -> {
+            if (web != null && !isFinishing() && !isDestroyed())
+                web.evaluateJavascript("window.dispatchEvent(new Event('latice-incoming'))", null);
+        });
     }
 
     private static String type(String name) {
@@ -181,9 +195,15 @@ public final class MainActivity extends Activity {
             interrupted.set(readingBook.getAndSet(""));
             held = 0;
             volumeTurns = false;
+            swipeTurns = false;
             immersiveReading = false;
+            pageSwipe.reset();
+            stylusButton.set(null);
             choosing = null;
             lastCutout = "";
+            // Detaching the launch layer calls its completion listener
+            // synchronously. Never send it to a renderer we have lost.
+            web = null;
             stopLift();
             dismissLaunch(false);
             stopRefresh();
@@ -191,7 +211,6 @@ public final class MainActivity extends Activity {
             ai.close();
             dav.close();
             voice.close();
-            web = null;
             root.removeView(view);
             view.destroy();
             if (isFinishing() || isDestroyed()) return true;
@@ -249,9 +268,19 @@ public final class MainActivity extends Activity {
     private final class Picker extends WebChromeClient {
         @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback,
                                                    FileChooserParams params) {
+            if (view != web || isFinishing() || isDestroyed()) {
+                callback.onReceiveValue(null);
+                return true;
+            }
+            // Only the confirmation button's dedicated input can retrieve a
+            // pending grant. A photo or backup picker is always independent.
+            String[] accept = params.getAcceptTypes();
+            if (accept.length == 1 && accept[0] != null && accept[0].startsWith(IncomingDocuments.PICK)) {
+                callback.onReceiveValue(incoming.select(accept[0]));
+                return true;
+            }
             if (choosing != null) choosing.onReceiveValue(null);
             choosing = callback;
-            String[] accept = params.getAcceptTypes();
             boolean image = accept.length > 0;
             for (String item : accept) {
                 if (item == null || !item.startsWith("image/")) image = false;
@@ -479,6 +508,12 @@ public final class MainActivity extends Activity {
 
     public final class ReadingControls {
         private final WebView owner = web;
+        @JavascriptInterface public String incomingDocuments() {
+            return owner == web ? incoming.peek() : "";
+        }
+        @JavascriptInterface public void finishIncoming(int ticket) {
+            if (owner == web) incoming.finish(ticket);
+        }
         @JavascriptInterface public String retryLabel() {
             return InterfaceLanguage.strings(MainActivity.this).getString(R.string.reload_library);
         }
@@ -522,15 +557,24 @@ public final class MainActivity extends Activity {
                 if (web != owner || paused || isDestroyed() || isFinishing() || !web.isAttachedToWindow()) return;
                 stopLift();
                 if (!android.animation.ValueAnimator.areAnimatorsEnabled()) return;
+                pageSwipe.reset();
+                stylusButton.set(null);
                 requestSmoothMotion(true);
-                lift = new BookLift(MainActivity.this, web, root, ticket, rgb, x, y, limitedRam ? 0 : w, h, ms);
+                lift = new BookLift(MainActivity.this, web, root, ticket, rgb, x, y, limitedRam ? 0 : w, h, ms,
+                    () -> {
+                        if (owner == web && !isDestroyed())
+                            owner.evaluateJavascript("document.dispatchEvent(new CustomEvent('latice-cancel-book',{detail:"
+                                    + ticket + "}))", null);
+                    },
+                    () -> { if (lift != null && lift.ticket == ticket) lift = null; });
             });
         }
         @JavascriptInterface public void finishBook(int ticket, boolean paint) {
             runOnUiThread(() -> {
-                if (lift == null || lift.ticket != ticket || isDestroyed()) return;
+                if (owner != web || lift == null || lift.ticket != ticket || isDestroyed()) return;
                 if (!paint || paused || isFinishing()) { stopLift(); return; }
                 BookLift current = lift;
+                current.submitted();
                 web.postVisualStateCallback(ticket, new WebView.VisualStateCallback() {
                     @Override public void onComplete(long requestId) {
                         if (lift == current) current.painted();
@@ -538,11 +582,23 @@ public final class MainActivity extends Activity {
                 });
             });
         }
+        @JavascriptInterface public double pageVelocity(double dx, double elapsed, double width, double fallback) {
+            return owner == web ? pageSwipe.consume(dx, elapsed, width, fallback) : fallback;
+        }
+        @JavascriptInterface public int stylusButton(double x, double y, double when) {
+            if (owner != web) return 0;
+            StylusButton button = stylusButton.getAndSet(null);
+            return button == null ? 0 : button.match(x, y, when);
+        }
         @JavascriptInterface public void fullscreen(boolean enabled) {
             runOnUiThread(() -> {
                 if (owner != web || isFinishing() || isDestroyed()) return;
                 if (enabled && !immersiveReading) paperColor = shelfColor;
-                if (!enabled) stopRefresh();
+                if (!enabled) {
+                    pageSwipe.reset();
+                    stylusButton.set(null);
+                    stopRefresh();
+                }
                 immersiveReading = enabled;
                 lastCutout = "";
                 if (!enabled) root.setPadding(0, 0, 0, 0);
@@ -553,6 +609,9 @@ public final class MainActivity extends Activity {
         // the initial navigation can create this overlay, never a document.
         @JavascriptInterface public boolean beginIntro(boolean dark) {
             return launchCover != null;
+        }
+        @JavascriptInterface public boolean systemDark() {
+            return MainActivity.this.systemDark;
         }
         @JavascriptInterface public void rememberAppearance(boolean dark, boolean automatic) {
             visualPrefs.edit().putBoolean("dark",dark).putBoolean("automatic",automatic).apply();
@@ -568,6 +627,7 @@ public final class MainActivity extends Activity {
             runOnUiThread(() -> {
                 if (owner != web || launchCover != cover || isFinishing() || isDestroyed()) return;
                 if (!animate) { dismissLaunch(false); return; }
+                cover.shelfCommitted();
                 // The shelf's DOM has committed. Let the WebView finish the
                 // corresponding draw before revealing the live controls.
                 web.postVisualStateCallback(1, new WebView.VisualStateCallback() {
@@ -591,10 +651,12 @@ public final class MainActivity extends Activity {
                 paintWindow();
             });
         }
-        @JavascriptInterface public void apply(boolean keys, boolean awake, int brightness) {
+        @JavascriptInterface public void apply(boolean keys, boolean awake, int brightness, boolean swipe) {
             runOnUiThread(() -> {
                 if (owner != web || isFinishing() || isDestroyed()) return;
                 volumeTurns = keys;
+                swipeTurns = swipe;
+                if (!swipe) pageSwipe.reset();
                 web.setKeepScreenOn(awake);
                 WindowManager.LayoutParams layout = getWindow().getAttributes();
                 float level = brightness < 0 ? -1f : Math.max(0.03f, Math.min(1f, brightness / 100f));
@@ -708,6 +770,8 @@ public final class MainActivity extends Activity {
     private void showLaunch(boolean dark) {
         if (launchCover != null || isFinishing() || isDestroyed()) return;
         launchCover = new LaunchCover(this, dark, () -> {
+            if (web != null && !isFinishing() && !isDestroyed()) web.reload();
+        }, () -> {
             launchCover = null;
             if (web != null && !isFinishing() && !isDestroyed()) {
                 web.evaluateJavascript("document.dispatchEvent(new Event('latice-intro-finished'))", null);
@@ -757,15 +821,23 @@ public final class MainActivity extends Activity {
     }
 
     @Override public boolean dispatchTouchEvent(android.view.MotionEvent event) {
+        // Let the topmost native view own the entire down, including its
+        // Cancel/Retry buttons. Removing it here would tap the book below.
+        if (lift != null || launchCover != null) return super.dispatchTouchEvent(event);
+        if (swipeTurns && immersiveReading && !paused && web != null) pageSwipe.observe(event, web);
         int action = event.getActionMasked();
         if (action == android.view.MotionEvent.ACTION_DOWN || action == android.view.MotionEvent.ACTION_POINTER_DOWN) {
             int tool = event.getToolType(event.getActionIndex());
             boolean pen = tool == android.view.MotionEvent.TOOL_TYPE_STYLUS ||
                     tool == android.view.MotionEvent.TOOL_TYPE_ERASER;
-            stopLift();
             requestSmoothMotion(pen);
             // A palm may already be touching the screen when the nib arrives.
-            if (pen && web != null) web.requestUnbufferedDispatch(event);
+            if (pen && web != null) {
+                if (!paused) stylusButton.set(StylusButton.capture(event, web));
+                web.requestUnbufferedDispatch(event);
+            }
+        } else if (action == android.view.MotionEvent.ACTION_CANCEL) {
+            stylusButton.set(null);
         } else if (requestingRate && action == android.view.MotionEvent.ACTION_MOVE) {
             boostUntil = android.os.SystemClock.uptimeMillis() + 1250;
         }
@@ -787,6 +859,8 @@ public final class MainActivity extends Activity {
 
     @Override protected void onPause() {
         paused = true;
+        pageSwipe.reset();
+        stylusButton.set(null);
         resetBackMotion();
         stopRefresh();
         stopLift();
@@ -803,8 +877,18 @@ public final class MainActivity extends Activity {
         web.evaluateJavascript("window.dispatchEvent(new Event('languagechange'))", null);
     }
 
+    private static boolean isNight(Configuration config) {
+        return (config.uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+    }
+
     @Override public void onConfigurationChanged(Configuration config) {
         super.onConfigurationChanged(config);
+        boolean night = isNight(config);
+        if (night != systemDark) {
+            systemDark = night;
+            if (web != null) web.evaluateJavascript("window.dispatchEvent(new Event('latice-color-scheme'))", null);
+        }
+        pageSwipe.reset();
         checkSystemLanguage();
     }
 
@@ -816,6 +900,8 @@ public final class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        incoming.close();
+        pageSwipe.reset();
         stopRefresh();
         if (choosing != null) choosing.onReceiveValue(null);
         files.cancel();

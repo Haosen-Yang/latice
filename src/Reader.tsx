@@ -1,4 +1,5 @@
 import { uiText, interfaceLocale } from './i18n'
+import { readingNumber, sectionLabel } from './reading-labels'
 import { android } from './android'
 import { BookArticle } from './BookArticle'
 import { ReadingTable } from './ReadingTable'
@@ -11,12 +12,15 @@ import { visibleTextEnd } from './visible-text'
 import { PictureViewer, selectedPicture, type Pictures } from './PictureViewer'
 import { ReadingMenu, ZoneMap, type ReaderAction } from './mobile-reading'
 import { ReadingSeek } from './ReadingSeek'
-import { prepareChapter } from './prepare-chapter'
+import { prepareChapter, progressiveText } from './prepare-chapter'
 import { columnRuns, prepareColumns } from './column-runs'
 import {
   PageMotion,
   pageX,
+  releaseVelocity,
   releasedPage,
+  sampleSwipe,
+  type SwipeSample,
   seekPosition,
   lastPage,
   stride,
@@ -94,14 +98,14 @@ const TextTools = lazy(() => import('./formats/TextTools'))
 const HanziSheet = lazy(() => import('./HanziSheet'))
 const clamp = (value: number, max = 1) => Math.min(max, Math.max(0, value))
 
-type PageSwipe = {
+// A WebView can report small moves below its own pan threshold. A press
+// inside the tap radius must not turn into a drag that then springs back.
+const tapSlop = 12
+type PageSwipe = SwipeSample & {
   x: number
   y: number
   top: boolean
   bottom: boolean
-  time: number
-  lastX: number
-  speed: number
   drag?: { index: number; last: number; top: number; height: number; width: number; peak: number }
 }
 type ReaderProps = {
@@ -235,6 +239,8 @@ export function Reader({
         : ''
   const columns = android && !paged && p.turnAxis === 'horizontal'
   const [pagesInSection, setPagesInSection] = useState(1)
+  const [stagedProgress, setStagedProgress] = useState<number>()
+  const paginating = stagedProgress !== undefined
   const [settingsTab, selectSettings] = useState<string>()
   const instruction =
     intent === 'lookup'
@@ -348,6 +354,7 @@ export function Reader({
   const inner = useRef<HTMLDivElement>(null)
   const synced = useRef(recorded)
   const current = useRef(place)
+  const inkPosition = useRef(place)
   const lastY = useRef(0)
   // Updated by restore on chapter/layout changes, font completion and image load.
   const columnLayout = useRef({ pitch: 0, last: 0 })
@@ -409,9 +416,12 @@ export function Reader({
     return batch ? columnRuns(html) : html
   }, [section, batch, imageBook, presentation])
   const title = section?.title || '第 ' + (chapter + 1) + ' 页'
+  const displayTitle = sectionLabel(section?.title, section?.automaticTitle, chapter, paged)
   useEffect(() => {
-    localStorage.setItem('moyu-last-section', JSON.stringify({ id: book.id, chapter, title }))
-  }, [book.id, chapter, title])
+    localStorage.setItem('moyu-last-section', JSON.stringify({
+      id: book.id, chapter, title: section?.title, automatic: section?.automaticTitle,
+    }))
+  }, [book.id, chapter, section?.title, section?.automaticTitle])
   const readEnd = useMemo(() => {
     if (!android || panel !== 'ai' || paged) return undefined
     return inner.current ? visibleTextEnd(inner.current) : 0
@@ -528,9 +538,10 @@ export function Reader({
   }
   const firstUpdate = useRef(true)
   const positionTimer = useRef<number | undefined>(undefined)
-  function capturePosition() {
+  function capturePosition(exact = true) {
     // A provisional page count must never escape into history or sync.
-    if (current.current.ratio) batchLayout.current?.finish()
+    // A local character anchor can already be captured on the visible page.
+    if (exact && current.current.ratio) batchLayout.current?.finish()
     const flow = inner.current
     if (
       !android ||
@@ -561,7 +572,9 @@ export function Reader({
     setPosition(book.id, current.current)
   }
   const commitPosition = () => {
-    if (batchLayout.current?.pending() && !document.hidden) {
+    if (!document.hidden && (motion.moving || pull.active() || batchLayout.current?.pending())) {
+      if (!motion.moving && current.current.ratio && current.current.textOffset === undefined)
+        capturePosition(false)
       positionTimer.current = window.setTimeout(commitPosition, 45)
       return
     }
@@ -570,11 +583,22 @@ export function Reader({
   }
   useEffect(() => {
     if (!android) return
-    document.addEventListener('visibilitychange', publishScroll, true)
-    window.addEventListener('pagehide', publishScroll, true)
+    const suspend = () => {
+      // Android can take a held finger away without sending touchcancel.
+      // Don't keep the chapter paused, or turn a stale tap into a release.
+      tap.current = null
+      if (positionTimer.current === undefined) return
+      // Resolve a compositor turn before reading its text anchor. A pending
+      // toolbar frame may be cancelled when the app enters the background.
+      motion.stop()
+      publishScroll()
+      setPlace(current.current)
+    }
+    document.addEventListener('visibilitychange', suspend, true)
+    window.addEventListener('pagehide', suspend, true)
     return () => {
-      document.removeEventListener('visibilitychange', publishScroll, true)
-      window.removeEventListener('pagehide', publishScroll, true)
+      document.removeEventListener('visibilitychange', suspend, true)
+      window.removeEventListener('pagehide', suspend, true)
       publishScroll()
     }
   }, [])
@@ -687,6 +711,7 @@ export function Reader({
   }
   function visit(index: number, ratio = 0, match?: Target) {
     if (!Number.isInteger(index) || index < 0 || index >= count) return
+    if (match && index === chapter) batchLayout.current?.finish()
     remember()
     go(index, ratio)
     locate(match)
@@ -768,10 +793,22 @@ export function Reader({
     if (positionTimer.current === undefined) positionTimer.current = window.setTimeout(commitPosition, 110)
   }
   const voice = useVoice({ book, chapter, content, go, area, inner, notify })
+  const firstLayout = useRef(true)
+  // Older bookmarks only record a percentage. Comparing that percentage to
+  // a temporary page count could show a removable flag on the wrong page.
+  const ratioOnlyMark = useMemo(
+    () =>
+      batch &&
+      !!book.marks?.some(
+        (mark) => mark.at.chapter === chapter && mark.at.ratio > 0 && !mark.quote && mark.offset === undefined,
+      ),
+    [batch, book.marks, chapter],
+  )
   useLayoutEffect(() => {
     const container = inner.current!
     function completeColumns() {
       if (container !== inner.current || chapter !== current.current.chapter) return
+      if (!batchLayout.current?.pending()) setStagedProgress(undefined)
       const at = current.current
       if (at.ratio && at.textOffset === undefined) {
         const layout = columnLayout.current
@@ -784,23 +821,51 @@ export function Reader({
       }
       restore()
     }
+    // Only a real saved text anchor can identify the first visible page
+    // before the whole chapter is measured. Percent-only positions, explicit
+    // jumps, and the final page still require an exact chapter extent.
+    const at = current.current
+    const resumeOffset =
+      firstLayout.current &&
+      !initial &&
+      !hit &&
+      at.ratio > 0 &&
+      at.ratio < 1 &&
+      at.textOffset !== undefined &&
+      Number.isSafeInteger(at.textOffset) &&
+      at.textOffset > 0
+        ? at.textOffset
+        : undefined
+    firstLayout.current = false
+    const canStage = !ratioOnlyMark && ((!at.ratio && !at.textOffset && !hit) || resumeOffset !== undefined)
     const runs = batch
       ? prepareColumns(
           container,
-          !current.current.ratio && !current.current.textOffset && !hit,
+          canStage,
           completeColumns,
-          () => motion.moving || !!swipe.current?.drag,
+          () =>
+            motion.moving ||
+            !!swipe.current?.drag ||
+            !!tap.current?.touch ||
+            !!pull.active() ||
+            !!area.current?.dataset.stylus,
+          { progressive: canStage && progressiveText(markup), resumeOffset },
         )
       : undefined
     batchLayout.current = runs
+    setStagedProgress(runs?.pending() ? at.percent : undefined)
     restore()
     if (android && !pdf) resumeMotion()
     let frame = 0
+    let pendingRefresh = false
     // All font chunks and image load events in a frame share one reflow.
+    // A font finishing mid-turn should not snap the page to its destination.
     const refresh = () => {
       if (!frame)
         frame = requestAnimationFrame(() => {
           frame = 0
+          pendingRefresh = columns && motion.moving
+          if (pendingRefresh) return
           if (container === inner.current) {
             runs?.refresh()
             if (runs?.pending()) completeColumns()
@@ -808,6 +873,9 @@ export function Reader({
           }
         })
     }
+    const release = motion.onRest(() => {
+      if (pendingRefresh) refresh()
+    })
     const resize = new ResizeObserver(refresh)
     resize.observe(container)
     resize.observe(area.current!)
@@ -817,13 +885,14 @@ export function Reader({
     }
     return () => {
       cancelAnimationFrame(frame)
+      release()
       resize.disconnect()
       runs?.dispose()
       batchLayout.current = undefined
       container.removeEventListener('load', refresh, true)
       document.fonts.removeEventListener('loadingdone', refresh)
     }
-  }, [chapter, p, scale, focus, family, english, markup])
+  }, [chapter, p, scale, focus, family, english, markup, ratioOnlyMark])
   useEffect(() => {
     if (initial) go(initial.chapter, initial.ratio, true, false, initial.textOffset)
     else if (paged && !recorded) go(0)
@@ -998,13 +1067,14 @@ export function Reader({
   )
   const jumpRatio = (val: number) => {
     const dest = seekPosition(val, count, paged)
-    if (dest.chapter === chapter && dest.ratio === ratio) return
+    if (!paginating && dest.chapter === chapter && dest.ratio === ratio) return
     remember()
     locate(undefined)
     go(dest.chapter, dest.ratio)
   }
   function passage(at: number) {
-    return pdf || paged ? '第 ' + (at + 1) + ' 页' : doc!.chapters[at]?.title || '第 ' + (at + 1) + ' 章'
+    const entry = doc?.chapters[at]
+    return sectionLabel(paged ? undefined : entry?.title, entry?.automaticTitle, at, paged)
   }
   function describeSeek(value: number) {
     return passage(seekPosition(value, count, paged).chapter)
@@ -1015,6 +1085,13 @@ export function Reader({
       motion.travel(inner.current, pageAxis, lastY.current, p, 0, columnLayout.current.pitch)
     swipe.current = null
     tap.current = null
+  }
+  function prepareNextPage(step = 1) {
+    const runs = batchLayout.current
+    if (!runs?.pending()) return
+    const { last, pitch } = columnLayout.current
+    const page = Math.round(current.current.ratio * last) + step
+    if (page >= last) runs.ensurePage(page, pitch)
   }
   function turn(step: number, velocity = 0) {
     const view = area.current!,
@@ -1043,9 +1120,7 @@ export function Reader({
       return
     }
     if (columns) {
-      const measured = columnLayout.current.last
-      if (step > 0 && Math.round(current.current.ratio * measured) + step > measured)
-        batchLayout.current?.finish()
+      if (step > 0) prepareNextPage(step)
       const { last, pitch } = columnLayout.current
       const next = Math.round(current.current.ratio * last) + step
       if (next >= 0 && next <= last && last > 0) {
@@ -1111,8 +1186,11 @@ export function Reader({
   function mobileMenu() {
     motion.stop()
     pendingTurn.current = undefined
-    capturePosition()
-    publishScroll()
+    // Showing the tools should not synchronously paginate the rest of the
+    // chapter. A pending turn will publish when the count becomes exact.
+    if (batchLayout.current?.pending()) capturePosition(false)
+    else if (positionTimer.current !== undefined) publishScroll()
+    else capturePosition()
     setPlace(current.current)
     teach()
     setPanel('central')
@@ -1178,7 +1256,7 @@ export function Reader({
         !window.getSelection()?.isCollapsed ||
         swipe.current?.drag ||
         event.timeStamp - start.time > 450 ||
-        Math.hypot(point.clientX - start.x, point.clientY - start.y) > 12 ||
+        Math.hypot(point.clientX - start.x, point.clientY - start.y) > tapSlop ||
         (event.target as Element).closest('a,button,input,select,textarea,summary,[contenteditable]')
       )
         return
@@ -1199,6 +1277,29 @@ export function Reader({
     window.getSelection()?.removeAllRanges()
     select('')
     setPanel('write')
+  }
+  function startInk() {
+    tap.current = null
+    swipe.current = null
+    motion.stop()
+    teach()
+    pull.reset()
+    const at = current.current
+    const saved = synced.current
+    // On resume the visible text is already exact. Keep the last saved
+    // percentage for that same anchor, so a pen-down needn't lay out the
+    // rest of a long chapter. The stroke gets its own offset at the nib.
+    if (
+      batchLayout.current?.pending() &&
+      at.textOffset !== undefined &&
+      saved?.chapter === at.chapter &&
+      saved.textOffset === at.textOffset
+    ) {
+      inkPosition.current = saved
+      return
+    }
+    if (at.ratio) batchLayout.current?.finish()
+    inkPosition.current = current.current
   }
   function menuAction(a: ReaderAction) {
     switch (a) {
@@ -1257,6 +1358,7 @@ export function Reader({
     if (
       !android ||
       !doc ||
+      paginating ||
       panel ||
       typeof requestIdleCallback !== 'function' ||
       !(nearStart || nearEnd || paged)
@@ -1283,7 +1385,7 @@ export function Reader({
               bitmap.src = image[1]
               void bitmap.decode?.().catch(() => {})
             }
-          } else if (!paged) void prepareChapter(html, p, controller.signal, true)
+          } else if (!paged) void prepareChapter(html, p, controller.signal, { idle: true })
         })
       },
       paged ? 60 : 150,
@@ -1294,7 +1396,7 @@ export function Reader({
       bitmap?.removeAttribute('src')
       controller.abort()
     }
-  }, [doc, chapter, nearStart, nearEnd, paged, panel, p])
+  }, [doc, chapter, nearStart, nearEnd, paged, paginating, panel, p])
   const trail = android && panel === 'menu' && (back.current.length > 0 || ahead.current.length > 0) && (
     <div className="seek-trail" role="group" aria-label={uiText('跳转历史')}>
       {[false, true].map((forward) => {
@@ -1312,7 +1414,12 @@ export function Reader({
       })}
     </div>
   )
-  const pageLabel = columns ? chapterPage + ' / ' + pagesInSection : chapter + 1 + ' / ' + count
+  // A page near the temporary end can look like 80% of a chapter that
+  // actually has hundreds of pages. Show only the last known percentage.
+  const progress = stagedProgress ?? place.percent
+  const pageLabel = columns
+    ? chapterPage + ' / ' + (paginating ? '…' : pagesInSection)
+    : chapter + 1 + ' / ' + count
   const shift = (step: number) =>
     android ? turn(step) : p.mode === 'screen' && !paged ? pages(step) : go(chapter + step)
   const syncButton = nativeReader ? (
@@ -1429,9 +1536,9 @@ export function Reader({
             title={book.title}
             page={pageLabel}
             side="t"
-            chapter={title}
+            chapter={displayTitle}
             hideChapter={hideChapter}
-            position={place.percent}
+            position={progress}
             prefs={p}
           />
         )}
@@ -1513,6 +1620,7 @@ export function Reader({
               y: t.clientY,
               top: view.scrollTop <= 1,
               bottom: view.scrollHeight - view.clientHeight - view.scrollTop <= 1,
+              down: e.timeStamp,
               time: e.timeStamp,
               lastX: t.clientX,
               speed: 0,
@@ -1525,11 +1633,15 @@ export function Reader({
                   if (
                     press &&
                     (e.touches.length !== 1 ||
-                      Math.hypot(e.touches[0].clientX - press.x, e.touches[0].clientY - press.y) > 12)
+                      Math.hypot(e.touches[0].clientX - press.x, e.touches[0].clientY - press.y) > tapSlop)
                   )
                     tap.current = null
                   if (pull.active() || marking) return
                   if (!columns) {
+                    // Fixed pages don't move until release, but their short
+                    // flicks should use the same recent samples as EPUBs.
+                    if (p.turnAxis === 'horizontal' && swipe.current && e.touches.length === 1)
+                      sampleSwipe(swipe.current, e.touches[0].clientX, e.timeStamp)
                     // A pan interrupts a tap-driven scroll at the visible line.
                     // A second tap retargets from the pending page.
                     if (motion.moving) {
@@ -1546,7 +1658,8 @@ export function Reader({
                   const dy = start.y - touch.clientY
                   const flow = inner.current!
                   if (!start.drag) {
-                    if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy) * 1.3) return
+                    if (Math.hypot(dx, dy) <= tapSlop || Math.abs(dx) < Math.abs(dy) * 1.3) return
+                    if (dx > 0) prepareNextPage()
                     const { last } = columnLayout.current
                     const { top, height, width } = e.currentTarget.getBoundingClientRect()
                     start.drag = {
@@ -1564,15 +1677,7 @@ export function Reader({
                     (start.drag.peak * dx < 0 && Math.abs(dx) > 14)
                   )
                     start.drag.peak = dx
-                  const dt = e.timeStamp - start.time
-                  if (dt > 0) {
-                    // Smooth high-frequency samples but react promptly to a deliberate reversal.
-                    const v = (start.lastX - touch.clientX) / dt
-                    const mix = dt > 65 || !start.speed || v * start.speed < 0 ? 1 : dt / (dt + 16)
-                    start.speed += (v - start.speed) * mix
-                  }
-                  start.time = e.timeStamp
-                  start.lastX = touch.clientX
+                  sampleSwipe(start, touch.clientX, e.timeStamp)
                   motion.drag(
                     flow,
                     dx,
@@ -1591,7 +1696,7 @@ export function Reader({
             swipe.current = null
             const result = pull.finish(e.changedTouches[0], flag?.id)
             if (!start || marking) return
-            const { x, y, top, bottom, time, speed, drag } = start
+            const { x, y, top, bottom, drag } = start
             const t = e.changedTouches[0]
             const dx = x - t.clientX
             if (android) {
@@ -1617,7 +1722,17 @@ export function Reader({
                   turn(Math.sign(dy))
                 }
               } else {
-                const velocity = e.timeStamp - time < 85 ? speed : 0
+                if (drag && t.clientX !== start.lastX)
+                  motion.drag(
+                    inner.current!,
+                    dx,
+                    p,
+                    drag.index,
+                    drag.last,
+                    columnLayout.current.pitch,
+                    (t.clientY - drag.top) / Math.max(1, drag.height),
+                  )
+                const velocity = releaseVelocity(start, t.clientX, e.timeStamp, dx, dy)
                 const direction = releasedPage(
                   dx,
                   dy,
@@ -1783,7 +1898,7 @@ export function Reader({
                 key={book.id}
                 book={book}
                 root={inner}
-                current={current}
+                current={inkPosition}
                 label={title}
                 chapter={chapter}
                 enabled={(!panel || panel === 'write') && !selection && !voice.current}
@@ -1795,13 +1910,7 @@ export function Reader({
                 notify={notify}
                 close={close}
                 dark={p.theme === 4}
-                stop={() => {
-                  tap.current = null
-                  swipe.current = null
-                  motion.stop()
-                  teach()
-                  pull.reset()
-                }}
+                stop={startInk}
               />
             )}
             <div className="page-marks" aria-label={uiText('本页标记')}>
@@ -1915,9 +2024,9 @@ export function Reader({
             title={book.title}
             page={pageLabel}
             side="b"
-            chapter={title}
+            chapter={displayTitle}
             hideChapter={hideChapter}
-            position={place.percent}
+            position={progress}
             prefs={p}
           />
         )}
@@ -1959,18 +2068,18 @@ export function Reader({
                     className="progress-btn"
                     style={
                       {
-                        '--read-progress': place.percent * 100 + '%',
-                        '--folio-ratio': place.percent,
+                        '--read-progress': progress * 100 + '%',
+                        '--folio-ratio': progress,
                       } as React.CSSProperties
                     }
                     title={uiText('跳转')}
-                    aria-label={`阅读进度，${percent(place.percent)}，第 ${chapter + 1} ${paged ? '页' : '章'}，共 ${count} ${paged ? '页' : '章'}，轻点跳转`}
+                    aria-label={[uiText('阅读进度'), percent(progress), readingNumber((chapter + 1) + ' / ' + count, paged), uiText('跳转')].join(' · ')}
                     aria-haspopup="dialog"
                     aria-expanded={panel === 'menu'}
                     onClick={() => setPanel('menu')}
                   >
                     {compactStatus && !paged
-                      ? percent(place.percent)
+                      ? percent(progress)
                       : showPage
                         ? uiText('跳转')
                         : chapter + 1 + ' / ' + count}
@@ -2044,11 +2153,11 @@ export function Reader({
             p={p}
             fixed={!!pdf}
             patch={(values) => change({ ...p, ...values })}
-            title={title === '正文' || title === book.title || paged ? '' : title}
+            title={section?.automaticTitle || title === book.title || paged ? '' : displayTitle}
             chapter={chapter}
             total={count}
             paged={paged}
-            position={place.percent}
+            position={progress}
             pageLabel={columns ? pageLabel : undefined}
             seek={jumpRatio}
             describe={describeSeek}
@@ -2341,11 +2450,11 @@ export function Reader({
           <Drawer title={uiText('阅读进度')} kind="progress" close={close} short done>
             <div className="reader-nav seek-sheet">
               <div className="seek-summary">
-                <p className="seek-title">{title}</p>
-                {!compactStatus && <strong>{percent(place.percent)}</strong>}
+                <p className="seek-title">{displayTitle}</p>
+                {!compactStatus && <strong>{percent(progress)}</strong>}
               </div>
               <div className="folio-track">
-                <ReadingSeek position={place.percent} seek={jumpRatio} describe={describeSeek} />
+                <ReadingSeek position={progress} seek={jumpRatio} describe={describeSeek} />
               </div>
               {trail}
               {compactStatus && (
@@ -2353,9 +2462,9 @@ export function Reader({
                   title={book.title}
                   page={pageLabel}
                   side="b"
-                  chapter={title}
+                  chapter={displayTitle}
                   hideChapter={hideChapter}
-                  position={place.percent}
+                  position={progress}
                   prefs={p}
                 />
               )}
@@ -2511,7 +2620,7 @@ export function Reader({
                     {book.author || book.format} · {count} {paged ? uiText('页') : uiText('章')}
                   </span>
                 </div>
-                <small>{percent(place.percent)}</small>
+                <small>{percent(progress)}</small>
               </div>
             )}
             {tocTab === '目录' ? (
@@ -2551,7 +2660,8 @@ export function Reader({
                           }
                         >
                           <span style={depth ? { paddingInlineStart: Math.min(depth, 3) * 16 } : undefined}>
-                            {title}
+                            {pdf && !pdf.outline.length ? readingNumber(page + 1, true)
+                              : sectionLabel(title, doc?.chapters[page]?.automaticTitle, page, paged)}
                           </span>
                           {current && <Check size={17} aria-hidden="true" />}
                           {count > 1 && <small>{page + 1}</small>}

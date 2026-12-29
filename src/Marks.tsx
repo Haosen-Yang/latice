@@ -1,4 +1,4 @@
-import { uiText } from './i18n'
+import { interfaceLocale, uiText } from './i18n'
 import { NoteTile } from './notes/NoteTile'
 import { savedRules, ruleKey, smartMatches, type Rule } from './notes/smart'
 import { SwipeNote } from './notes/SwipeNote'
@@ -48,6 +48,7 @@ import {
 } from 'lucide-react'
 import { errorMessage, notebook, percent, saveBook, type Book, type Mark, type Position } from './library'
 import './marks.css'
+import './notes/compact-index.css'
 
 type Props = {
   books: Book[]
@@ -73,30 +74,32 @@ const colors = [
 ]
 const icons = [NotepadText, Bookmark, Quote, StickyNote]
 const filters = ['全部', '书签', '摘录', '笔记']
-const created = new Intl.DateTimeFormat('zh-CN', {
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-  hour: '2-digit',
-  minute: '2-digit',
-  hour12: false,
-})
-
-const timeOnly = new Intl.DateTimeFormat('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false })
-const sortTitle = new Intl.Collator('zh-CN', { numeric: true })
-const shortDate = new Intl.DateTimeFormat('zh-CN', { month: 'numeric', day: 'numeric' })
+function noteFormats(locale: string) {
+  const time = { hour: '2-digit', minute: '2-digit', hour12: false } as const
+  return {
+    locale,
+    created: new Intl.DateTimeFormat(locale, { year: 'numeric', month: '2-digit', day: '2-digit', ...time }),
+    timeOnly: new Intl.DateTimeFormat(locale, time),
+    shortDate: new Intl.DateTimeFormat(locale, { month: 'numeric', day: 'numeric' }),
+    month: new Intl.DateTimeFormat(locale, { month: 'long' }),
+    monthYear: new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }),
+    sortTitle: new Intl.Collator(locale, { numeric: true }),
+  }
+}
+let calendar: ReturnType<typeof noteFormats> | undefined
+function formats() {
+  const locale = interfaceLocale()
+  if (calendar?.locale !== locale) calendar = noteFormats(locale)
+  return calendar
+}
 function noteDay(now: Date, id: number) {
   const date = new Date(id)
   const midnight = (offset: number) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset)
-  if (date >= midnight(0)) return '今天'
-  if (date >= midnight(1)) return '昨天'
-  if (date >= midnight(6)) return '近七天'
-  if (date >= midnight(29)) return '近三十天'
-  return (
-    (date.getFullYear() === now.getFullYear() ? '' : date.getFullYear() + ' 年 ') +
-    (date.getMonth() + 1) +
-    ' 月'
-  )
+  if (date >= midnight(0)) return uiText('今天')
+  if (date >= midnight(1)) return uiText('昨天')
+  if (date >= midnight(6)) return uiText('近七天')
+  if (date >= midnight(29)) return uiText('近三十天')
+  return (date.getFullYear() === now.getFullYear() ? formats().month : formats().monthYear).format(date)
 }
 
 export function MarkColors({ value = '', change }: { value?: string; change: (color: string) => void }) {
@@ -156,7 +159,7 @@ async function markdown(entries: Entry[], library: Book[]) {
       const name = colors.find(([color]) => color && color === m.color)?.[1]
       parts.push(
         '### ' + md(m.label) + ' · ' + percent(m.at.percent),
-        created.format(m.id) + (name ? ' · ' + name : ''),
+        formats().created.format(m.id) + (name ? ' · ' + name : ''),
       )
       if (m.folder) parts.push('笔记本 · ' + md(m.folder))
       for (const ref of m.links || []) {
@@ -499,8 +502,8 @@ function Item({
                 <span>·</span>
               </>
             )}
-            <time dateTime={new Date(deleted || m.id).toISOString()} title={created.format(deleted || m.id)}>
-              {deleted ? shortDate.format(deleted) + uiText(' 删除') : time}
+            <time dateTime={new Date(deleted || m.id).toISOString()} title={formats().created.format(deleted || m.id)}>
+              {deleted ? formats().shortDate.format(deleted) + ' · ' + uiText('已删除') : time}
             </time>
             {menu && (m.folder || tasks.total > 0) && (
               <span className="nt-small cut">
@@ -620,12 +623,19 @@ function Item({
           )}
         </div>
       )}
-      {!selecting && !deleted && menu && !free && !m.pdfInk && !tasksOnly && (
-        <button className="nt-source" onClick={edit}>
-          <Pencil size={16} />
-          {m.note || m.ink?.length || m.photos?.length || m.links?.length ? uiText('编辑笔记') : uiText('写想法')}
-          <ChevronRight size={15} />
-        </button>
+      {!selecting && !deleted && menu && !free && !tasksOnly && (
+        <div className="nt-origin-actions">
+          <button type="button" className="nt-source nt-return" onClick={activate}>
+            {uiText('回到原文')}
+            <ChevronRight size={15} />
+          </button>
+          {!m.pdfInk && (
+            <button type="button" className="nt-source" onClick={edit}>
+              <Pencil size={16} />
+              {m.note || m.ink?.length || m.photos?.length || m.links?.length ? uiText('编辑笔记') : uiText('写想法')}
+            </button>
+          )}
+        </div>
       )}
       {(expanded || quote !== m.quote || comment !== body) &&
         !editing &&
@@ -883,11 +893,12 @@ export function Marks({
     ),
   ]
   const date = (m: Mark) => (android && mode !== 'created' ? m.modifiedAt || m.id : m.id)
+  const { sortTitle, shortDate, timeOnly } = formats()
   const entries = trash
     ? sets[filter]
     : sets[filter].sort((a, b) =>
         byPlace
-          ? a.book.title.localeCompare(b.book.title, 'zh-CN') ||
+          ? sortTitle.compare(a.book.title, b.book.title) ||
             a.mark.at.chapter - b.mark.at.chapter ||
             a.mark.at.ratio - b.mark.at.ratio
           : Number(!!b.mark.pinned) - Number(!!a.mark.pinned) ||
@@ -996,19 +1007,20 @@ export function Marks({
     </div>
   )
   const now = new Date()
+  const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1).getTime()
   const sections = new Map<string, Entry[]>()
   const counts = new Map<string, number>()
   for (const [i, entry] of entries.entries()) {
     const name = trash
       ? journal
-        ? noteDay(now, dates.get(entry.key)!) + '删除'
-        : '最近删除'
+        ? noteDay(now, dates.get(entry.key)!)
+        : uiText('最近删除')
       : byPlace
         ? entry.book.id
         : entry.mark.pinned
-          ? '已置顶'
+          ? uiText('已置顶')
           : mode === 'title'
-            ? '按标题'
+            ? uiText('按标题')
             : noteDay(now, date(entry.mark))
     counts.set(name, (counts.get(name) || 0) + 1)
     if (journal && i >= visible) continue
@@ -1307,9 +1319,7 @@ export function Marks({
                         deleted={trash ? dates.get(entry.key) : undefined}
                         term={term}
                         time={
-                          byPlace ||
-                          (noteDay(now, date(entry.mark)) !== '今天' &&
-                            noteDay(now, date(entry.mark)) !== '昨天')
+                          byPlace || date(entry.mark) < yesterday
                             ? shortDate.format(date(entry.mark))
                             : timeOnly.format(date(entry.mark))
                         }

@@ -111,6 +111,7 @@ export function textChapters(text: string, options: TextOptions = autoText): Cha
     if (html)
       chapters.push({
         title: title || (chapters.length ? '第 ' + (chapters.length + 1) + ' 节' : '正文'),
+        ...(!title && { automaticTitle: true }),
         html,
       })
     title = html = ''

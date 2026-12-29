@@ -5,6 +5,7 @@ import { readFile, mkdir } from 'node:fs/promises'
 import { extname, resolve, sep } from 'node:path'
 import { unzipSync, zipSync, strToU8 } from 'fflate'
 import { chromium, devices } from 'playwright'
+import { readMarginDraft } from './margin-draft.mjs'
 
 const [target, file] = process.argv.slice(2)
 const apk = target === '--apk' ? file || 'latice-Android.apk' : target?.endsWith('.apk') ? target : undefined
@@ -473,6 +474,12 @@ try {
       const begin = Date.now()
       await page.evaluate(() => {
         window.segmentCount = 0
+        window.draftChars = 0
+        const persist = Storage.prototype.setItem
+        Storage.prototype.setItem = function (key, data) {
+          if (key.startsWith('latice-margin-') || key.startsWith('latice-ink:')) window.draftChars += data.length
+          return persist.call(this, key, data)
+        }
         const move = CanvasRenderingContext2D.prototype.lineTo
         CanvasRenderingContext2D.prototype.lineTo = function (...a) {
           if (this.canvas.classList.contains('read-ink-sheet')) window.segmentCount++
@@ -484,14 +491,12 @@ try {
       const count = await page.evaluate(() => window.segmentCount)
       console.log('100 strokes', Date.now() - begin, 'ms', count, 'segments')
       assert.equal(count, 200)
-      const strokes = await page.evaluate(
-        () =>
-          JSON.parse(
-            localStorage.getItem(Object.keys(localStorage).find((k) => k.startsWith('latice-margin-'))),
-          ).ink,
-      )
+      const { ink: strokes } = await page.evaluate(readMarginDraft)
       assert.equal(strokes.length, 100)
       assert.ok(strokes.every((stroke) => stroke.points.length === 3))
+      const chars = await page.evaluate(() => window.draftChars)
+      console.log('draft journal writes', chars, 'chars for', JSON.stringify(strokes).length, 'chars of ink')
+      assert(chars < 15 * JSON.stringify(strokes).length, 'Repeated full-draft rewrites on pen up')
       await shot('dense')
       await button('橡皮').tap()
       await trace(65, 280, 3)
@@ -499,6 +504,8 @@ try {
       await back()
       await detached('.read-ink-tools')
       await el('.page-comment').nth(2).waitFor()
+      assert.equal(await page.evaluate(readMarginDraft), undefined)
+      assert.equal(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('latice-ink:')).length), 0)
       assert.deepEqual(errors, [])
       console.log('cross-edge, marker scale, 100 strokes, undo eraser, system back OK')
     } catch (e) {

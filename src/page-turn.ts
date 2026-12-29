@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { android } from "./android";
 import { editing } from "./keyboard";
+import { composeFade, composeTurn, seamStyle, turnProgress, turnVelocity } from "./turn-compositor";
 import type { Prefs } from "./Panels";
 
 declare global {
@@ -8,6 +9,7 @@ declare global {
     LaticeReading?: {
       retryLabel?: () => string;
       systemLanguage?: () => string;
+      systemDark?: () => boolean;
       language?: () => string;
       setLanguage?: (value: string) => boolean;
       lowMemory?: () => boolean;
@@ -30,8 +32,10 @@ declare global {
       finishBook?: (ticket: number, painted: boolean) => void;
       tint?: (color: number) => void;
       fullscreen?: (enabled: boolean) => void;
+      pageVelocity?: (dx: number, elapsed: number, width: number, fallback: number) => number;
+      stylusButton?: (x: number, y: number, when: number) => number;
       tick?: () => void;
-      apply: (volume: boolean, awake: boolean, brightness: number) => void;
+      apply: (volume: boolean, awake: boolean, brightness: number, swipe?: boolean) => void;
     };
     laticeVolume?: (step: number) => void;
   }
@@ -96,6 +100,44 @@ const reduced = () =>
 export const pageX = (flow: HTMLElement, index: number, pitch = stride(flow)) =>
   index * pitch * (flow.dataset.reverse === "true" ? -1 : 1);
 
+export type SwipeSample = { down: number; time: number; lastX: number; speed: number };
+
+// DOM timestamps and coordinates are kept in ms and CSS px. Never subtract
+// a WebView timestamp from Android uptime, even after a background resume.
+export function sampleSwipe(s: SwipeSample, x: number, time: number) {
+  const dt = time - s.time;
+  if (dt > 0) {
+    const v = (s.lastX - x) / dt;
+    const mix = dt > 65 || !s.speed || v * s.speed < 0 ? 1 : dt / (dt + 16);
+    s.speed += (v - s.speed) * mix;
+  }
+  s.time = time;
+  s.lastX = x;
+}
+
+export function releaseVelocity(s: SwipeSample, x: number, time: number, dx: number, dy: number) {
+  const delay = time - s.time;
+  if (delay < 0 || Math.abs(dx) < Math.max(14, Math.abs(dy) * 1.3)) return 0;
+  // UP can contain the last reversal even when Android sent no final MOVE.
+  const finalStep = s.lastX - x;
+  const lateMove = delay < 85 && Math.abs(finalStep) > 2;
+  if (lateMove) {
+    if (delay === 0 && finalStep * dx < 0) return 0;
+    sampleSwipe(s, x, time);
+  }
+  // A stale DOM sample must not override fresher Android MOVE history.
+  // When both streams have paused, the native tracker returns this zero.
+  const local = delay < 85 ? s.speed : 0;
+  const v = window.LaticeReading?.pageVelocity?.(dx, time - s.down, window.innerWidth, local);
+  if (v === undefined || !Number.isFinite(v)) return local;
+  // Android may be the only stream that saw the finger pull back between
+  // DOM events. Don't restore the old forward momentum at the same point.
+  if (v * dx < 0 && !lateMove) return v;
+  // A short reversal can be more recent than the tracker's history window.
+  const reversed = local * v < 0 || (v === 0 && local * dx < 0);
+  return reversed && Math.abs(local) > 0.18 ? local : v;
+}
+
 // A slow, deliberate pull needs some distance. A short flick can use its momentum.
 // Do not count a diagonal pan or a quick reversal back towards the starting point.
 export function releasedPage(
@@ -124,13 +166,15 @@ export function releasedPage(
 type Axis = "scrollLeft" | "scrollTop";
 type Flight = { node: HTMLElement; axis: Axis; to: number; velocity?: number };
 
-// A chapter can be hundreds of columns wide. Scroll the clipped native viewport
-// and composite only a narrow strip of paper over its moving gutter.
+// Drag the clipped viewport directly. After release, compose ordinary chapters
+// and keep very long, fragmented layouts on the bounded scroll path.
 export class PageMotion {
   private frame = 0;
   private flushDrag?: () => void;
   private spareUntil = 0;
   private flight?: Flight;
+  private composed?: ReturnType<typeof composeTurn | typeof composeFade>;
+  private settled = new Set<() => void>();
   private holdTimer = 0;
   private edge?: HTMLElement;
   private entrance?: Animation;
@@ -142,6 +186,29 @@ export class PageMotion {
     return !!this.flight;
   }
 
+  onRest(callback: () => void) {
+    this.settled.add(callback);
+    return () => { this.settled.delete(callback); };
+  }
+
+  // The viewport already points at the committed page beneath the animation.
+  // Rebase once, exactly where the finger caught the paper, before dragging
+  // or retargeting. Reading scrollLeft alone would jump to the destination.
+  private catchPage() {
+    if (!this.composed || !this.flight) return;
+    const visible = this.composed.visible();
+    this.composed.cancel();
+    this.composed = undefined;
+    if ("opacity" in visible) {
+      this.flight.node.style.opacity = String(visible.opacity);
+      return;
+    }
+    const { position, speed, pitch, sign } = visible;
+    this.flight.node.scrollLeft = position;
+    this.flight.velocity = speed;
+    this.shade(position, pitch, sign);
+  }
+
   // Keep the visible position under the new finger from touch-down, not
   // from the first touchmove (which can arrive several frames later).
   // A missed gesture must never leave the viewport between two columns.
@@ -150,11 +217,12 @@ export class PageMotion {
     if (
       !move ||
       move.node !== flow ||
-      !this.frame ||
+      (!this.frame && !this.composed) ||
       this.dragState ||
       this.holdTimer
     )
       return;
+    this.catchPage();
     cancelAnimationFrame(this.frame);
     this.frame = 0;
     this.holdTimer = window.setTimeout(() => {
@@ -165,6 +233,10 @@ export class PageMotion {
   }
 
   stop(finish = true) {
+    const committed = this.composed?.committed;
+    if (!finish) this.catchPage();
+    this.composed?.cancel();
+    this.composed = undefined;
     if (this.holdTimer) clearTimeout(this.holdTimer);
     this.holdTimer = 0;
     if (this.frame) cancelAnimationFrame(this.frame);
@@ -179,9 +251,10 @@ export class PageMotion {
     this.edge = this.pulled = undefined;
     const move = this.flight;
     if (!move) return;
-    if (finish) move.node[move.axis] = move.to;
+    if (finish && !committed) move.node[move.axis] = move.to;
     move.node.style.removeProperty("opacity");
     this.flight = undefined;
+    for (const ready of this.settled) ready();
   }
 
   private prepareEdge(node: HTMLElement, effect: Prefs["turnEffect"]) {
@@ -202,24 +275,9 @@ export class PageMotion {
     const edge = this.edge;
     if (!edge) return;
     const phase = Math.abs(offset / pitch) % 1;
-    const x = (0.5 - phase) * pitch * sign;
-    const light = Math.min(1, phase * 5, (1 - phase) * 5);
-    // A single small compositor layer, never a copy of the chapter. The
-    // crease follows the finger vertically and flattens on both landings.
-    const lift = edge.dataset.paper === "cover" ? 4 * phase * (1 - phase) : 0;
-    const fold = lift ? " skewX(" + this.bend * lift + "deg)" : "";
-    // The paper at the spine thins before landing. Avoid painting shadows
-    // onto a whole page or moving the body text into a scaled layer.
-    const width = 1 + lift * (0.45 + Math.abs(this.bend) * 0.32);
-    edge.style.transform =
-      "translate3d(" +
-      x +
-      "px,0,0)" +
-      fold +
-      " scaleX(" +
-      sign * width +
-      ")";
-    edge.style.opacity = String(light * (2 - light));
+    const style = seamStyle(phase, pitch, sign, this.bend, edge.dataset.paper === "cover");
+    edge.style.transform = style.transform;
+    edge.style.opacity = style.opacity;
   }
 
   drag(
@@ -235,6 +293,7 @@ export class PageMotion {
     // Sample geometry once. Touch events can arrive faster than display frames.
     if (!this.dragState || this.flight?.node !== flow) {
       if (reduced()) return;
+      this.catchPage();
       const pitch = measuredPitch ?? stride(flow);
       const axis = flow.dataset.vertical ? "scrollTop" : "scrollLeft";
       const origin = pageX(flow, index, pitch);
@@ -296,6 +355,7 @@ export class PageMotion {
     speed = 0,
     measuredPitch?: number,
   ) {
+    this.catchPage();
     // A fast lift may precede the first vsync or the last direction change.
     // Consume exactly that pending sample before handing off to inertia.
     if (this.flushDrag && this.flight?.node === node) {
@@ -354,6 +414,14 @@ export class PageMotion {
     const slope = incoming === undefined
       ? horizontal ? 1.84 : 1.7
       : Math.max(towards < 0 ? 0.46 : 0.88, Math.min(2.85, towards * duration / Math.max(1, span)));
+    if (horizontal && !pull) {
+      const move = this.flight;
+      const finish = () => { if (this.flight === move) this.stop(); };
+      if (fade) this.composed = composeFade(node, target, opacity, duration, span >= 0.5, finish);
+      else if (this.edge)
+        this.composed = composeTurn(node, this.edge, from, target, duration, slope, pitch, sign, this.bend, finish);
+      if (this.composed) return;
+    }
     let swapped = false;
     const start = performance.now();
     let prior = start,
@@ -374,7 +442,7 @@ export class PageMotion {
       // Sample the actual first draw rather than spending a frame at rest.
       const t = (Math.max(time, performance.now()) - start) / duration;
       if (t >= 1) return this.stop(!swapped);
-      const ease = 1 - (1 - t) ** 2 * (1 + (2 - slope) * t);
+      const ease = turnProgress(t, slope);
       if (fade) {
         // Keep ink visible at the swap, even if a frame lands exactly on it.
         const dim = 0.18;
@@ -392,7 +460,7 @@ export class PageMotion {
       } else {
         const offset = from + (target - from) * ease;
         if (this.flight) this.flight.velocity =
-          (target - from) / duration * (1 - t) * (slope + 3 * (2 - slope) * t);
+          (target - from) / duration * turnVelocity(t, slope);
         node[axis] = offset;
         if (horizontal) this.shade(offset, pitch, sign);
       }
@@ -436,6 +504,13 @@ export class PageMotion {
   }
 }
 
+function applyControls(volume: boolean, awake: boolean, brightness: number, swipe: boolean) {
+  const host = window.LaticeReading;
+  // A host without VelocityTracker still uses the three-argument bridge.
+  if (host?.pageVelocity) host.apply(volume, awake, brightness, swipe);
+  else host?.apply(volume, awake, brightness);
+}
+
 export function useAndroidReader(
   p: Prefs,
   disabled: boolean,
@@ -445,16 +520,17 @@ export function useAndroidReader(
   live.current = turn;
   useLayoutEffect(() => {
     if (!android) return;
-    const allowed = () =>
+    const reading = () =>
       !disabled &&
-      p.volumeTurn &&
       !document.hidden &&
       !editing(document.activeElement) &&
       !document.querySelector('dialog[open],.moyu-pdf[data-inking="true"]');
-    const apply = () =>
-      window.LaticeReading?.apply(allowed(), p.keepAwake, p.brightness);
+    const apply = () => {
+      const active = reading();
+      applyControls(p.volumeTurn && active, p.keepAwake, p.brightness, p.turnAxis === "horizontal" && active);
+    };
     window.laticeVolume = (step) => {
-      if (allowed() && Math.abs(step) === 1)
+      if (p.volumeTurn && reading() && Math.abs(step) === 1)
         live.current(p.volumeReverse ? -step : step);
     };
     const observer = new MutationObserver(apply);
@@ -474,10 +550,10 @@ export function useAndroidReader(
       document.removeEventListener("focusout", apply);
       document.removeEventListener("visibilitychange", apply);
     };
-  }, [p.volumeTurn, p.volumeReverse, p.keepAwake, p.brightness, disabled]);
+  }, [p.volumeTurn, p.volumeReverse, p.keepAwake, p.brightness, p.turnAxis, disabled]);
   useLayoutEffect(
     () => () => {
-      if (android) window.LaticeReading?.apply(false, false, -1);
+      if (android) applyControls(false, false, -1, false);
     },
     [],
   );

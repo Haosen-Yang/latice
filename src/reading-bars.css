@@ -1,9 +1,23 @@
+.reader .read-ink-cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  pointer-events: none;
+  border: 1.5px solid #242426c9;
+  box-shadow: 0 0 0 1px #fffd, inset 0 0 0 1px #fffd;
+  border-radius: 50%;
+}
 .reader .reading-bars {
   --bar-line: #8884;
   --bar-bg: var(--reader-paper);
   --bar-hover: #89898922;
   position: absolute;
   inset: 0;
+  /* Keep offscreen bars out of the reader's scroll range. Focusing an ink
+     control must never move the page or its text anchors. */
+  overflow: hidden;
+  overflow: clip;
   z-index: 9;
   pointer-events: none;
   color: var(--reader-ink);
@@ -119,6 +133,8 @@
   display: none;
 }
 .rbar-sub > :last-child {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .rbar-sub > :first-child:not(:empty) + span::before {

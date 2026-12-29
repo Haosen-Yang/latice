@@ -1,0 +1,144 @@
+/* The dialog owns focus immediately. Only slow reads show a visual affordance. */
+dialog.library-progress.busy {
+  --reveal-delay: 260ms;
+  position: fixed;
+  inset: auto 0 calc(90px + env(safe-area-inset-bottom));
+  margin: auto;
+  width: min(356px, calc(100vw - 32px));
+  max-width: none;
+  padding: 0;
+  border: none;
+  color: var(--fg);
+  background: var(--pane);
+  border-radius: 21px;
+  box-shadow:
+    0 4px 30px #0002,
+    0 0 0 0.5px #80808030;
+  font-size: 15px;
+  overflow: hidden;
+  animation: progress-appear 120ms var(--reveal-delay) both;
+}
+dialog.library-progress::backdrop {
+  background: #0002;
+  animation: progress-appear 120ms 260ms both;
+}
+@keyframes progress-appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.library-progress section {
+  width: 100%;
+  padding: 10px 8px 10px 18px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.library-progress section > span {
+  flex: 1;
+  min-width: 0;
+  text-align: start;
+  line-height: 1.4;
+  outline: none;
+}
+.library-progress strong {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-weight: 600;
+}
+.library-progress small {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  font-weight: 400;
+}
+.library-progress bdi {
+  display: block;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.library-progress button {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  flex: none;
+}
+.library-progress button:active {
+  background: #8882;
+}
+.library-progress small,
+.library-progress bdi,
+.import-results p,
+.import-results li span {
+  color: var(--muted, var(--sub));
+}
+.sheet .import-results p {
+  font-size: 14px;
+  margin: 0 0 6px;
+}
+.import-results ul {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0 0;
+}
+.import-results li {
+  display: grid;
+  gap: 4px;
+  padding-block: 13px;
+  font-size: 16px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.import-results li + li {
+  border-top: 0.5px solid var(--line);
+}
+.import-results li bdi {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.import-results li span {
+  font-size: 14px;
+}
+.import-results .incoming-title {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 17px;
+  font-weight: 600;
+  margin-block: 6px 12px;
+  overflow-wrap: anywhere;
+}
+.import-results .incoming-title svg {
+  flex-shrink: 0;
+  color: var(--action);
+}
+.sheet .import-results > button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  margin: 10px auto 0;
+  min-height: 48px;
+  color: var(--action);
+  font-weight: 500;
+  font-size: 16px;
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.library-progress.busy,
+  dialog.library-progress::backdrop {
+    animation-duration: 1ms;
+  }
+  .library-progress .spin {
+    animation: none;
+  }
+}

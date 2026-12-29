@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs'
+import { copyFileSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { chromium } from 'playwright'
 import { build } from 'vite'
@@ -40,6 +40,10 @@ function splitReadingFonts() {
     if (!rules.length) throw Error('Missing optional font: ' + family)
     writeFileSync(join(dir, 'fonts', sheet + '.css'), rules.join('\n'))
   }
+  // Only two fixed public-domain excerpts need the display face before the
+  // shelf is ready. Keep the complete typeface available for arbitrary text.
+  copyFileSync(new URL('../assets/shelf.woff2', import.meta.url), join(dir, 'fonts/shelf.woff2'))
+  css += '\n@font-face{font-family:"Latice Shelf";font-weight:600;font-display:swap;src:url("./shelf.woff2") format("woff2")}\n'
   writeFileSync(core, css)
 }
 

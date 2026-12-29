@@ -9,6 +9,7 @@ export function findInkBase(
   y: number,
   place: Position,
   label: string,
+  starts?: WeakMap<Text, number>,
 ): InkBase | undefined {
   const body = container.querySelector('article')
   if (!body) return
@@ -51,7 +52,14 @@ export function findInkBase(
       ref.top >= parent.bottom
     )
       continue
-    const offset = textOffset(body, node, i)
+    // Reading a range from the start of a long chapter creates a string of
+    // all preceding text. Reuse that prefix length within this writing session.
+    let start = starts?.get(node)
+    if (start === undefined) {
+      start = textOffset(body, node, 0)
+      starts?.set(node, start)
+    }
+    const offset = start + i
     return {
       at: { ...place, textOffset: offset },
       label,
@@ -65,7 +73,7 @@ export function findInkBase(
 // Keep small, neighbouring pen movements together (e.g. the strokes of a
 // character). Independently mark distant words, even when the notes share
 // one editing sheet. Origin is in CSS pixels until inkRecord normalises it.
-export function attachPen(base: InkBase, previous: Stroke | undefined, x: number, y: number) {
+export function adjacentPen(previous: Stroke | undefined, x: number, y: number) {
   const prior = previous?.margin
   if (
     prior &&
@@ -74,7 +82,9 @@ export function attachPen(base: InkBase, previous: Stroke | undefined, x: number
   ) {
     return { ...prior }
   }
-  return { offset: base.offset, quote: base.quote, dx: -base.x, dy: -base.y }
+}
+export function attachPen(base: InkBase, previous: Stroke | undefined, x: number, y: number) {
+  return adjacentPen(previous, x, y) ?? { offset: base.offset, quote: base.quote, dx: -base.x, dy: -base.y }
 }
 
 // Snap only unmistakable straight highlighter sweeps. Keep a freehand arc,

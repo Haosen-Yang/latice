@@ -1,4 +1,4 @@
-// node tests/android.mjs [assets-directory] or --apk [path/to/latice-Android.apk] [--page-marks | --local-epub | --han | --keyboard | --long-chapter | --margin-ink | --pdf-ink | --language]
+// node tests/android.mjs [assets-directory] or --apk [path/to/latice-Android.apk] [--page-marks | --local-epub | --han | --keyboard | --preload | --first-page | --imports | --long-chapter | --margin-ink | --pdf-ink | --language]
 // Serve only the files shipped to the WebView, without the desktop HTTP server.
 import { strict as assert } from 'node:assert'
 import { createHash } from 'node:crypto'
@@ -7,6 +7,7 @@ import { extname, resolve, sep } from 'node:path'
 import { unzipSync, zipSync, strToU8 } from 'fflate'
 import { PDFDocument, StandardFonts } from 'pdf-lib'
 import { chromium, devices } from 'playwright'
+import { readMarginDraft } from './margin-draft.mjs'
 
 const pageMarksOnly = process.argv.includes('--page-marks')
 const localEpubOnly = process.argv.includes('--local-epub')
@@ -21,6 +22,9 @@ const [target, file] = process.argv
         '--local-epub',
         '--han',
         '--keyboard',
+        '--first-page',
+        '--preload',
+        '--imports',
         '--long-chapter',
         '--margin-ink',
         '--pdf-ink',
@@ -113,6 +117,14 @@ await page.addInitScript(() => {
     apply(...args) {
       window.controls = args
     },
+  }
+  if (location.search === '?incoming') {
+    window.offers = [[1, 1, '先不打开.epub'], [2, 1, '临时文件.txt'], [3, 1, '随读.txt']]
+    window.LaticeReading.incomingDocuments = () => JSON.stringify(window.offers[0]) || ''
+    window.LaticeReading.finishIncoming = (id) => {
+      if (id !== window.offers[0]?.[0]) throw new Error('Out of order import')
+      window.offers.shift()
+    }
   }
   window.exports = []
   let current
@@ -233,6 +245,13 @@ async function checkLocalEpub() {
       window.fileReads++
       return reader.apply(this, args)
     }
+    // The cancellable import path uses FileReader. A cold reopen may use
+    // File.arrayBuffer instead. Count both to catch duplicate parsing.
+    const read = FileReader.prototype.readAsArrayBuffer
+    FileReader.prototype.readAsArrayBuffer = function (file) {
+      if (file instanceof File) window.fileReads++
+      return read.call(this, file)
+    }
     const create = DOMImplementation.prototype.createHTMLDocument
     window.documents = 0
     DOMImplementation.prototype.createHTMLDocument = function (...args) {
@@ -304,6 +323,33 @@ async function checkPageMarks() {
     assert.equal(bar, background, 'Android bar color must match ' + selector)
   }
   await checkSystemBars('html')
+  // On an Android light-themed Activity WebView's media query can stay
+  // light while the system UI is dark. Test startup, live changes and a
+  // manual override independently of the simulated browser color scheme.
+  await page.addInitScript(() => {
+    window.deviceNight = true
+    window.LaticeReading.systemDark = () => window.deviceNight
+  })
+  const changeTheme = (dark) => page.evaluate((value) => {
+    window.deviceNight = value
+    window.dispatchEvent(new Event('latice-color-scheme'))
+  }, dark)
+  const expectMode = async (mode) => {
+    await el('html[data-mode="' + mode + '"] .book-grid').waitFor()
+    await checkSystemBars('html')
+  }
+  await page.reload()
+  await expectMode('dark')
+  await changeTheme(false)
+  await expectMode('light')
+  await page.evaluate(() => localStorage.setItem('moyu-night', 'false'))
+  await page.reload()
+  await expectMode('light')
+  await page.evaluate(() => localStorage.removeItem('moyu-night'))
+  await page.reload()
+  await expectMode('dark')
+  await changeTheme(false)
+  await expectMode('light')
   const text = Array.from(
     { length: 72 },
     (_, i) => '段落' + (i + 1) + '。树影落在纸上。翻过这一页，窗外的雨已经停了。',
@@ -662,7 +708,7 @@ async function checkLongChapter() {
             window.dispatchEvent(new Event('online'))
             return
           }
-          const count = mode === 'rapid' ? before.first + 1 : 2
+          const count = mode === 'rapid' ? Math.max(48, before.first + 1) : 2
           let accepted = 0
           for (let i = 0; i < count; i++) {
             const key = new KeyboardEvent('keydown', {
@@ -736,6 +782,21 @@ async function checkLongChapter() {
   )
 }
 
+// A captured pen can leave the page and re-enter far from its last point.
+// The samples on either side of the gap are not an eraser sweep.
+async function leaveAndReenter(input, board, across) {
+  const box = await board.boundingBox()
+  for (const [type, y] of [
+    ['mousePressed', .07], ['mouseMoved', -.1], ['mouseMoved', .83], ['mouseReleased', .83],
+  ]) {
+    await input.send('Input.dispatchMouseEvent', {
+      type, pointerType: 'pen', button: 'left', buttons: type === 'mouseReleased' ? 0 : 1,
+      x: box.x + across * box.width, y: box.y + y * box.height,
+      clickCount: 1, force: type === 'mouseReleased' ? 0 : .65,
+    })
+  }
+}
+
 async function checkPdfInk() {
   const pdf = await PDFDocument.create()
   pdf.addPage([400, 500]).drawText('Ink', { x: 48, y: 405 })
@@ -792,6 +853,14 @@ async function checkPdfInk() {
   await openTools()
   await swipe(50, 0)
   await waitForInk(1)
+  await page.evaluate(() => { window.LaticeReading.stylusButton = () => 1 })
+  await leaveAndReenter(input, canvas, .5)
+  await waitForInk(1)
+  await swipe(0, 54)
+  await waitForInk(0)
+  await button('撤销笔迹').tap()
+  await waitForInk(1)
+  await page.evaluate(() => { delete window.LaticeReading.stylusButton })
   await button('完成批注').tap()
   await back()
   await el('.book-grid').waitFor()
@@ -821,9 +890,18 @@ async function checkPdfInk() {
   await button('完成批注').tap()
   await back()
   await el('.book-grid').waitFor()
+  await page.evaluate(() => localStorage.setItem('latice-brushes', JSON.stringify({ buttonErase: false })))
   await page.reload()
   await el('.book-body[title="擦除测试"]').first().tap()
   await openTools()
+  await waitForInk(0)
+  await page.evaluate(() => { window.LaticeReading.stylusButton = () => 1 })
+  await swipe(50, 0)
+  await waitForInk(1)
+  await swipe(0, 54)
+  await waitForInk(2)
+  await page.evaluate(() => { window.LaticeReading.stylusButton = () => 2 })
+  await swipe(20, 25)
   await waitForInk(0)
   await input.detach()
   assert.deepEqual(errors, [])
@@ -858,13 +936,7 @@ async function checkMarginInk() {
     await button('原页手写').tap()
     await el('.read-ink-sheet[data-manual=true]').waitFor()
   }
-  const saved = () =>
-    page.evaluate(() => {
-      const k = Object.keys(localStorage).find(
-        (k) => k.startsWith('latice-margin-') && !/-(width|ink)$/.test(k),
-      )
-      return k ? JSON.parse(localStorage.getItem(k)) : undefined
-    })
+  const saved = () => page.evaluate(readMarginDraft)
   const preview = el('.read-ink-preview')
   const centers = () =>
     preview.evaluate((canvas) => {
@@ -886,7 +958,23 @@ async function checkMarginInk() {
     })
   await begin()
   await line(84, 137)
+  // Writing the next short stroke of the same character must not hit-test
+  // the entire chapter again. A later stroke far away still gets its own link.
+  await page.evaluate(() => {
+    window.hitTests = 0
+    const caret = document.caretRangeFromPoint.bind(document)
+    document.caretRangeFromPoint = (...args) => { window.hitTests++; return caret(...args) }
+  })
+  await line(88, 140, 9)
+  assert.equal(await page.evaluate(() => window.hitTests), 0)
+  const joined = await saved()
+  assert.equal(joined.ink[1].margin.offset, joined.ink[0].margin.offset)
+  await button('撤销本次笔画').tap()
+  await page.evaluate(() => { delete document.caretRangeFromPoint })
+  const inkOrigin = () => el('.read-ink-sheet').evaluate((c) => c.getBoundingClientRect().top)
+  const originY = await inkOrigin()
   await button('切换墨色').tap()
+  assert.equal(await inkOrigin(), originY, 'The hidden reading toolbar shifted the ink sheet')
   await button('朱红').tap()
   await button('粗笔触').tap()
   await page.waitForTimeout(210)
@@ -944,7 +1032,9 @@ async function checkMarginInk() {
   await line(first[0] - 3, first[1], 9, true)
   await page.waitForTimeout(120)
   assert.equal((await centers())[0], null, 'Pen button erases saved strokes by default')
+  assert.equal((await saved()).erased.length, 1, 'An eraser-only edit must have a recovery record')
   await button('撤销本次笔画').tap()
+  assert.equal(await saved(), undefined, 'Undo cleared the pending erasure')
   await button('橡皮').tap()
   // A second tap shows scope options. Explicit protection must still work.
   await button('橡皮').tap()
@@ -1001,13 +1091,121 @@ async function checkMarginInk() {
   await button('橡皮').waitFor()
   await detached('.read-ink-tools')
   assert(await inkAt(134, 232))
+  // Simulate a process kill before commit. Restore the journal after undoing
+  // the visible edit so the database still has the original pair of marks.
+  await begin()
+  await button('橡皮').tap()
+  await page.touchscreen.tap(134, 232)
+  await button('钢笔').tap()
+  await line(110, 254)
+  const interrupted = await page.evaluate(() => Object.entries(localStorage).filter(([key]) =>
+    key.startsWith('latice-ink:') || (key.startsWith('latice-margin-') && !/-(width|ink)$/.test(key)),
+  ))
+  assert((await saved()).ink.length === 1 && (await saved()).erased.length === 1)
+  await button('撤销本次笔画').tap()
+  await button('撤销本次笔画').tap()
+  await button('退出原页手写').tap()
+  await detached('.read-ink-tools')
+  await back()
+  await el('.book-grid').waitFor()
+  await page.evaluate((entries) => { for (const [key, value] of entries) localStorage.setItem(key, value) }, interrupted)
+  await page.reload()
+  await el('.book-grid').waitFor()
+  await el('.book-body[title="浮生六记"]').first().tap()
+  await preview.waitFor()
+  await page.waitForFunction(() => !Object.keys(localStorage).some((key) =>
+    key.startsWith('latice-ink:') || (key.startsWith('latice-margin-') && !/-(width|ink)$/.test(key)),
+  ))
+  await page.waitForTimeout(400)
+  assert.equal(await inkAt(134, 232), false, 'Recovered the interrupted erasure')
+  assert(await inkAt(122, 254), 'Recovered the stroke made after the erasure')
   await page.evaluate(() => { document.caretRangeFromPoint = undefined })
-  await line(131, 232, 8, true)
+  await line(119, 254, 8, true)
   await el('.read-ink-tools').waitFor()
   await detached('.read-ink-tools')
   await page.evaluate(() => { delete document.caretRangeFromPoint })
-  assert.equal(await inkAt(134, 232), false)
+  assert.equal(await inkAt(122, 254), false)
   assert.ok((await centers())[1])
+  await begin()
+  await page.evaluate(() => {
+    localStorage.setItem('latice-brushes', JSON.stringify({ buttonErase: false }))
+    window.penChecks = []
+    window.nativeButton = 1
+    window.LaticeReading.stylusButton = (x, y, when) => {
+      window.penChecks.push({ x, y, when })
+      return window.nativeButton
+    }
+    document.querySelector('.read-ink-sheet').dispatchEvent(new PointerEvent('pointerdown', {
+      bubbles: true, cancelable: true, pointerType: 'touch', pointerId: 300,
+      isPrimary: true, clientX: 120, clientY: 240, width: 70, height: 50,
+    }))
+  })
+  await line(128, 252)
+  assert.equal((await saved()).ink.length, 1, 'Disabling the barrel button keeps a regular pen')
+  await page.evaluate(() => { window.nativeButton = 2 })
+  await leaveAndReenter(input, el('.read-ink-sheet'), .38)
+  assert.equal((await saved())?.ink.length, 1, 'An excursion off the page must not erase ink on return')
+  await input.send('Input.dispatchMouseEvent', {
+    type: 'mousePressed', x: 137, y: 252, button: 'left', pointerType: 'pen',
+    buttons: 1, clickCount: 1, force: 0.65,
+  })
+  await el('.read-ink-cursor').waitFor()
+  await input.send('Input.dispatchMouseEvent', {
+    type: 'mouseReleased', x: 137, y: 252, button: 'left', pointerType: 'pen',
+    buttons: 0, clickCount: 1, force: 0,
+  })
+  await el('.read-ink-cursor').waitFor({ state: 'hidden' })
+  assert.equal(await saved(), undefined, 'A native inverted pen can erase even when barrel is disabled')
+  const checks = await page.evaluate(() => window.penChecks)
+  assert.equal(checks.length, 3, 'Only pen down gets a native tool check')
+  assert(Math.abs(checks[0].x - 128 / 360) < .01 && Math.abs(checks[0].y - 252 / 790) < .01)
+  assert(Number.isFinite(checks[0].when) && checks[1].when >= checks[0].when)
+  await button('撤销本次笔画').tap()
+  await page.keyboard.press('Control+s')
+  await detached('.read-ink-tools')
+  assert(await inkAt(137, 252))
+  await back()
+  await el('.book-grid').waitFor()
+  await tab('书签笔记').tap()
+  await button('回到原文').first().tap()
+  await el('.read-ink-preview').waitFor()
+  await page.waitForTimeout(350)
+  assert(await inkAt(137, 252), 'The note list should lead back to the actual ink')
+  await back()
+  await el('.mk-content').first().waitFor()
+  await page.setViewportSize({ width: 800, height: 360 })
+  const row = await el('.mk-content').first().boundingBox()
+  assert(row.y < 230, 'A landscape journal should show the first note above the tab bar')
+  await button('手写笔记').first().tap()
+  const board = el('.ink-canvas')
+  await board.waitFor()
+  await page.waitForFunction(() => {
+    const box = document.querySelector('.ink-canvas').getBoundingClientRect()
+    return box.width > box.height && box.width > 300
+  })
+  await page.evaluate(() => { window.nativeButton = 1 })
+  const expectDrawing = (drawn) => page.waitForFunction((drawn) => {
+    const c = document.querySelector('.ink-canvas')
+    if (!c || c.width < 20 || c.height < 20) return false
+    const pixels = c.getContext('2d').getImageData(0, 0, c.width, c.height).data
+    return pixels.some((alpha, i) => i % 4 === 3 && alpha > 96) === drawn
+  }, drawn)
+  await pen()
+  await expectDrawing(true)
+  await page.evaluate(() => { window.nativeButton = 2 })
+  await leaveAndReenter(input, board, .3)
+  await expectDrawing(true)
+  await pen()
+  await expectDrawing(false)
+  await button('撤销笔画').tap()
+  await expectDrawing(true)
+  // Rotation adjusts fit only. The drawn sheet keeps its original dimensions.
+  await page.setViewportSize({ width: 360, height: 790 })
+  await page.waitForFunction(() => {
+    const box = document.querySelector('.ink-canvas').getBoundingClientRect()
+    return box.width > box.height && box.width <= 360
+  })
+  await expectDrawing(true)
   await input.detach()
   assert.deepEqual(errors, [])
   console.log('2 independently linked lines, palette, width, dock, undo/redo and saved erasure OK')
@@ -1154,8 +1352,20 @@ async function checkLanguage() {
       buffer: Buffer.from('界面语言\n\n跟随系统\n\n书签'),
     })
   await el('.reader.focus article').getByText('界面语言', { exact: true }).first().waitFor()
+  await page.touchscreen.tap(180, 380)
+  await el('.reading-bars[data-kind="reading-menu"]').waitFor()
+  assert.equal(await el('.rbar-title strong').innerText(), '书库')
+  assert.match(await el('.rbar-title .rbar-sub').innerText(), /Page 1/)
+  await button('Notes').tap()
+  const draft = el('[data-kind="page-note"]')
+  await draft.locator('textarea').fill('草稿已保存')
+  await draft.getByRole('heading', { name: 'Brouillon enregistré' }).waitFor()
+  assert.equal(await draft.locator('textarea').inputValue(), '草稿已保存')
+  await draft.getByRole('button', { name: 'Enregistrer', exact: true }).tap()
+  await detached('[data-kind="page-note"]')
   await back()
   await el('.book-body[title="书库"]').first().waitFor()
+  assert.match(await el('.resume-info').first().innerText(), /Texte/)
   // Android can report a different device locale from the embedded browser.
   await page.evaluate(() => {
     const bridge = window.LaticeReading
@@ -1185,6 +1395,75 @@ async function runChecks() {
   const response = await page.goto(origin + '/index.html')
   assert.equal(response.headers()['content-security-policy'], policy)
   await el('.book-grid').waitFor()
+  if (process.argv.includes('--preload')) {
+    // Hold the idle book read across a tap, native cancellation and a retry.
+    // Both opens must use the same bytes and only the second can mount.
+    await page.addInitScript(() => {
+      const fetch = window.fetch.bind(window)
+      const paused = new Promise((resolve) => { window.releaseSample = resolve })
+      window.sampleReads = []
+      window.fetch = async (resource, init) => {
+        if (/^\/books\/\d+\.json$/.test(String(resource))) {
+          window.sampleReads.push(resource)
+          await paused
+        }
+        return fetch(resource, init)
+      }
+    })
+    await page.reload()
+    await page.waitForFunction(() => window.sampleReads.length)
+    const feature = el('.book-feature').first()
+    await feature.tap()
+    await el('dialog.library-progress[open]').waitFor()
+    await page.evaluate(() => document.dispatchEvent(new Event('latice-cancel-open')))
+    await detached('dialog.library-progress')
+    await feature.tap()
+    await el('dialog.library-progress[open]').waitFor()
+    await page.evaluate(() => window.releaseSample())
+    await el('.reader.focus article').first().waitFor()
+    assert.equal(await page.evaluate(() => window.sampleReads.length), 1)
+    await back()
+    await el('.book-grid').waitFor()
+    assert.equal(await el('.reader, .phone-opening, dialog.library-progress').count(), 0)
+    // The PDF has mounted but its first paint has not reached the native
+    // cover. Cancel must exit the reader here too, just like Android Back.
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.evaluate(() => {
+      window.LaticeReading.beginBook = (id) => { window.coverTicket = id }
+      window.LaticeReading.finishBook = (id, painted) => { window.coverEnd = [id, painted] }
+      document.addEventListener('latice-pdf-ready', (event) => {
+        event.stopPropagation()
+        window.cancelledPdf = window.coverTicket
+        document.dispatchEvent(new CustomEvent('latice-cancel-book', { detail: window.coverTicket }))
+      }, { capture: true, once: true })
+    })
+    const samplePdf = await PDFDocument.create()
+    samplePdf.addPage([400, 500]).drawText('Cancel on first paint')
+    await el('input[type=file]').first().setInputFiles({
+      name: '取消打开.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from(await samplePdf.save()),
+    })
+    await page.waitForFunction(() => window.cancelledPdf && window.coverEnd)
+    assert.deepEqual(await page.evaluate(() => window.coverEnd), [await page.evaluate(() => window.cancelledPdf), false])
+    await el('.book-grid').waitFor()
+    assert.equal(await el('.reader').count(), 0)
+    assert.deepEqual(errors, [])
+    console.log('Idle sample read, immediate reopen, cancel during parsing and during PDF paint passed')
+    return
+  }
+  if (process.argv.includes('--imports')) {
+    const { checkImports } = await import('./import-android.mjs')
+    await checkImports(page, back)
+    assert.deepEqual(errors, [])
+    return
+  }
+  if (process.argv.includes('--first-page')) {
+    const { checkFirstPage } = await import('./first-page.mjs')
+    await checkFirstPage(page, back)
+    assert.deepEqual(errors, [])
+    return
+  }
   if (process.argv.includes('--pdf-ink')) return checkPdfInk()
   if (languageOnly) return checkLanguage()
   if (process.argv.includes('--keyboard')) return checkKeyboard()
@@ -1193,6 +1472,14 @@ async function runChecks() {
   if (localEpubOnly) return checkLocalEpub()
   await back(false)
   assert.equal(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length), 0)
+  // The shelf quotation uses 23 characters of the original face. The whole
+  // reading font is intentionally loaded only once the cover is gone.
+  const quote = await el('.title-excerpt').first().evaluate(async (node) => {
+    const faces = await document.fonts.load('600 23px "Latice Shelf"', node.textContent)
+    return [getComputedStyle(node).fontFamily, faces[0]?.status]
+  })
+  assert.match(quote[0], /Latice Shelf/)
+  assert.equal(quote[1], 'loaded')
   // The app and sheets must share an interface face. Reader typography is independent.
   const uiFace = (selector) =>
     el(selector)

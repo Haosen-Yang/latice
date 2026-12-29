@@ -35,9 +35,23 @@ export function tintBrowserBar(paper?: string) {
 
 // Previous releases stored a boolean. Keep an explicit light/dark choice until reset.
 export function useDisplayMode(style: string) {
-  const systemDark = useMedia('(prefers-color-scheme: dark)')
+  const browserDark = useMedia('(prefers-color-scheme: dark)')
+  // Some WebViews report the host's fixed light theme even when Android
+  // is dark. Use the same system setting as the native launch surface.
+  const [deviceDark, setDeviceDark] = useState(() => android ? window.LaticeReading?.systemDark?.() : undefined)
+  useLayoutEffect(() => {
+    if (!android || !window.LaticeReading?.systemDark) return
+    const sync = () => setDeviceDark(window.LaticeReading?.systemDark?.())
+    sync()
+    window.addEventListener('latice-color-scheme', sync)
+    document.addEventListener('visibilitychange', sync)
+    return () => {
+      window.removeEventListener('latice-color-scheme', sync)
+      document.removeEventListener('visibilitychange', sync)
+    }
+  }, [])
   const [choice, choose] = useState<boolean | null>(() => readJson('moyu-night', null))
-  const dark = choice ?? systemDark
+  const dark = choice ?? deviceDark ?? browserDark
   useLayoutEffect(() => {
     const root = document.documentElement
     root.dataset.mode = dark ? 'dark' : 'light'

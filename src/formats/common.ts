@@ -1,7 +1,7 @@
 import { unzipSync, type Unzipped } from 'fflate'
 
 export type VerticalWriting = 'vertical-rl' | 'vertical-lr'
-export type Chapter = { title: string; html: string; writing?: VerticalWriting; slideHtml?: string; speakerNotes?: string }
+export type Chapter = { title: string; automaticTitle?: boolean; html: string; writing?: VerticalWriting; slideHtml?: string; speakerNotes?: string }
 export type EpubFace = { data: Uint8Array; weight: string; style: 'normal' | 'italic' }
 export type ContentsEntry = { title: string; page: number; anchor?: string; depth?: number }
 export type OldOffsets = [start: number, current: number, chapter?: number][][]

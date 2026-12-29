@@ -13,4 +13,6 @@
     <string name="listen_resume">Reanudar</string>
     <string name="listen_next">Párrafo siguiente</string>
     <string name="listen_stop">Detener lectura</string>
+    <string name="opening_book">Abriendo libro…</string>
+    <string name="cancel_opening">Cancelar</string>
 </resources>

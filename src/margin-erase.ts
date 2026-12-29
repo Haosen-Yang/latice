@@ -1,10 +1,33 @@
 import type { PagePin } from './highlights'
 import type { Book, Mark } from './library'
 import { touches, type Point, type Stroke } from './notes/ink'
+import { extent, visible, type Frame } from './notes/board-view'
 
 export type Erased = ReadonlyMap<Mark, ReadonlySet<number>>
 export const none: Erased = new Map()
-type Target = { mark: Mark; index: number; bands?: DOMRect[]; stroke?: Stroke }
+type Target = { mark: Mark; index: number } & (
+  { bands: DOMRect[] } | { stroke: Stroke; left: number; top: number; scale: number; box: Frame }
+)
+export const radius = 12
+
+// A stationary finger should not force a copy of the sheet. The stroke
+// bounds are cached only for completed (immutable) lines.
+export function erasePending(lines: Stroke[], p: Point, from = p) {
+  const sweep = {
+    x: Math.min(p[0], from[0]) - radius,
+    y: Math.min(p[1], from[1]) - radius,
+    w: Math.abs(p[0] - from[0]) + 2 * radius,
+    h: Math.abs(p[1] - from[1]) + 2 * radius,
+  }
+  let next: Stroke[] | undefined
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]
+    if (!line.locked && !line.text && visible(line, sweep) && touches(line, p, from, radius))
+      next ??= lines.slice(0, i)
+    else next?.push(line)
+  }
+  return next ?? lines
+}
 
 // Build hit geometry once per eraser gesture, in viewport CSS pixels.
 // Locked strokes and ink from another sheet are not on this page.
@@ -25,13 +48,20 @@ export function savedTargets(pins: PagePin[]): Target[] {
       const at = own && stroke.margin ? stroke.margin : shape
       const left = boxes[0].left + at.dx
       const top = boxes[0].top + at.dy
+      const bounds = extent(stroke)
+      const scale = shape.scale
       targets.push({
         mark,
         index,
-        stroke: {
-          ...stroke,
-          width: stroke.width * shape.scale,
-          points: stroke.points.map(([x, y, p]) => [x * shape.scale + left, y * shape.scale + top, p]),
+        stroke,
+        left,
+        top,
+        scale,
+        box: {
+          x: left + bounds.x * scale,
+          y: top + bounds.y * scale,
+          w: bounds.w * scale,
+          h: bounds.h * scale,
         },
       })
     })
@@ -62,17 +92,33 @@ function crossesBand(a: Point, b: Point, box: DOMRect) {
 }
 
 export function eraseSaved(mask: Erased, targets: Target[], p: Point, from = p) {
-  let result = mask
-  for (const { mark, index, bands, stroke } of targets) {
-    const prior = result.get(mark)
+  let touched: Map<Mark, Set<number>> | undefined
+  const x0 = Math.min(p[0], from[0]) - radius,
+    x1 = Math.max(p[0], from[0]) + radius
+  const y0 = Math.min(p[1], from[1]) - radius,
+    y1 = Math.max(p[1], from[1]) + radius
+  for (const target of targets) {
+    const { mark, index } = target
+    const prior = mask.get(mark)
     if (prior?.has(index)) continue
-    const hit = bands?.some((b) => crossesBand(from, p, b)) || (stroke && touches(stroke, p, from))
-    if (hit) {
-      const next = new Map(result)
-      next.set(mark, new Set(prior).add(index))
-      result = next
+    if ('bands' in target) {
+      if (!target.bands.some((b) => crossesBand(from, p, b))) continue
+    } else {
+      // Transform the two eraser samples, never thousands of stroke points.
+      const { box, stroke, left, top, scale } = target
+      if (box.x > x1 || box.y > y1 || box.x + box.w < x0 || box.y + box.h < y0) continue
+      const local = (point: Point): Point => [(point[0] - left) / scale, (point[1] - top) / scale, 1]
+      const to = local(p)
+      if (!touches(stroke, to, from === p ? to : local(from), radius / scale)) continue
     }
+    touched ??= new Map()
+    const removed = touched.get(mark) ?? new Set(prior)
+    removed.add(index)
+    touched.set(mark, removed)
   }
+  if (!touched) return mask
+  const result = new Map(mask)
+  for (const [mark, indices] of touched) result.set(mark, indices)
   return result
 }
 

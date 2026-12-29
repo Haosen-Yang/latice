@@ -13,4 +13,6 @@
     <string name="listen_resume">再開</string>
     <string name="listen_next">次の段落</string>
     <string name="listen_stop">読み上げを停止</string>
+    <string name="opening_book">本を開いています…</string>
+    <string name="cancel_opening">キャンセル</string>
 </resources>

@@ -13,7 +13,9 @@ window.addEventListener('latice-memory-pressure', () => {
   }, 45000)
 })
 const saved = localStorage.getItem('moyu-night')
-const dark = saved === null ? matchMedia('(prefers-color-scheme: dark)').matches : saved === 'true'
+const dark = saved === null
+  ? window.LaticeReading?.systemDark?.() ?? matchMedia('(prefers-color-scheme: dark)').matches
+  : saved === 'true'
 root.dataset.mode = dark ? 'dark' : 'light'
 root.style.background = dark ? '#09090a' : '#fff'
 
@@ -52,6 +54,7 @@ const load = () => {
       reload.textContent = window.LaticeReading?.retryLabel?.() || '加载失败，点此重试'
       reload.onclick = () => location.reload()
       document.getElementById('root')!.appendChild(reload)
+      document.dispatchEvent(new Event('latice-shelf-ready'))
     })
 }
 // Back may arrive before the full reading controls module has loaded.

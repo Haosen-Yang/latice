@@ -27,6 +27,8 @@ Take one *t* out of *lattice* and you get **latice**. In the icon, eight tiles f
 
 Open the included *Six Records of a Floating Life* (浮生六记). Early in the first chapter, Shen Fu quotes a line about a spring dream that leaves no trace. On Android, tap the center of the page, choose **Notes → Pick sentence**, then tap that line. Write a note and tap **Done**. A small mark appears in the margin. Open the clipping in **Notes** to return to the passage.
 
+- **Open a file directly.** Starting with latice 0.9.0 for Android, choose latice in your file manager to open an EPUB or PDF. Confirm to save it to your library. Open the same file again to resume where you left off.
+
 - **Write as you read.** Circle a word with a stylus or press `Ctrl + N` for a quick note. Collect passages from different chapters in one note and jump back to each source. Export notes as Markdown, Word, or PDF.
 
 - **Read Chinese classics.** Press and hold a character to look up its pronunciation, definitions, and other occurrences in the book. Save it with the original sentence. For scanned PDFs, run OCR offline and correct the text page by page.

@@ -726,8 +726,7 @@ textarea.field {
 .dropzone span {
   font-size: 13px;
 }
-.drag,
-.busy {
+.drag {
   position: fixed;
   inset: 0;
   display: flex;
@@ -740,11 +739,6 @@ textarea.field {
   pointer-events: none;
   font-size: 21px;
 }
-.busy {
-  pointer-events: auto;
-  background: #1a231e4a;
-}
-.busy div,
 .toast {
   display: flex;
   align-items: center;

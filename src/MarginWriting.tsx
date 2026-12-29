@@ -4,13 +4,33 @@ import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import type { Book, Mark, Position } from './library'
 import { nextMarkId } from './notes/id'
 import { saveBook, errorMessage } from './library'
-import { paint, touches, type Stroke, type Point } from './notes/ink'
-import { calibrated, eraserButton, readerPenSettings, stylusForce } from './notes/ink-dynamics'
-import { attachPen, findInkBase, inkRecord, markerAxis, markSpan, type InkBase } from './margin-anchor'
+import { paint, paintFixed, type Stroke, type Point } from './notes/ink'
+import {
+  calibrated,
+  eraserButton,
+  handNearNib,
+  onInkSurface,
+  readerPenSettings,
+  stylusForce,
+  type PenLocation,
+} from './notes/ink-dynamics'
+import { adjacentPen, attachPen, findInkBase, markerAxis, markSpan } from './margin-anchor'
+import { MarginDraft, pageRecord, type PendingInk } from './margin-draft'
 import type { PagePin } from './highlights'
-import { none, savedTargets, eraseSaved, applyEraser, type Erased } from './margin-erase'
+import {
+  none,
+  savedTargets,
+  eraseSaved,
+  erasePending,
+  applyEraser,
+  radius,
+  type Erased,
+} from './margin-erase'
 
 const palette = ['#2465bc', '#be4646', '#148160', '#8055b1', '#38373a', '#f4dfa0']
+function pageInk(stroke: Stroke, dark: boolean) {
+  return dark && stroke.color === '#38373a' ? { ...stroke, color: '#e9e6db' } : stroke
+}
 function bitmap(canvas: HTMLCanvasElement, w: number, h: number) {
   const density = Math.min(2, devicePixelRatio, Math.sqrt(3200000 / Math.max(1, w * h)))
   const width = Math.max(1, Math.round(w * density)),
@@ -49,12 +69,12 @@ export function MarginPreview({ pins, dark, erased }: { pins: PagePin[]; dark: b
         const bounds = anchor ?? rects
         if (!bounds.length) continue
         const at = anchor && ink.margin ? ink.margin : shape
-        const tone = dark && ink.color === '#38373a' ? '#e9e6db' : ink.color
+        const view = pageInk(ink, dark)
         ctx.save()
         if (anchor && ink.margin?.span && ink.marker) {
           // A single highlighter sweep becomes several bands after reflow.
           // Paint only this viewport's fragments, never the next page.
-          ctx.fillStyle = tone
+          ctx.fillStyle = view.color
           ctx.globalAlpha = 0.32
           const width = Math.max(2, ink.width * shape.scale * 4)
           for (const b of anchor) {
@@ -69,7 +89,7 @@ export function MarginPreview({ pins, dark, erased }: { pins: PagePin[]; dark: b
         } else {
           ctx.translate(bounds[0].left - box.left + at.dx, bounds[0].top - box.top + at.dy)
           ctx.scale(shape.scale, shape.scale)
-          paint(ctx, tone === ink.color ? ink : { ...ink, color: tone })
+          paintFixed(ctx, view)
         }
         ctx.restore()
       }
@@ -95,11 +115,11 @@ type Props = {
   update: (book: Book) => void
   notify: (msg: string) => void
 }
-type Pending = { base?: InkBase; lines: Stroke[]; stamp: number }
 export function MarginWriting(props: Props) {
   const live = useRef(props)
   live.current = props
   const paper = useRef<HTMLCanvasElement>(null)
+  const cursor = useRef<HTMLDivElement>(null)
   const [visible, show] = useState(false)
   const [n, count] = useState(0)
   const [canUndo, permitUndo] = useState(false)
@@ -119,15 +139,30 @@ export function MarginWriting(props: Props) {
   const [tool, set] = useState<'pen' | 'marker' | 'rubber'>('pen')
   const showScope = tool === 'rubber' && canErase && (options === 'scope' || (!options && !includeSaved))
   const [saving, busy] = useState(false)
-  const actions = useRef({ engage: () => {}, done: () => {}, undo: () => {}, redo: () => {}, cancel: () => {} })
+  const actions = useRef({
+    engage: () => {},
+    done: () => {},
+    undo: () => {},
+    redo: () => {},
+    cancel: () => {},
+  })
   const tools = useRef({ tool, color, weight, options, includeSaved })
   tools.current = { tool, color, weight, options, includeSaved }
   const key = 'latice-margin-' + props.book.id
   useLayoutEffect(() => {
+    cursor.current!.hidden = true
+  }, [tool, props.manual, options])
+  useLayoutEffect(() => {
     const layer = paper.current!
+    const ring = cursor.current!
     const owner = layer.parentElement!
     const area = live.current.root.current!.parentElement!
-    let pending: Pending | undefined
+    let pending: PendingInk | undefined
+    let starts = new WeakMap<Text, number>()
+    let draft: MarginDraft | undefined
+    let recovery: ReturnType<MarginDraft['restore']>
+    let nib: PenLocation | undefined
+    let storageWarning = false
     let active:
       | {
           id: number
@@ -159,10 +194,11 @@ export function MarginWriting(props: Props) {
       writing = false,
       leaving = false
     let ctx: CanvasRenderingContext2D | undefined
-    let snapshot = ''
     function reset() {
       // Explicitly finishing a mark hands the very next tap back to the book.
       penTime = -1000
+      nib = undefined
+      ring.hidden = true
       clearTimeout(timer)
       cancelAnimationFrame(frame)
       frame = 0
@@ -171,6 +207,8 @@ export function MarginWriting(props: Props) {
       layer.width = layer.height = 1
       delete area.dataset.stylus
       pending = undefined
+      starts = new WeakMap()
+      storageWarning = false
       erased = none
       refreshMask()
       past.length = 0
@@ -187,28 +225,32 @@ export function MarginWriting(props: Props) {
         if (tools.current.tool === 'rubber') set('pen')
       }
     }
-    function clearDraft() {
+    function clearDraft(saved = false) {
       try {
-        if (snapshot && localStorage.getItem(key) === snapshot) localStorage.removeItem(key)
-      } catch {}
+        draft?.clear()
+      } catch {
+        live.current.notify(saved ? uiText('已保存，旧草稿清除失败。') : uiText('无法删除本机草稿。'))
+      }
     }
     function draw() {
       frame = 0
       refreshMask()
       if (!ctx) return
+      const point = active?.erase && active.stroke.points.at(-1)
+      if (point) positionCursor(point[0], point[1])
       // The sheet is persistent between strokes. Only replay finished ink
       // for undo, erasure, and the translucent marker's single alpha pass.
-      if (dirty || active?.stroke.marker) {
+      if (dirty || (active?.stroke.marker && !active.erase)) {
         dirty = false
         ctx.save()
         ctx.setTransform(1, 0, 0, 1, 0, 0)
         ctx.clearRect(0, 0, layer.width, layer.height)
         ctx.restore()
-        for (const line of pending?.lines || []) paint(ctx, line)
+        for (const line of pending?.lines || []) paintFixed(ctx, pageInk(line, live.current.dark))
         if (active) active.painted = 0
       }
       if (active && !active.erase && active.stroke.points.length > active.painted) {
-        paint(ctx, active.stroke, active.painted)
+        paint(ctx, pageInk(active.stroke, live.current.dark), active.painted)
         active.painted = active.stroke.points.length
       }
     }
@@ -223,35 +265,35 @@ export function MarginWriting(props: Props) {
         permitRedo(!!future.length)
       }
       try {
-        if (!pending.lines.length || !pending.base) clearDraft()
-        else {
-          const saved = JSON.stringify(inkRecord(pending.base, pending.lines, pending.stamp))
-          localStorage.setItem(key, saved)
-          snapshot = saved
-        }
+        if (draft) draft.write(pending, erased)
+        else if (!storageWarning) live.current.notify(uiText('无法暂存，请先保存这条笔记。'))
+        storageWarning = !draft
       } catch {
-        live.current.notify('本机暂存空间不足，请点完成保存')
+        if (!storageWarning) live.current.notify(uiText('无法暂存，请先保存这条笔记。'))
+        storageWarning = true
       }
       clearTimeout(timer)
       if (!live.current.manual) timer = window.setTimeout(() => void finish(), 1450)
     }
     async function commit(record?: Mark) {
       if (writing) return
+      const cuts = recovery?.erased ?? erased
+      const stamp = recovery?.stamp ?? pending?.stamp ?? Date.now()
       writing = true
       if (!leaving) busy(true)
       try {
         const result = await saveBook(
           live.current.book.id,
           (latest) => {
-            const current = applyEraser(latest, erased, Date.now())
+            const current = applyEraser(latest, cuts, stamp)
             if (!record) return current
             if (
               current.marks?.some(
                 (m) =>
-                  m.id === record.id &&
                   m.marginInk &&
                   m.modifiedAt === record.modifiedAt &&
-                  m.offset === record.offset,
+                  m.offset === record.offset &&
+                  JSON.stringify(m.ink) === JSON.stringify(record.ink),
               )
             )
               return current
@@ -260,14 +302,16 @@ export function MarginWriting(props: Props) {
               marks: [{ ...record, id: nextMarkId(current, record.id) }, ...(current.marks || [])],
             }
           },
-          erased.size ? Array.from(erased.keys()) : undefined,
+          cuts.size ? Array.from(cuts.keys()) : undefined,
         )
-        clearDraft()
+        clearDraft(true)
         live.current.update(result)
+        const resumed = !!recovery
+        recovery = undefined
         reset()
-        if (!leaving && live.current.manual) live.current.close()
+        if (!leaving && live.current.manual && !resumed) live.current.close()
       } catch (e) {
-        live.current.notify('手写未保存，' + errorMessage(e))
+        live.current.notify(uiText('手写未保存，') + uiText(errorMessage(e)))
       } finally {
         writing = false
         if (!leaving) busy(false)
@@ -276,6 +320,7 @@ export function MarginWriting(props: Props) {
     function finish() {
       if (writing || active) return
       clearTimeout(timer)
+      if (recovery) return commit(recovery.record)
       if (!pending?.lines.length || !pending.base) {
         if (erased.size) return commit()
         clearDraft()
@@ -283,7 +328,7 @@ export function MarginWriting(props: Props) {
         if (live.current.manual && !leaving) live.current.close()
         return
       }
-      return commit(inkRecord(pending.base, pending.lines, pending.stamp))
+      return commit(pageRecord(pending.base, pending.lines, pending.stamp))
     }
     function history(forward = false) {
       const from = forward ? future : past
@@ -303,6 +348,7 @@ export function MarginWriting(props: Props) {
       engage: () => {
         if (active || writing) return
         penTime = -1000
+        nib = undefined
         clearTimeout(timer)
         if (!live.current.manual) live.current.edit()
       },
@@ -310,7 +356,7 @@ export function MarginWriting(props: Props) {
       undo: () => history(),
       redo: () => history(true),
       cancel: () => {
-        if (writing || active) return
+        if (writing || active || recovery) return
         clearDraft()
         reset()
         if (live.current.manual) live.current.close()
@@ -321,6 +367,11 @@ export function MarginWriting(props: Props) {
       const { stroke, origin } = active
       const inputs = e.getCoalescedEvents?.()
       for (const event of inputs?.length ? inputs : [e]) {
+        if (active.erase && !onInkSurface(event, origin)) {
+          stroke.points.length = 0
+          ring.hidden = true
+          continue
+        }
         const x = event.clientX - origin.left,
           y = event.clientY - origin.top
         const last = stroke.points.at(-1)
@@ -336,16 +387,17 @@ export function MarginWriting(props: Props) {
               )
             : (last?.[2] ?? 1)
         const pt: Point = [x, y, last ? last[2] * 0.35 + force * 0.65 : force]
-        stroke.points.push(pt)
         if (active.erase) {
+          // Only the immediately preceding eraser sample is needed.
+          stroke.points[0] = pt
           const previous = pending.lines
-          pending.lines = previous.filter((line) => line.locked || line.text || !touches(line, pt, last))
+          pending.lines = erasePending(previous, pt, last)
           if (previous.length !== pending.lines.length) dirty = true
           if (active.targets.length) {
             const from: Point | undefined = last && [last[0] + origin.left, last[1] + origin.top, 1]
             erased = eraseSaved(erased, active.targets, [event.clientX, event.clientY, 1], from)
           }
-        }
+        } else stroke.points.push(pt)
       }
       redraw()
     }
@@ -354,7 +406,7 @@ export function MarginWriting(props: Props) {
       const root = p.root.current
       if (!root) return
       if (p.manual) layer.style.pointerEvents = 'none'
-      const hit = findInkBase(root, x, y, p.current.current, p.label)
+      const hit = findInkBase(root, x, y, p.current.current, p.label, starts)
       if (p.manual) layer.style.removeProperty('pointer-events')
       return hit
     }
@@ -363,6 +415,7 @@ export function MarginWriting(props: Props) {
       pending.lines = active.undo
       erased = active.original
       active = undefined
+      ring.hidden = true
       dirty = true
       redraw()
     }
@@ -371,6 +424,11 @@ export function MarginWriting(props: Props) {
       const target = e.target as Element
       if (!p.enabled || target.closest('button,a,dialog,.read-ink-tools') || !p.root.current) return
       const pen = e.pointerType === 'pen'
+      if (e.pointerType === 'touch' && handNearNib(e, nib) && (area.contains(target) || target === layer)) {
+        e.preventDefault()
+        e.stopImmediatePropagation()
+        return
+      }
       if (pen) penTime = performance.now()
       if (!pen && !p.manual) {
         if (active || performance.now() - penTime < 360) {
@@ -388,6 +446,10 @@ export function MarginWriting(props: Props) {
       e.stopImmediatePropagation()
       if (pen && active && !active.pen) retractTouch()
       if (writing || active) return
+      if (recovery) {
+        void finish()
+        return
+      }
       if (tools.current.options) expand(false)
       p.stop()
       const box = owner.getBoundingClientRect()
@@ -396,13 +458,22 @@ export function MarginWriting(props: Props) {
       const erase = tool === 'rubber' || eraserButton(e, prefs.buttonErase)
       // Erasing uses the visible ink, even when the gesture starts in a
       // blank margin. Only a new stroke needs an anchor in the text.
-      const base = erase ? undefined : anchor(e.clientX, e.clientY) ?? pending?.base
+      const x = e.clientX - box.left,
+        y = e.clientY - box.top
+      // A small stroke next to the preceding one already has a text anchor.
+      // Avoid a WebView hit-test and forced layout for each stroke of a word.
+      const adjacent = !erase && tool === 'pen' && adjacentPen(pending?.lines.at(-1), x, y)
+      const base = erase
+        ? undefined
+        : adjacent
+          ? pending?.base
+          : (anchor(e.clientX, e.clientY) ?? pending?.base)
       if (!erase && !base) {
-        p.notify('请从文字附近开始落笔')
+        p.notify(uiText('请从文字附近开始落笔'))
         return
       }
       if (!pending) {
-        pending = { lines: [], stamp: Date.now() }
+        pending = { lines: [], stamp: nextMarkId(p.book) }
         ctx = bitmap(layer, box.width, box.height)
         show(true)
       }
@@ -414,13 +485,7 @@ export function MarginWriting(props: Props) {
         width: (tool === 'marker' ? [2.6, 3.8, 5.5] : [1.3, 2.1, 3.4])[weight],
         marker: tool === 'marker',
       }
-      if (base)
-        stroke.margin = attachPen(
-          base,
-          tool === 'pen' ? pending.lines.at(-1) : undefined,
-          e.clientX - box.left,
-          e.clientY - box.top,
-        )
+      if (base) stroke.margin = adjacent || attachPen(base, undefined, x, y)
       const targets = erase && tools.current.includeSaved ? savedTargets(p.pins) : []
       active = {
         id: e.pointerId,
@@ -437,7 +502,16 @@ export function MarginWriting(props: Props) {
       ;(p.manual ? layer : area).setPointerCapture(e.pointerId)
       sample(e)
     }
+    function positionCursor(x: number, y: number) {
+      ring.style.transform = 'translate(' + (x - radius) + 'px,' + (y - radius) + 'px)'
+      ring.hidden = false
+    }
     function move(e: PointerEvent) {
+      if (e.pointerType === 'pen') {
+        nib = { x: e.clientX, y: e.clientY, at: e.timeStamp }
+        if (!active && tools.current.tool === 'rubber' && e.target === layer)
+          positionCursor(e.offsetX, e.offsetY)
+      }
       if (!active || e.pointerId !== active.id) return
       e.preventDefault()
       e.stopImmediatePropagation()
@@ -473,6 +547,7 @@ export function MarginWriting(props: Props) {
       }
       if (!active.erase && active.stroke.points.length) pending.lines = [...pending.lines, active.stroke]
       active = undefined
+      ring.hidden = true
       delete area.dataset.stylus
       change()
     }
@@ -491,7 +566,11 @@ export function MarginWriting(props: Props) {
         expand(false)
         return
       }
-      if (e.key === 'Escape' || (e.key === 'Enter' && (e.ctrlKey || e.metaKey))) {
+      if (e.isComposing) return
+      if (
+        e.key === 'Escape' ||
+        ((e.key === 'Enter' || e.key.toLowerCase() === 's') && (e.ctrlKey || e.metaKey))
+      ) {
         e.preventDefault()
         e.stopImmediatePropagation()
         void finish()
@@ -502,9 +581,14 @@ export function MarginWriting(props: Props) {
       }
     }
     const flush = () => {
+      ring.hidden = true
+      delete area.dataset.stylus
       if (active && pending) {
-        if (!active.erase && active.stroke.points.length) pending.lines = [...pending.lines, active.stroke]
-        active = undefined
+        if (active.erase || !active.pen) retractTouch()
+        else {
+          if (active.stroke.points.length) pending.lines = [...pending.lines, active.stroke]
+          active = undefined
+        }
         change()
       }
       if (pending) void finish()
@@ -512,23 +596,36 @@ export function MarginWriting(props: Props) {
     const hidden = () => {
       if (document.hidden) flush()
     }
-    // Recover a completed stroke interrupted between journaling and commit.
+    // A quick pen edit may have changed saved ink without adding a stroke.
+    // Retry a failed recovery before letting a later edit replace this draft.
     try {
-      snapshot = localStorage.getItem(key) || ''
-      if (snapshot) {
-        const record = JSON.parse(snapshot) as Mark
-        if (record.marginInk && record.ink?.length) void commit(record)
+      draft = new MarginDraft(localStorage, key)
+      recovery = draft.restore(live.current.book)
+      if (recovery) {
+        if (recovery.changed) live.current.notify(uiText('笔迹已更新，请在原页重新擦除'))
+        if (recovery.record || recovery.erased.size) void finish()
+        else {
+          clearDraft()
+          recovery = undefined
+        }
       }
-    } catch {}
+    } catch {
+      draft = undefined
+      live.current.notify(uiText('无法读取本机草稿。'))
+    }
     const preflight = (e: PointerEvent) => {
       if (e.pointerType === 'pen' && live.current.enabled && area.contains(e.target as Element))
         area.dataset.stylus = '1'
     }
     const leave = (e: PointerEvent) => {
-      if (e.pointerType === 'pen' && !active) delete area.dataset.stylus
+      if (e.pointerType === 'pen' && !active) {
+        delete area.dataset.stylus
+        ring.hidden = true
+      }
     }
     owner.addEventListener('pointerover', preflight, true)
     area.addEventListener('pointerleave', leave)
+    layer.addEventListener('pointerleave', leave)
     owner.addEventListener('pointerdown', start, true)
     owner.addEventListener('pointermove', move, true)
     owner.addEventListener('pointerup', end, true)
@@ -545,6 +642,7 @@ export function MarginWriting(props: Props) {
       leaving = true
       owner.removeEventListener('pointerover', preflight, true)
       area.removeEventListener('pointerleave', leave)
+      layer.removeEventListener('pointerleave', leave)
       owner.removeEventListener('pointerdown', start, true)
       owner.removeEventListener('pointermove', move, true)
       owner.removeEventListener('pointerup', end, true)
@@ -571,6 +669,13 @@ export function MarginWriting(props: Props) {
         data-manual={props.manual}
         className="read-ink-sheet"
         aria-label={uiText('书页直写')}
+      />
+      <div
+        ref={cursor}
+        className="read-ink-cursor"
+        aria-hidden="true"
+        hidden
+        style={{ width: radius * 2, height: radius * 2 }}
       />
       {(visible || props.manual) && (
         <div
@@ -603,7 +708,7 @@ export function MarginWriting(props: Props) {
                 {palette.map((hex, i) => (
                   <button
                     key={hex}
-                    aria-label={['蓝墨', '朱红', '松绿', '葡萄紫', '石墨', '米黄'][i]}
+                    aria-label={uiText(['蓝墨', '朱红', '松绿', '葡萄紫', '石墨', '米黄'][i])}
                     aria-pressed={i === color}
                     onClick={() => {
                       choose(i)
@@ -621,7 +726,7 @@ export function MarginWriting(props: Props) {
                 {['细', '标准', '粗'].map((name, i) => (
                   <button
                     key={name}
-                    aria-label={name + uiText('笔触')}
+                    aria-label={uiText(name + '笔触')}
                     aria-pressed={i === weight}
                     onClick={() => {
                       resize(i)
@@ -668,9 +773,10 @@ export function MarginWriting(props: Props) {
           <button
             aria-label={uiText('钢笔')}
             aria-pressed={tool === 'pen'}
+            aria-expanded={tool === 'pen' && options === 'brush'}
             onClick={() => {
+              expand(tool === 'pen' && options !== 'brush' ? 'brush' : false)
               set('pen')
-              expand(false)
             }}
           >
             <PenLine />
@@ -678,9 +784,10 @@ export function MarginWriting(props: Props) {
           <button
             aria-label={uiText('荧光笔')}
             aria-pressed={tool === 'marker'}
+            aria-expanded={tool === 'marker' && options === 'brush'}
             onClick={() => {
+              expand(tool === 'marker' && options !== 'brush' ? 'brush' : false)
               set('marker')
-              expand(false)
             }}
           >
             <Highlighter />
@@ -703,7 +810,12 @@ export function MarginWriting(props: Props) {
               <X />
             </button>
           ) : (
-            <button data-ui-label="保存原页手写" aria-label={uiText('保存原页手写')} disabled={saving} onClick={() => actions.current.done()}>
+            <button
+              data-ui-label="保存原页手写"
+              aria-label={uiText('保存原页手写')}
+              disabled={saving}
+              onClick={() => actions.current.done()}
+            >
               <Check />
             </button>
           )}

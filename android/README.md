@@ -10,13 +10,15 @@
 
 ## 从旧版升级
 
-latice 0.8.2 的 Android 版本号为 22，上一版 0.8.1 为 21。项目原有的安装包沿用 0.6.0 的应用标识和本地签名。更新前先在「我的 → 迁移与备份」导出重要内容，保留旧版应用，打开同一签名的 APK 并选择「更新」。自行构建会使用自己的签名。
+latice 0.9.0 的 Android 版本号为 23，上一版 0.8.2 为 22。项目原有的安装包沿用 0.6.0 的应用标识和本地签名。更新前先在「我的 → 迁移与备份」导出重要内容，保留旧版应用，打开同一签名的 APK 并选择「更新」。自行构建会使用自己的签名。
 
 在「我的」最下方点版本号可以查看新用法、运行环境和开源许可。已经下载了下一版 APK 时，可以从这里打开系统下载列表。应用不自动下载安装包。
 
 ## 打开后
 
 - 先试读示例书，点右上角加号导入自己的书。系统返回键可退出阅读或关闭面板。
+- 从 0.9.0 起，也可以在文件管理器里点 EPUB 或 PDF，选「打开方式 → latice」，或从其他应用分享文件给 latice。TXT 请用「打开方式」。确认后文件存入本机书库，单独打开同一文件会回到上次的位置。编辑笔记时收到文件，回到书库再确认即可。
+- 批量导入时可以点停止或按系统返回。已存好的书会保留，点「继续导入」处理剩余文件。部分文件失败时可查看原因并单独重试。若发件应用没有授予读取权限，点「重新选择」从系统文件选择器打开。
 - 在「我的 → 界面语言」切换[九种界面语言](../docs/guide.md#界面语言)。默认「跟随系统」，手机首选语言暂不支持时使用英语。切换语言不影响书籍正文和笔记。
 - 在书库网格内双指缩放封面。长按封面后拖动可排序，松手可打开管理菜单。切到列表后，左滑可标记读完或移除图书。误移除时点底部的撤销。
 - 外接键盘可用 Ctrl + 1 至 4 切换首页、书库、笔记和我的。按 Ctrl + N 记笔记，阅读时按 Ctrl + D 切换书签，按 Ctrl + 加减号调大小。Home 和 End 跳到本章首尾，加 Ctrl 跳到全书首尾。
@@ -34,6 +36,7 @@ latice 0.8.2 的 Android 版本号为 22，上一版 0.8.1 为 21。项目原有
 - 阅读时把触控笔落在字旁可以直接写，停笔后自动保存。用手指时点中央，在上方「更多 → 原页手写」进入，点对勾保存。新笔迹逐笔记录对应的文字位置，旧笔迹沿用原来的整组定位。点橡皮可直接擦掉新旧笔迹。再点一次橡皮，选「仅本次」可保护已保存的笔迹。擦错了可撤销。可以从笔记历史恢复旧版。跨行圈画在重新排版后可能需要调整。想在空白纸上画图或做长笔记，点下方「手写」。
 - PDF 工具栏里的「批注」使用原始页面坐标。多栏 PDF 重排阅读时，如果表格或跨栏段落顺序不对，可以切回原顺序。扫描件可先离线识别，再校改文字。
 - 在「我的 → 查找功能与用法」里搜索「原页手写」「生僻字」或「跨页」，选择一本书试用。
+- 支持侧键的笔可以按住侧键落笔擦除，松开后下一笔恢复书写。侧键误触时可在手写设置里关闭「侧键擦除」。系统能识别笔尾橡皮时，翻转笔也能擦。原页、PDF 和手写本共用这套操作。
 
 ## 听书、AI 与离线恢复
 
@@ -56,12 +59,23 @@ APK 使用本机专为 latice 创建的 Android 密钥签名，未上架应用�
 node tests/polish-android.mjs --apk latice-Android.apk
 node tests/polish-android.mjs --apk latice-Android.apk --from 交付/latice-Android-0.6.0.apk --stress
 node tests/motion-android.mjs --apk latice-Android.apk
+node tests/motion-android.mjs --apk latice-Android.apk --gestures
+node tests/motion-android.mjs --apk latice-Android.apk --first-open
+node tests/android.mjs --apk latice-Android.apk --preload
+node tests/android.mjs --apk latice-Android.apk --imports
+node tests/android.mjs --apk latice-Android.apk --first-page
+node tests/android.mjs --apk latice-Android.apk --language
+node tests/android.mjs --apk latice-Android.apk --pdf-ink
 node tests/android.mjs --apk latice-Android.apk --long-chapter
 node tests/android.mjs --apk latice-Android.apk --margin-ink
 node tests/android.mjs --apk latice-Android.apk --keyboard
 node tests/ink-refresh.mjs
 ```
 
+`--first-open` 在空书库环境中打开第一本示例书，默认把浏览器 CPU 降速两倍。输出依次包含首个正文帧、通知原生层揭开封面、整章展开的耗时（毫秒），以及开书期间最长任务和页数。比较两个 APK 时，请在同一台电脑上交错运行多次，核对书名和页数，比较中位数。此测试用模拟接口接收开书通知，无法测量手机屏幕实际呈现的时刻。
+
 字典随安装包分片保存。日常构建直接使用 `public/hanzi`。需要重新生成时运行 `python scripts/han-lexicon.py`，脚本读取固定版本的 [Unihan](https://unicode.org/reports/tr38/)、[《说文解字》电子资料](https://github.com/shuowenjiezi/shuowen/tree/6553a350763ce4feca2c5d1cc2cad7e594dc2975) 和 [pinyin-data](https://github.com/mozillazg/pinyin-data)，并核对下载文件。词典另用 `node scripts/word-lexicon.mjs` 生成，词义来自[中文维基词典离线数据](https://danielgregorini.github.io/koreader-dicts/en/zh-zh/)，读音参考[词组拼音数据](https://github.com/mozillazg/phrase-pinyin-data)。来源与许可随应用提供，可在「我的 → 关于 latice → 开源组件与许可」查看。
 
-此版本已做本地打包和模拟交互检查，尚未在你的鸿蒙 4 手机上实装。
+首页两段固定书摘使用 Noto Serif SC 600 的小型字形子集，完整阅读字体和 OFL 许可随包保留。常规构建直接使用 `assets/shelf.woff2`。修改 `src/shelf-excerpts.json` 后，请在已完成 `npm ci` 且安装了 FontTools 与 Brotli 的环境中运行 `python scripts/shelf-font.py`，并一起提交生成的字体。
+
+上述脚本在浏览器中运行 APK 内的界面资源。检查系统分享、文件授权、启动遮罩和笔按键时，还需要在 Android 系统中安装 APK。不同厂商的手写笔事件和动画帧率需以真机为准。

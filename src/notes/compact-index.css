@@ -1,0 +1,185 @@
+/* A passage and its note are different destinations. Keep both visible
+   without relying on a long press or a tap on an unlabelled excerpt. */
+:root[data-system='android'] .nt-origin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 18px;
+  margin: -10px 0 3px 32px;
+}
+:root[data-system='android'] .nt-origin-actions .nt-source {
+  margin: 0;
+  min-height: 44px;
+  max-width: 100%;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+:root[data-system='android'] .nt-origin-actions .nt-return {
+  color: var(--action);
+}
+:root[data-system='android'] .nt-origin-actions svg {
+  flex: none;
+}
+/* A long translation must not reduce the notebook picker to a few pixels. */
+:root[data-system='android'] .app .mk-list[data-journal='true'] .mk-organisation .nt-commands {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+:root[data-system='android'] .app .mk-list[data-journal='true'] .nt-commands .nt-folders {
+  min-width: min(100%, 5.6em);
+}
+:root[data-system='android'][data-locale]:not([data-locale^='zh'])
+  .app
+  .mk-list[data-journal='true']
+  .nt-commands {
+  justify-content: flex-start;
+  column-gap: 8px;
+}
+:root[data-system='android'][data-locale]:not([data-locale^='zh'])
+  .app
+  .mk-list[data-journal='true']
+  .nt-commands
+  .nt-folders {
+  flex: 0 0 auto;
+  margin-inline: 0;
+}
+
+/* Keep the translated action names next to their icons. Equal-width cells
+   overlap in German and Russian, especially with the selection count. */
+@media (max-width: 520px), (orientation: landscape) and (max-height: 490px) {
+  :root[data-system='android'][data-locale]:not([data-locale^='zh'])
+    .app
+    .mk-list[data-journal='true']
+    .mk-organisation
+    .nt-select {
+    display: flex;
+    justify-content: space-between;
+  }
+  :root[data-system='android'][data-locale]:not([data-locale^='zh'])
+    .app
+    .mk-list[data-journal='true']
+    .nt-select
+    strong {
+    order: -1;
+    flex: 0 0 100%;
+    padding-top: 6px;
+    text-align: center;
+  }
+  :root[data-system='android'][data-locale]:not([data-locale^='zh']) .mk-list[data-journal='true'] .nb-batch {
+    flex-wrap: wrap;
+  }
+  :root[data-system='android'][data-locale]:not([data-locale^='zh'])
+    .mk-list[data-journal='true']
+    .nb-batch
+    button {
+    flex: 1 0 max-content;
+    min-width: max-content;
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 380px), (orientation: landscape) and (max-height: 490px) and (max-width: 700px) {
+  :root[data-system='android']:is([data-locale='fr'], [data-locale='ru'], [data-locale='de'])
+    .mk-list[data-journal='true']
+    .nb-batch
+    button {
+    flex-basis: 27%;
+  }
+}
+
+/* Use a shorter header on small screens. Keep the same controls and tap
+   areas across languages, including when the journal has no entries. */
+@media (max-height: 650px) {
+  :root[data-system='android'] .app .mk-list[data-journal='true'] .nb-batch {
+    position: static;
+  }
+  :root[data-system='android'] .app[data-library-view='3'][data-searching='false'] .library-bar {
+    height: calc(56px + var(--safe-top, 0px));
+    min-height: 56px;
+    padding-block: calc(6px + var(--safe-top, 0px)) 6px;
+    margin-block: 0 4px;
+  }
+  :root[data-system='android'] .app[data-library-view='3'] .library-bar h1 {
+    font-size: 24px;
+    line-height: 1.25;
+  }
+  :root[data-system='android'] .app[data-library-view='3'] .top-search {
+    padding-block: 0;
+    margin-block: 0 4px;
+  }
+  :root[data-system='android'] .app .mk-list[data-journal='true'] .mk-organisation {
+    gap: 0;
+    padding-block: 0;
+  }
+  :root[data-system='android']
+    .app
+    .mk-list[data-journal='true']
+    :is(.mk-tags, .nt-commands, .nt-jot, .mk-bar) {
+    padding-block: 0;
+    margin-block: 0;
+  }
+  :root[data-system='android'] .app .mk-list[data-journal='true'] .mk-section-head {
+    margin-block: 0;
+    padding-block: 6px;
+    min-height: 38px;
+  }
+}
+
+/* On a sideways phone the filters belong beside the entries. Stacking
+   search, filters and tags vertically can hide every note below the fold. */
+@media (orientation: landscape) and (max-height: 490px) and (min-width: 560px) {
+  :root[data-system='android'] .app[data-library-view='3'][data-searching='false'] .library-bar .page-title {
+    max-width: 24%;
+  }
+  :root[data-system='android'] .app[data-library-view='3'] .library-bar + .top-search {
+    position: sticky;
+    top: calc(7px + var(--safe-top, 0px));
+    margin: -53px auto 11px;
+    width: 44%;
+    z-index: 9;
+  }
+  :root[data-system='android'] .app .mk-list[data-journal='true'] .mk-layout {
+    display: grid;
+    grid-template-columns: clamp(192px, 35%, 310px) minmax(0, 1fr);
+    align-items: start;
+    gap: 18px;
+  }
+  :root[data-system='android'] .app .mk-list[data-journal='true'] .mk-organisation {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  :root[data-system='android']
+    .app
+    .mk-list[data-journal='true']
+    .mk-organisation
+    :is(.mk-filters, .nt-commands) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0 6px;
+    overflow: visible;
+    min-width: 0;
+  }
+  :root[data-system='android'] .app .mk-list[data-journal='true'] .mk-filters button {
+    flex: 1 0 auto;
+    max-width: 100%;
+    min-width: 40px;
+    padding-inline: 3px;
+  }
+  /* Keep the four longer labels in pairs instead of leaving one orphan. */
+  :root[data-system='android'][data-locale]:not([data-locale^='zh'])
+    .app
+    .mk-list[data-journal='true']
+    .mk-filters
+    button {
+    flex-basis: 36%;
+    min-width: max-content;
+  }
+  :root[data-system='android'] .app .mk-list[data-journal='true'] .nt-commands button {
+    margin-inline: 0;
+    min-height: 40px;
+    min-width: 40px;
+    max-width: 100%;
+  }
+}

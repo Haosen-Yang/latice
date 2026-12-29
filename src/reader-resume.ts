@@ -30,6 +30,18 @@ function characterRect(flow: HTMLElement, offset: number) {
   }
 }
 
+export function columnForOffset(flow: HTMLElement, offset: number, pitch: number) {
+  const rect = characterRect(flow, offset)
+  if (!rect || !pitch) return
+  if (flow.dataset.vertical) {
+    const start = flow.firstElementChild!.getBoundingClientRect().top
+    return Math.floor((rect.top - start + 1) / pitch)
+  }
+  const box = flow.getBoundingClientRect()
+  const dx = flow.dataset.reverse === 'true' ? box.right - rect.right : rect.left - box.left
+  return Math.floor((dx + Math.abs(flow.scrollLeft) + 1) / pitch)
+}
+
 // Keep the saved character fixed across multiple reflows (fonts, images,
 // rotation, resize and font-size steppers). Only a new user move replaces it.
 export function reflowRatio(
@@ -39,21 +51,15 @@ export function reflowRatio(
   columns?: { pitch: number; last: number },
 ) {
   if (position.textOffset === undefined) return position.ratio
-  const rect = characterRect(flow, position.textOffset)
-  if (!rect) return position.ratio
   if (columns) {
     const { pitch, last } = columns
     if (!last || !pitch) return position.ratio
-    if (flow.dataset.vertical) {
-      const start = flow.firstElementChild!.getBoundingClientRect().top
-      const page = Math.floor((rect.top - start + 1) / pitch)
-      return Math.max(0, Math.min(page, last)) / last
-    }
-    const box = flow.getBoundingClientRect()
-    const dx = flow.dataset.reverse === 'true' ? box.right - rect.right : rect.left - box.left
-    const page = Math.floor((dx + Math.abs(flow.scrollLeft) + 1) / pitch)
+    const page = columnForOffset(flow, position.textOffset, pitch)
+    if (page === undefined) return position.ratio
     return Math.max(0, Math.min(page, last)) / last
   }
+  const rect = characterRect(flow, position.textOffset)
+  if (!rect) return position.ratio
   const extent = view.scrollHeight - view.clientHeight
   if (extent < 1) return position.ratio
   const top = rect.top - view.getBoundingClientRect().top + view.scrollTop

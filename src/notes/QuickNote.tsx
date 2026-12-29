@@ -749,7 +749,7 @@ export function QuickNote({
       }
     } catch (e) {
       report(
-        ((await persisted) ? '保存失败，草稿已保留。' : '草稿和笔记都未写入，请勿退出，检查存储空间。') +
+        uiText((await persisted) ? '保存失败，草稿已保留。' : '草稿和笔记都未写入，请勿退出，检查存储空间。') +
           errorMessage(e),
       )
     } finally {
@@ -783,7 +783,7 @@ export function QuickNote({
       <Drawer
         title={anchor.quote ? uiText('原文笔记') : uiText('本页笔记')}
         kind="page-note"
-        heading={busy ? uiText('正在保存…') : status || undefined}
+        heading={busy ? uiText('正在保存…') : status ? uiText(status) : undefined}
         short
         close={leave}
         back={leave}
@@ -929,8 +929,7 @@ export function QuickNote({
               ? uiText('正在保存…')
               : loading
                 ? uiText('正在处理图片…')
-                : feedback ||
-                  status ||
+                : uiText(feedback || status) ||
                   (android && !ink.length
                     ? draft.folder || (existing ? uiText('本机已保存') : seed ? uiText('来自 AI 回答') : uiText('返回即保存'))
                     : '')}

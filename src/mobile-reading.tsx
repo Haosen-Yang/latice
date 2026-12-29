@@ -1,4 +1,5 @@
 import { uiText } from './i18n'
+import { readingNumber } from './reading-labels'
 import { useRef, useState, useLayoutEffect, type ReactNode } from 'react'
 import './reading-bars.css'
 import { Cover } from './BookCover'
@@ -266,7 +267,6 @@ export function ReadingMenu({
           : { dayTheme: p.theme, theme: 4 },
     )
   const level = p.brightness < 0 ? 50 : p.brightness
-  const unit = uiText(paged ? '页' : '章')
   const tools: [string, typeof List, ReaderAction][] = [
     ['目录', List, '目录'],
     ['笔记', NotebookPen, 'note'],
@@ -274,9 +274,8 @@ export function ReadingMenu({
     imageBook ? ['原图', ZoomIn, 'photo'] : ['朗读', Headphones, 'voice'],
     ['AI 助手', MessageCircle, 'ai'],
   ]
-  const detail = pageLabel
-    ? (total > 1 ? uiText('本章 ') : '') + pageLabel + uiText(' 页')
-    : chapter + 1 + ' / ' + total + ' ' + unit
+  const counter = pageLabel || chapter + 1 + ' / ' + total
+  const detail = readingNumber(counter, paged || !!pageLabel)
   return (
     <div
       className="reading-bars"
@@ -289,10 +288,10 @@ export function ReadingMenu({
           <ChevronLeft size={27} />
         </button>
         <button className="rbar-title" aria-label={uiText('查看目录')} onClick={() => action('目录')}>
-          <strong className="cut">{uiText(name)}</strong>
+          <strong className="cut">{name}</strong>
           <span className="rbar-sub">
             <span className="cut">{title}</span>
-            <span>{detail}</span>
+            <span title={detail}>{title ? counter : detail}</span>
           </span>
         </button>
         <button aria-label={uiText('搜索')} onClick={() => action('搜索')}>
@@ -391,7 +390,7 @@ export function ReadingMenu({
         ) : listening ? listening : p.showBar ? (
           <div className="rbar-progress">
             {total > 1 && (
-              <button aria-label={uiText('上一') + unit} disabled={!chapter} onClick={() => move(-1)}>
+              <button aria-label={uiText(paged ? '上一页' : '上一章')} disabled={!chapter} onClick={() => move(-1)}>
                 <ChevronLeft />
               </button>
             )}
@@ -405,7 +404,7 @@ export function ReadingMenu({
               {Math.floor(position * 100)}%
             </button>
             {total > 1 && (
-              <button aria-label={uiText('下一') + unit} disabled={chapter >= total - 1} onClick={() => move(1)}>
+              <button aria-label={uiText(paged ? '下一页' : '下一章')} disabled={chapter >= total - 1} onClick={() => move(1)}>
                 <ChevronRight />
               </button>
             )}

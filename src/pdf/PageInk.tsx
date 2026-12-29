@@ -18,7 +18,7 @@ import { errorMessage, saveBook, type Book } from '../library'
 import { Drawer } from '../Panels'
 import { harmony } from '../harmony/platform'
 import { paint, touches, width, height, type Stroke, type Point } from '../notes/ink'
-import { eraserButton, readerPenSettings } from '../notes/ink-dynamics'
+import { eraserButton, onInkSurface, readerPenSettings } from '../notes/ink-dynamics'
 import type { PdfBook } from './index'
 import { projected, paintPage, pageInk, withPageInk } from './ink'
 import { exportDocument, exportImage } from './export'
@@ -212,6 +212,10 @@ function PageLayer({
     // narrow screen, at fit-to-width and after zooming in.
     const radius = ((event.pointerType === 'touch' ? 12 : 8) * width) / rect.width
     for (const sample of samples?.length ? samples : [event.nativeEvent]) {
+      if (draft.erase && !onInkSurface(sample, rect)) {
+        draft.last = undefined
+        continue
+      }
       const x =
         Math.round(Math.max(0, Math.min(1, (sample.clientX - rect.left) / rect.width)) * width * 10) / 10
       const y =
@@ -240,8 +244,9 @@ function PageLayer({
   }
   function start(e: Pointer<HTMLCanvasElement>) {
     e.stopPropagation()
+    if (!drawing || current.current) return
     const hardwareErase = eraserButton(e, penSettings.buttonErase)
-    if (!drawing || current.current || (e.button !== 0 && !hardwareErase)) return
+    if (e.button !== 0 && !hardwareErase) return
     if (e.pointerType === 'pen') scroll.current = undefined
     if (e.pointerType === 'touch' && (!e.isPrimary || e.timeStamp - palm.current < 400)) return
     e.preventDefault()

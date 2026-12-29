@@ -307,17 +307,6 @@ dialog.launch::backdrop {
     transform: none;
   }
 }
-[data-system='android'] .busy[data-opening='true'] {
-  animation: phone-busy 110ms 340ms both;
-}
-@keyframes phone-busy {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
 .launch-setting {
   margin: 20px 0 8px;
   display: flex;

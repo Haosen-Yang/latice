@@ -485,17 +485,6 @@
 .app .book .read-progress i {
   background: var(--action);
 }
-.busy {
-  animation: delay-busy 0.32s steps(1, end);
-}
-@keyframes delay-busy {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
 @media (hover: hover) {
   .book-feature:hover .feature-stage > .cover {
     transform: translateY(-3px) scale(1.035);
@@ -745,6 +734,9 @@
   text-shadow: 0 1px 10px #0004;
   letter-spacing: -0.018em;
   pointer-events: none;
+}
+:root[data-system='android'][data-prepared-books][data-ui-font='system'] .title-excerpt {
+  font-family: 'Latice Shelf', var(--display-face);
 }
 .book-feature[data-paper-card='true'] {
   color: var(--fg);

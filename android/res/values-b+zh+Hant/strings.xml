@@ -13,4 +13,6 @@
     <string name="listen_resume">繼續</string>
     <string name="listen_next">下一段</string>
     <string name="listen_stop">結束朗讀</string>
+    <string name="opening_book">正在開啟…</string>
+    <string name="cancel_opening">取消</string>
 </resources>

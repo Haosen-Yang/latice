@@ -60,6 +60,7 @@ import { BoardPaper, PhotoHandle, photoStyle } from './BoardPaper'
 import {
   stylusForce,
   eraserButton,
+  onInkSurface,
   inkSample,
   isPalm,
   handNearNib,
@@ -130,6 +131,7 @@ type Event = PenEvent<HTMLElement>
 type Drawing = {
   rect: DOMRect
   erase?: EraserPass
+  offPaper?: boolean
   radius: number
   guide?: Guide
   snap?: ReturnType<typeof heldShape>
@@ -255,7 +257,10 @@ export function MobileInk({
       paper: config.paper,
       tint: config.tint,
       guide: config.guide,
-      portrait: true,
+      // Only choose the first blank page's orientation. Rotating a device
+      // must not resize saved paper or move ink already on the page.
+      portrait: !(expand && !ink.length && !saved?.length &&
+        matchMedia('(orientation: landscape) and (max-height: 490px)').matches),
     }),
   )
   const count = sheets.length
@@ -888,6 +893,10 @@ export function MobileInk({
     const from = d.stroke.points.length
     const spacing = Math.max(0.06, (0.18 * windowBox.w) / rect.width)
     for (const sample of coalesced?.length ? coalesced : [e.nativeEvent]) {
+      if (d.erase && !onInkSurface(sample, rect)) {
+        d.offPaper = true
+        continue
+      }
       const point = drawingPoint(
         sample,
         rect,
@@ -899,8 +908,10 @@ export function MobileInk({
         config.calibration,
       )
       const b = d.guide ? alongGuide(point, d.guide, height, free) : point
-      if (d.kind === 'erase' || d.kind === 'partial') d.erase!.move(d.last, b, d.radius)
-      else if (d.kind === 'move') {
+      if (d.kind === 'erase' || d.kind === 'partial') {
+        d.erase!.move(d.offPaper ? b : d.last, b, d.radius)
+        d.offPaper = false
+      } else if (d.kind === 'move') {
         // Translate a cached outline while moving. Rewrite coordinates once on pen-up.
       } else if (d.kind === 'pen' || d.kind === 'marker' || d.kind === 'lasso') {
         const prev = d.stroke.points.at(-1)
@@ -974,7 +985,8 @@ export function MobileInk({
       ctx.restore()
     } else if (d.kind === 'erase' || d.kind === 'partial') {
       flushEraser(d, canvas)
-      pointerAt(d.last, d.radius * 2, true)
+      if (d.offPaper) cursor.current!.hidden = true
+      else pointerAt(d.last, d.radius * 2, true)
     } else paint(preview(), d.stroke)
   }
   function finish(e: Event) {

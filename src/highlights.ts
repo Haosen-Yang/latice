@@ -70,16 +70,24 @@ export function useHighlights(
     let bindings: Binding[] = []
     const overlay = view.parentElement!.querySelector<HTMLElement>('.page-marks')
     let frame = 0
+    let waiting = false
     const refresh = () => {
-      if (!frame && android) frame = requestAnimationFrame(measure)
+      if (!frame && !waiting && android) frame = requestAnimationFrame(measure)
     }
+    // An animated column can move entirely on the compositor. Don't wake
+    // React for every frame just to find out the page is still in flight.
+    const unsubscribe = motion.onRest(() => {
+      if (!waiting) return
+      waiting = false
+      refresh()
+    })
     function measure() {
       frame = 0
       if (motion.moving) {
         // The native highlight travels with the text. Do not read the layout
         // or update every margin button for every animation frame.
+        waiting = true
         setPins((old) => (old.length ? [] : old))
-        refresh()
         return
       }
       const position = current.current
@@ -202,6 +210,7 @@ export function useHighlights(
       document.fonts.addEventListener('loadingdone', refresh)
     }
     return () => {
+      unsubscribe()
       cancelAnimationFrame(frame)
       size.disconnect()
       view.removeEventListener('scroll', refresh, true)

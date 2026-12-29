@@ -54,7 +54,6 @@ import {
   Smartphone,
   Folder,
   Heart,
-  LoaderCircle,
   Moon,
   Search,
   Settings2,
@@ -128,6 +127,10 @@ import './phone-navigation.css'
 import './phone-detail.css'
 import './ai/reading-companion.css'
 import './phone-finishing.css'
+import { LibraryProgress, ImportResults, type LibraryTask, type ImportReport } from './ImportProgress'
+import { IncomingBooks } from './IncomingBooks'
+import bundledExcerpts from './shelf-excerpts.json'
+import { sectionLabel } from './reading-labels'
 const Personal = lazy(() => import('./Personal'))
 
 const navigation = [
@@ -170,12 +173,10 @@ function ResumeBook({
   open: (node: HTMLElement) => void
   manage: () => void
 }) {
-  const spot = readJson<{ id: string; chapter: number; title: string } | null>('moyu-last-section', null)
+  const spot = readJson<{ id: string; chapter: number; title: string; automatic?: boolean } | null>('moyu-last-section', null)
   const at = position?.chapter ?? 0
-  const chapter =
-    spot?.id === book.id && spot.chapter === at
-      ? spot.title
-      : '第 ' + (at + 1) + (['PDF', 'PPT', 'PPTX', 'ODP', 'CBZ', 'ZIP'].includes(book.format) ? ' 页' : ' 章')
+  const saved = spot?.id === book.id && spot.chapter === at ? spot : undefined
+  const chapter = sectionLabel(saved?.title, saved?.automatic, at, ['PDF', 'PPT', 'PPTX', 'ODP', 'CBZ', 'ZIP'].includes(book.format))
   return (
     <div className="current-volume" style={binding(book)}>
       <button
@@ -207,10 +208,7 @@ function ResumeBook({
 }
 
 // Short excerpts from the bundled public-domain editions.
-const excerpts: Record<number, [string, string]> = {
-  0: ['见藐小微物，', '必细察其纹理。'],
-  3: ['海上生明月，', '天涯共此时。'],
-}
+const excerpts: Record<number, string[]> = bundledExcerpts
 function Showcase({
   items,
   manage,
@@ -340,25 +338,6 @@ function App() {
     })
     return () => cancelAnimationFrame(frame)
   }, [loaded])
-  // Reader and editor code must not hold up the first visible shelf.
-  // When users beat the idle task, open() starts both reads in parallel.
-  useEffect(() => {
-    if (!android || !loaded || !window.requestIdleCallback) return
-    let next = 0
-    const cancel = afterIntroIdle(() => {
-      if (document.hidden) return
-      void loadReader().then(() => {
-        if (document.documentElement.dataset.limited || document.hidden || loadingBook.current) return
-        next = requestIdleCallback(() => {
-          if (!document.hidden && !loadingBook.current) void loadQuickNote().catch(() => {})
-        })
-      }).catch(() => {})
-    })
-    return () => {
-      cancel()
-      if (next) cancelIdleCallback(next)
-    }
-  }, [loaded])
   const [session, read] = useState<{
     ReaderView: typeof import('./Reader').Reader
     id: string
@@ -370,6 +349,46 @@ function App() {
   }>()
   const arriving = useRef<BookArrival | undefined>(undefined)
   const loadingBook = useRef<AbortController | undefined>(undefined)
+  const importing = useRef<AbortController | undefined>(undefined)
+  const [busy, wait] = useState<LibraryTask>()
+  const [report, showReport] = useState<ImportReport>()
+  // Only warm the editor on an idle shelf. A tap can beat the import of
+  // Reader, so also cancel the continuation before the book is mounted.
+  const idleShelf = android && loaded && !session && !busy && !report
+  useEffect(() => {
+    if (!idleShelf || !window.requestIdleCallback) return
+    let disposed = false
+    let next = 0
+    const available = () => !disposed && !document.hidden && !loadingBook.current && !importing.current
+    const cancel = afterIntroIdle(() => {
+      if (!available()) return
+      void loadReader().then(() => {
+        if (document.documentElement.dataset.limited || !available()) return
+        next = requestIdleCallback(() => {
+          if (available()) void loadQuickNote().catch(() => {})
+        })
+      }).catch(() => {})
+    })
+    return () => {
+      disposed = true
+      cancel()
+      if (next) cancelIdleCallback(next)
+    }
+  }, [idleShelf])
+  function cancelTask() {
+    const batch = importing.current
+    if (batch) {
+      if (!batch.signal.aborted) {
+        batch.abort()
+        wait((task) => task?.kind === 'import' ? { ...task, stopping: true } : task)
+      }
+    } else if (loadingBook.current) {
+      loadingBook.current.abort()
+      loadingBook.current = undefined
+      endBookMotion()
+      wait(undefined)
+    }
+  }
   useLayoutEffect(() => {
     if (session && android) arriving.current?.mounted(!!session.content.pdf)
     arriving.current = undefined
@@ -377,12 +396,9 @@ function App() {
   useEffect(() => {
     if (!android) return
     const cancel = (e: Event) => {
-      if (!loadingBook.current) return
+      if (!loadingBook.current && !importing.current) return
       e.preventDefault()
-      loadingBook.current.abort()
-      loadingBook.current = undefined
-      endBookMotion()
-      wait('')
+      cancelTask()
     }
     document.addEventListener('latice-cancel-open', cancel)
     return () => document.removeEventListener('latice-cancel-open', cancel)
@@ -477,7 +493,6 @@ function App() {
   const [settingsTab, setSettingsTab] = useState<string>()
   const [inkFirst, writeWithPen] = useState(quick === 'ink')
   const [drag, drop] = useState(false)
-  const [busy, wait] = useState('')
   const [notice, toast] = useState(joined ? '已接入同步空间，打开相同文件即可续读。' : '')
   const [interrupted, clearInterrupted] = useState<string>()
   useEffect(() => {
@@ -582,7 +597,8 @@ function App() {
   }, [notice])
   useLayoutEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (composing(e) || e.defaultPrevented || editingNote) return
+      if (composing(e) || e.defaultPrevented || editingNote || busy || report) return
+      if (document.querySelector('dialog[data-kind="open-incoming"][open]')) return
       if (android && !panel && !session && !editing(e.target)) {
         if (['1', '2', '3', '4'].some((n) => command(e, n))) {
           e.preventDefault()
@@ -627,7 +643,7 @@ function App() {
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [session, panel, editingNote, tab, group, searching])
+  }, [session, panel, editingNote, tab, group, searching, busy, report])
   useEffect(() => {
     document.title = current ? current.title + ' · latice' : 'latice'
     return () => session?.content.pdf?.destroy()
@@ -696,25 +712,29 @@ function App() {
     cover?: HTMLElement | null,
     parsed?: Content,
   ) {
-    if (busy || loadingBook.current) return
+    if (busy || loadingBook.current || importing.current) return
     const operation = new AbortController()
     loadingBook.current = operation
     const appearance = bookPrefs[b.id] ?? prefs
     const arrival = android ? beginBook(cover, readColors(appearance)[1], appearance.turnSpeed) : undefined
-    wait('正在打开《' + b.title + '》')
+    wait({ kind: 'open', name: b.title })
     close()
     try {
-      const at = initial?.chapter ?? entries[b.id]?.progress.chapter ?? 0
+      const position = initial ?? entries[b.id]?.progress
+      const at = position?.chapter ?? 0
       const [{ Reader: ReaderView }, content] = await Promise.all([
         loadReader(),
         parsed ?? loadContent(b, at),
         prepareReadingFonts(appearance, b.format),
       ])
       if (arrival && !operation.signal.aborted) {
-        const first = content.doc?.chapters[at]?.html
+        const first = content.doc?.chapters[at]
         // Yield to the cover between batches. Mounting the article halfway
         // through the first batch forces all remaining glyphs into one layout.
-        if (first && content.doc?.layout === 'flow') await prepareChapter(first, appearance, operation.signal)
+        if (first?.html && content.doc?.layout === 'flow') {
+          const startAtTop = !mark && !position?.ratio && !position?.textOffset && !first.writing
+          await prepareChapter(first.html, appearance, operation.signal, { startAtTop })
+        }
         await arrival.covered
       }
       if (operation.signal.aborted) {
@@ -745,40 +765,65 @@ function App() {
     } finally {
       if (loadingBook.current === operation) {
         loadingBook.current = undefined
-        wait('')
+        wait(undefined)
       }
     }
   }
   async function upload(input: FileList | File[] | null) {
-    if (!input?.length || busy) return
+    if (!input?.length || busy || importing.current || loadingBook.current) return
+    const batch = new AbortController()
+    importing.current = batch
+    showReport(undefined)
     const added: Book[] = []
-    const errors: string[] = []
+    const failed: ImportReport['failed'] = []
     const items = Array.from(input)
+    let existing = 0
+    let completed = 0
     close()
     for (const [i, file] of items.entries()) {
-      wait(uiText('正在导入 ') + (i + 1) + ' / ' + items.length + ' · ' + file.name)
+      if (batch.signal.aborted) break
+      wait({ kind: 'import', name: file.name, index: i + 1, total: items.length })
       try {
-        const { book, duplicate, parsed } = await importBook(file, items.length === 1)
-        if (!duplicate) added.push(book)
-        if (items.length === 1) {
+        const { book, duplicate, parsed } = await importBook(file, items.length === 1, batch.signal)
+        if (duplicate) existing++
+        else added.push(book)
+        if (batch.signal.aborted) parsed?.pdf?.destroy()
+        else if (items.length === 1) {
           if (!duplicate) setBooks((old) => [book, ...old])
           navigate(0)
-          wait('')
+          importing.current = undefined
+          wait(undefined)
           await open(book, undefined, undefined, undefined, parsed)
           return
         }
       } catch (error) {
-        errors.push(file.name + ' · ' + errorMessage(error))
+        if (batch.signal.aborted) break
+        const extension = file.name.split('.').at(-1)!.toLowerCase()
+        const unavailable = error instanceof DOMException && ['NotReadableError', 'NotFoundError', 'SecurityError'].includes(error.name)
+        const reason = error instanceof DOMException && error.name === 'QuotaExceededError'
+          ? '存储空间不足，请清理空间后重试。'
+          : unavailable
+            ? '无法读取文件，请重新选择。'
+            : errorMessage(error)
+        const retryable = extensions.includes(extension) && !unavailable
+        failed.push({ file, reason, retryable })
       }
+      completed++
     }
-    setBooks((old) => [...added, ...old])
-    navigate(0)
-    wait('')
-    toast(
-      errors.length
-        ? errors.join('；')
-        : uiText('已导入 ') + added.length + uiText(' 本') + (added.length < items.length ? uiText('，其余文件已在书架') : ''),
-    )
+    importing.current = undefined
+    wait(undefined)
+    if (added.length) {
+      const ids = new Set(added.map((b) => b.id))
+      setBooks((old) => [...added, ...old.filter((b) => !ids.has(b.id))])
+    }
+    if (!batch.signal.aborted && added.length) navigate(0)
+    if (failed.length || (completed < items.length && items.length > 1)) {
+      showReport({ added: added.length, existing, failed, pending: items.slice(completed) })
+    } else if (completed > 0) {
+      toast(added.length
+        ? uiText('已导入 {n} 本').replace('{n}', String(added.length)) + (existing ? ' · ' + uiText('书库已有') + ' ' + existing : '')
+        : uiText('这些文件已在书库，无需重复导入。'))
+    }
   }
   async function erase(book: Book) {
     try {
@@ -1011,7 +1056,7 @@ function App() {
       }
       if (signal.aborted || document.hidden || loadingBook.current || doc?.layout !== 'flow') return
       const first = doc.chapters[atChapter]
-      if (first) await prepareChapter(first.html, candidatePrefs, signal, true)
+      if (first) await prepareChapter(first.html, candidatePrefs, signal, { idle: true })
     }
     const cancel = afterIntroIdle(() => {
       // A failed preview must not prevent opening the book with normal error reporting.
@@ -1405,7 +1450,7 @@ function App() {
                         window.scrollTo(0, 0)
                       }}
                     >
-                      {item}
+                      {uiText(item)}
                     </button>
                   ))}
                   <button onClick={() => pop('allText')}>{uiText('搜正文')}</button>
@@ -2279,13 +2324,14 @@ function App() {
           }}
         />
       )}
-      {busy && (
-        <div className="busy" data-opening={android && busy.startsWith('正在打开')}>
-          <div>
-            <LoaderCircle className="spin" />
-            {busy.startsWith('正在打开《') ? uiText('正在打开') + ' ' + busy.slice(4) : uiText(busy)}
-          </div>
-        </div>
+      {busy && <LibraryProgress task={busy} cancel={cancelTask} />}
+      {report && <ImportResults result={report} close={() => showReport(undefined)} retry={upload} />}
+      {android && loaded && (
+        <IncomingBooks
+          blocked={!!(session || panel || editingNote || invitation || busy || report)}
+          upload={upload}
+          notify={toast}
+        />
       )}
       {!busy && !notice && resumeBook && !session && !panel && (
         <div className="toast restore-reading" role="status">

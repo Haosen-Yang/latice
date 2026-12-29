@@ -10,10 +10,14 @@ export async function primeGlyphs(
   font: string,
   spacing: number,
   signal: AbortSignal,
-  idle = false,
+  mode: "idle" | "preview" | "full" = "full",
 ) {
   if (signal.aborted || document.hidden || html.length < 500) return;
-  const text = html.slice(0, idle ? 32000 : 15000).replace(/<[^>]*>/g, "");
+  const idle = mode === "idle";
+  const preview = mode === "preview";
+  const text = html
+    .slice(0, preview ? 1800 : idle ? 32000 : 15000)
+    .replace(/<[^>]*>/g, "");
   const chars = [
     ...new Set(text.match(/[\u3000-\u9fff\uf900-\ufaff\u{20000}-\u{323af}]/gu)),
   ];
@@ -39,7 +43,9 @@ export async function primeGlyphs(
   // starts the cover in parallel and can cancel at any point.
   // Do not spend more time pre-shaping glyphs than the cover takes to lift.
   // On a slow device, prioritise the first viewport over the end of the chapter.
-  const cutoff = idle ? Infinity : performance.now() + (limited ? 158 : 196);
+  const cutoff = idle
+    ? Infinity
+    : performance.now() + (preview ? 74 : limited ? 158 : 196);
   const channel = new MessageChannel();
   await new Promise<void>((done) => {
     let frame = 0;

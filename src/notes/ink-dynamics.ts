@@ -1,11 +1,28 @@
 import type { Point } from './ink'
 
-// WebViews differ in whether they report the changed button or just its mask.
-export function eraserButton(e: Pick<PointerEvent, 'pointerType' | 'button' | 'buttons'>, barrel: boolean) {
-  return (
-    e.pointerType === 'pen' &&
-    (e.button === 5 || !!(e.buttons & 32) || (barrel && (e.button === 2 || !!(e.buttons & 2))))
+type PenButtons = Pick<PointerEvent, 'pointerType' | 'button' | 'buttons'>
+type PenDown = PenButtons & Pick<PointerEvent, 'type' | 'clientX' | 'clientY' | 'timeStamp'>
+
+// Pointer capture continues outside a canvas. Never project an eraser sample
+// back to the edge or connect two unrelated positions across that gap.
+export function onInkSurface(point: Pick<PointerEvent, 'clientX' | 'clientY'>, rect: DOMRect) {
+  return point.clientX >= rect.left && point.clientX <= rect.right &&
+    point.clientY >= rect.top && point.clientY <= rect.bottom
+}
+
+// WebViews differ in whether they report the changed button, its mask, or
+// neither. Only a pen down on an active canvas can ask for missing metadata.
+export function eraserButton(e: PenButtons | PenDown, barrel: boolean) {
+  if (e.pointerType !== 'pen') return false
+  if (e.button === 5 || (e.buttons & 32)) return true
+  if (e.button === 2 || (e.buttons & 2)) return barrel
+  if (!('type' in e) || e.type !== 'pointerdown' || !window.LaticeReading?.stylusButton) return false
+  const button = window.LaticeReading.stylusButton(
+    e.clientX / innerWidth,
+    e.clientY / innerHeight,
+    performance.timeOrigin + e.timeStamp,
   )
+  return button === 2 || (button === 1 && barrel)
 }
 
 export function readerPenSettings() {

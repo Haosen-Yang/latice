@@ -340,3 +340,45 @@
     0 -9px 0 9px var(--phone-paper),
     0 0 0 6px var(--phone-paper);
 }
+
+/* Reserve room for results when the keyboard leaves a short viewport. */
+@media (max-height: 455px) {
+  :root[data-system='android'] .app[data-searching='true'] .library-bar {
+    display: none;
+  }
+  :root[data-system='android'] .app[data-searching='true'] .shelf-search {
+    margin: calc(4px + var(--safe-top, 0px)) 0 0;
+  }
+  :root[data-system='android'] .app[data-searching='true'] .find-scope {
+    margin: 0 0 4px;
+  }
+  :root[data-system='android'] .app[data-searching='true'] :is(.find-caption, .find-empty h2) {
+    font-size: 18px;
+    margin: 6px 0 8px;
+  }
+}
+/* Keep translated scope names legible without reducing the touch targets. */
+:root[data-system='android'] .app[data-searching='true'] .shelf-search button.text-btn {
+  min-width: 44px;
+}
+:root[data-system='android'] .app[data-searching='true'] :is(.find-scope, .find-topics > nav) {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+:root[data-system='android'] .app[data-searching='true'] :is(.find-scope, .find-topics > nav) > button {
+  min-width: max-content;
+  padding-inline: 7px;
+}
+@media (max-width: 480px) {
+  :root[data-system='android']:not([data-locale^='zh']) .app[data-searching='true'] nav.find-scope > button {
+    min-width: min-content;
+    white-space: normal;
+    text-align: center;
+    font-size: clamp(13px, 4vw, 15px);
+    line-height: 1.2;
+    padding-inline: 4px;
+  }
+  :root[data-system='android']:not([data-locale^='zh']) .app[data-searching='true'] nav.find-scope > button:last-child {
+    flex-grow: 1.55;
+  }
+}

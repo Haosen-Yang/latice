@@ -321,6 +321,16 @@ export function pdfCorrections(marks?: Mark[]) {
   }
   return pages
 }
+// A tap can land while the shelf is preparing the same built-in book.
+// Share just this read, leaving eviction to the bounded document cache.
+const pendingSamples = new Map<string, Promise<ParsedDocument | undefined>>()
+async function readSample(id: string, example: number) {
+  const prepared = await fetch('/books/' + samples[example][0] + '.json')
+  if (!prepared.ok) return
+  const doc: ParsedDocument = await prepared.json()
+  rememberDocument(id, doc)
+  return doc
+}
 export async function loadContent(book: Book, start = 0) {
   const cached = recentDocument(book.id)
   if (cached) return { doc: cached }
@@ -331,12 +341,13 @@ export async function loadContent(book: Book, start = 0) {
     document.documentElement.hasAttribute('data-prepared-books')
   ) {
     // The six built-in books were already sanitised by our EPUB parser at build time.
-    const prepared = await fetch('/books/' + samples[book.example][0] + '.json')
-    if (prepared.ok) {
-      const content = { doc: (await prepared.json()) as ParsedDocument }
-      rememberDocument(book.id, content.doc)
-      return content
+    let reading = pendingSamples.get(book.id)
+    if (!reading) {
+      reading = readSample(book.id, book.example).finally(() => pendingSamples.delete(book.id))
+      pendingSamples.set(book.id, reading)
     }
+    const doc = await reading
+    if (doc) return { doc }
   }
   const content = await parse(await originalFile(book), undefined, start, mobile, book.id)
   if (content.pdf) content.pdf.corrections = pdfCorrections(book.marks)
@@ -344,26 +355,56 @@ export async function loadContent(book: Book, start = 0) {
   return content
 }
 export const fileId = (bytes: ArrayBuffer) => bytesToHex(sha256(new Uint8Array(bytes)))
+
+function checkImport(signal?: AbortSignal) {
+  if (signal?.aborted) throw new DOMException('Import cancelled', 'AbortError')
+}
+
+function readImport(file: File, signal?: AbortSignal) {
+  checkImport(signal)
+  if (!signal) return file.arrayBuffer()
+  // Picking a cloud-backed file can leave a single read pending for a long
+  // time. FileReader can release that read on Back, unlike Blob.arrayBuffer.
+  return new Promise<ArrayBuffer>((resolve, reject) => {
+    const reader = new FileReader()
+    const stop = () => reader.abort()
+    reader.onload = () => resolve(reader.result as ArrayBuffer)
+    reader.onerror = () => reject(reader.error)
+    reader.onabort = () => reject(new DOMException('Import cancelled', 'AbortError'))
+    reader.onloadend = () => signal.removeEventListener('abort', stop)
+    signal.addEventListener('abort', stop, { once: true })
+    reader.readAsArrayBuffer(file)
+  })
+}
+
 export async function importBook(
   file: File,
   openAfterImport = false,
+  signal?: AbortSignal,
 ): Promise<{ book: Book; duplicate: boolean; parsed?: Content }> {
   const ext = file.name.split('.').at(-1)!.toLowerCase()
   if (!extensions.includes(ext)) throw new Error('暂不支持这种格式')
-  const bytes = await file.arrayBuffer()
+  const bytes = await readImport(file, signal)
+  checkImport(signal)
   const id =
     mobile && crypto.subtle
       ? bytesToHex(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)))
       : fileId(bytes)
   const database = await db
   const existing = await database.get('books', id)
+  checkImport(signal)
   if (existing) return { book: existing, duplicate: true }
   if (mobile) {
     const key = await database.getKeyFromIndex('removed', 'byBook', id)
+    checkImport(signal)
     if (key !== undefined) return { book: await recoverBook(key), duplicate: false }
   }
   const original = storedDocument(file, bytes)
   const content = await parse(file, mobile && original instanceof File ? bytes : undefined)
+  if (signal?.aborted) {
+    content.pdf?.destroy()
+    checkImport(signal)
+  }
   const result = content.pdf ?? content.doc
   const book: Book = {
     id,
@@ -376,6 +417,8 @@ export async function importBook(
   const retain = import.meta.env.MODE === 'android' && openAfterImport
   if (!retain) content.pdf?.destroy()
   try {
+    // Once a write starts, finish the book and original in the same transaction.
+    // The caller counts this import even if Stop was pressed during the commit.
     const tx = database.transaction(['books', 'originals'], 'readwrite')
     // Another tab may have imported this file while its contents were being parsed.
     const concurrent = await tx.objectStore('books').get(id)

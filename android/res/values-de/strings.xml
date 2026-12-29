@@ -13,4 +13,6 @@
     <string name="listen_resume">Fortsetzen</string>
     <string name="listen_next">Nächster Absatz</string>
     <string name="listen_stop">Vorlesen beenden</string>
+    <string name="opening_book">Buch wird geöffnet…</string>
+    <string name="cancel_opening">Abbrechen</string>
 </resources>

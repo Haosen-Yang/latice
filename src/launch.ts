@@ -119,7 +119,6 @@ function play(preview: boolean, ended?: (reason: EndReason) => void, startShelf?
     // Signal readiness immediately instead of estimating elapsed animation time.
     layer.dataset.playing = 'true'
     played = true
-    watchdog = window.setTimeout(() => finish('done'), 4000)
     return
   }
   // Start only after a visible still frame has reached the compositor. A slow first

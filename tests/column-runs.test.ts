@@ -17,8 +17,23 @@ describe('long chapter pagination', () => {
   })
 
   it('never breaks up short chapters, tables or publisher sections', () => {
-    for (const content of ['<p>山海经</p>', long + '<table></table>', '<div>' + long + '</div>'])
+    for (const content of [
+      '<p>山海经</p>',
+      long + '<table></table>',
+      '<div>' + long + '</div>',
+      '<div lang="zh-Hant" data-book-id="title">' + long + '</div>',
+      '<div lang="zh-Hant">' + long + '<img src="local"></div>',
+    ])
       expect(columnRuns(content)).toBe(content)
+  })
+
+  it('keeps a neutral EPUB language wrapper and every paragraph in long sections', () => {
+    const groups = columnRuns('<div lang="zh-Hant">' + long + '</div>')
+    const runs = groups.match(/<section data-column-run=""><div lang="zh-Hant">/g)!
+    expect(runs.length).toBeGreaterThan(5)
+    expect(groups.replace(/<section data-column-run=""><div lang="zh-Hant">|<\/div><\/section>/g, '')).toBe(
+      long,
+    )
   })
 
   it('can finish the pending layout once before a jump, without losing a page or leaving callbacks', () => {

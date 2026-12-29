@@ -13,4 +13,6 @@
     <string name="listen_resume">계속 읽기</string>
     <string name="listen_next">다음 문단</string>
     <string name="listen_stop">읽기 종료</string>
+    <string name="opening_book">책 여는 중…</string>
+    <string name="cancel_opening">취소</string>
 </resources>

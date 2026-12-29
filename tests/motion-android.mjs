@@ -1,4 +1,4 @@
-// node tests/motion-android.mjs [assets-directory] or --apk [path/to/latice-Android.apk]
+// node tests/motion-android.mjs [assets-directory] or --apk [path/to/latice-Android.apk] [--gestures | --first-open]
 // Serve only the files shipped to the WebView, without the desktop HTTP server.
 import { strict as assert } from 'node:assert'
 import { readFile, mkdir, writeFile } from 'node:fs/promises'
@@ -6,7 +6,7 @@ import { extname, resolve, sep } from 'node:path'
 import { unzipSync } from 'fflate'
 import { chromium, devices } from 'playwright'
 
-const [target, file] = process.argv.slice(2).filter((arg) => arg !== '--slow-cpu')
+const [target, file] = process.argv.slice(2).filter((arg) => !['--slow-cpu', '--gestures', '--first-open'].includes(arg))
 const apk = target === '--apk' ? file || 'latice-Android.apk' : target?.endsWith('.apk') ? target : undefined
 const prefix = 'assets/www/'
 const files =
@@ -91,9 +91,16 @@ await context.route('**/*', async (route) => {
 // Sample rendered frames and count transitions even when an opening is cancelled
 // before its first paint. Timings are diagnostics, never machine-dependent pass criteria.
 await page.addInitScript(() => {
+  if (location.search === '?first-open') return
   window.LaticeReading = { apply() {} }
-  if (location.search === '?native') {
+  if (location.search === '?native' || location.search === '?slow-shelf') {
     window.intro = []
+    if (location.search === '?slow-shelf') {
+      document.addEventListener('latice-shelf-ready', (event) => {
+        window.heldShelf = true
+        event.stopImmediatePropagation()
+      }, { capture: true, once: true })
+    }
     // CSS may load the serif face for the visible shelf quotation. Only
     // explicit FontFaceSet.load calls are speculative reading warm-ups.
     window.warmedFonts = []
@@ -202,9 +209,13 @@ await page.addInitScript(() => {
     let position = null,
       faded = false
     if (flow?.clientWidth) {
-      const gap = parseFloat(getComputedStyle(flow.querySelector('article') || flow).columnGap)
+      const style = getComputedStyle(flow.querySelector('article') || flow)
+      const gap = parseFloat(style.columnGap)
       const pitch = flow.clientWidth + (Number.isFinite(gap) ? gap : 32)
-      position = Math.abs(flow.scrollLeft) / pitch
+      // During a composite turn, scrollLeft is the destination. Sample
+      // the actual paper under the finger so a jumped frame is visible.
+      const shift = style.transform === 'none' ? 0 : new DOMMatrixReadOnly(style.transform).m41
+      position = Math.abs(flow.scrollLeft - shift) / pitch
       faded = getComputedStyle(flow).opacity < 0.99
     }
     probe.frames.push({
@@ -354,8 +365,7 @@ async function checkTrace() {
   assert.deepEqual(state.blank, [], 'Frame lacked shelf, reader and transition')
   assert.deepEqual(errors, [])
 }
-try {
-  await page.bringToFront()
+async function measureMotion() {
   await page.goto(origin + '/index.html')
   await shelf()
   const cold = await probe()
@@ -461,6 +471,16 @@ try {
     localStorage.setItem('moyu-design', JSON.stringify({ launchStyle: 'book' }))
     localStorage.setItem('moyu-night', 'true')
   })
+  // On very cold Android starts the WebView can take longer than the old
+  // four-second timeout. A time limit alone must not reveal an empty window.
+  await page.goto(origin + '/index.html?slow-shelf')
+  await page.waitForFunction(() => window.heldShelf === true)
+  await page.waitForTimeout(4200)
+  assert.deepEqual(await page.evaluate(() => window.intro), ['dark'])
+  assert.equal(await el('.launch[data-native]').count(), 1)
+  await page.evaluate(() => document.dispatchEvent(new Event('latice-shelf-ready')))
+  await shelf()
+  assert.deepEqual(await page.evaluate(() => window.intro), ['dark', 'shelf', 'fade'])
   await page.goto(origin + '/index.html?native')
   await shelf()
   assert.deepEqual(await page.evaluate(() => window.intro), ['dark', 'shelf', 'fade'])
@@ -499,6 +519,41 @@ try {
   await clearLayers()
   await back()
   await shelf()
+  // A delayed Android button event from an earlier open must not close the
+  // next book, even when the first parsing job has not yet resolved.
+  await page.reload()
+  await shelf()
+  await page.evaluate(() => {
+    const load = document.fonts.load.bind(document.fonts)
+    const gate = new Promise((resolve) => { window.releaseFont = resolve })
+    document.fonts.load = (...args) => gate.then(() => load(...args))
+    window.opens = []
+    window.endedOpens = []
+    window.LaticeReading.beginBook = (ticket) => window.opens.push(ticket)
+    window.LaticeReading.finishBook = (ticket, painted) => window.endedOpens.push([ticket, painted])
+    window.cancelLift = (ticket) => document.dispatchEvent(new CustomEvent('latice-cancel-book', { detail: ticket }))
+    document.dispatchEvent(new Event('latice-intro-finished'))
+    document.querySelector('.book-feature').click()
+  })
+  await el('.busy').waitFor()
+  const firstTicket = await page.evaluate(() => window.opens[0])
+  assert(Number.isInteger(firstTicket), 'Expected native book opening')
+  await page.evaluate(() => window.cancelLift(window.opens[0]))
+  await shelf()
+  assert.deepEqual(await page.evaluate(() => window.endedOpens), [[firstTicket, false]])
+  await page.evaluate(() => document.querySelector('.book-feature').click())
+  await el('.busy').waitFor()
+  const nextTicket = await page.evaluate(() => window.opens[1])
+  assert(nextTicket > firstTicket)
+  await page.evaluate(() => {
+    window.cancelLift(window.opens[0])
+    window.releaseFont()
+  })
+  await el('.reader article').first().waitFor()
+  await page.waitForFunction(() => window.endedOpens.length === 2)
+  assert.deepEqual(await page.evaluate(() => window.endedOpens), [[firstTicket, false], [nextTicket, true]])
+  await back()
+  await shelf()
   // The optional font must be available even on an immediate first open.
   await page.evaluate(() => {
     const prefs = JSON.parse(localStorage.getItem('moyu-pref') || '{}')
@@ -516,6 +571,18 @@ try {
   assert.deepEqual(errors, [])
   console.table(metrics)
   await writeFile(resolve(out, 'frames.json'), JSON.stringify(metrics, null, 2))
+}
+try {
+  await page.bringToFront()
+  if (process.argv.includes('--first-open')) {
+    const { measureFirstOpen } = await import('./measure-first-open.mjs')
+    await measureFirstOpen(page, origin, process.argv.includes('--slow-cpu') ? 4 : 2)
+    assert.deepEqual(errors, [])
+  } else if (process.argv.includes('--gestures')) {
+    const { checkGestures } = await import('./turn-gestures.mjs')
+    await checkGestures({ page, origin, tap, back, shelf, verifyPage })
+    assert.deepEqual(errors, [])
+  } else await measureMotion()
 } catch (error) {
   const state = await probe().catch(() => null)
   console.error({ errors, metrics, latest: state?.frames.slice(-6), blank: state?.blank.slice(0, 10) })

@@ -98,6 +98,7 @@ function liftOnDevice(
     clearTimeout(limit)
     cancelAnimationFrame(frame)
     document.removeEventListener('visibilitychange', stop)
+    document.removeEventListener('latice-cancel-book', cancelOpening)
     document.removeEventListener('latice-pdf-ready', ready)
     window.removeEventListener('pointerdown', stop, true)
     window.removeEventListener('keydown', stop, true)
@@ -112,10 +113,18 @@ function liftOnDevice(
   function stop() {
     complete(false)
   }
+  function cancelOpening(event: Event) {
+    if ((event as CustomEvent<number>).detail !== ticket) return
+    // Back cancels parsing, or exits the mounted reader if the first PDF
+    // canvas is still painting. The ticket above excludes stale callbacks.
+    window.laticeSystemBack?.()
+    stop()
+  }
   function ready() {
     if (!finished && !frame) frame = requestAnimationFrame(() => complete(true))
   }
   document.addEventListener('visibilitychange', stop)
+  document.addEventListener('latice-cancel-book', cancelOpening)
   window.addEventListener('resize', rotate)
   window.addEventListener('pointerdown', stop, true)
   window.addEventListener('keydown', stop, true)
