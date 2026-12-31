@@ -1,4 +1,4 @@
-// node tests/android.mjs [assets-directory] or --apk [path/to/latice-Android.apk] [--page-marks | --local-epub | --han | --keyboard | --preload | --first-page | --imports | --long-chapter | --margin-ink | --pdf-ink | --language]
+// node tests/android.mjs [assets-directory] or --apk [path/to/latice-Android.apk] [--page-marks | --local-epub | --han | --keyboard | --preload | --first-page | --imports | --long-chapter | --margin-ink | --pdf-ink | --language | --reading-menu | --home-actions | --sharing]
 // Serve only the files shipped to the WebView, without the desktop HTTP server.
 import { strict as assert } from 'node:assert'
 import { createHash } from 'node:crypto'
@@ -24,6 +24,9 @@ const [target, file] = process.argv
         '--keyboard',
         '--first-page',
         '--preload',
+        '--reading-menu',
+        '--home-actions',
+        '--sharing',
         '--imports',
         '--long-chapter',
         '--margin-ink',
@@ -118,13 +121,31 @@ await page.addInitScript(() => {
       window.controls = args
     },
   }
-  if (location.search === '?incoming') {
-    window.offers = [[1, 1, '先不打开.epub'], [2, 1, '临时文件.txt'], [3, 1, '随读.txt']]
+  if (location.search === '?incoming' || location.search === '?sharing') {
+    window.offers = location.search === '?sharing'
+      ? [[1, 0, '', '暂不保存'], [2, 0, '', ''], [3, 0, '', '海'.repeat(35) + '𠮷 · 淼\n<b>仅按文字处理</b>\nhttps://example.invalid']]
+      : [[1, 1, '先不打开.epub'], [2, 1, '临时文件.txt'], [3, 1, '随读.txt']]
+    window.shared = []
+    window.LaticeReading.shareText = (text) => window.shared.push(text)
     window.LaticeReading.incomingDocuments = () => JSON.stringify(window.offers[0]) || ''
     window.LaticeReading.finishIncoming = (id) => {
       if (id !== window.offers[0]?.[0]) throw new Error('Out of order import')
       window.offers.shift()
     }
+  }
+  if (location.search.startsWith('?shortcut=')) {
+    window.keyboardRequests = []
+    window.LaticeReading.noteInputReady = () => {
+      window.keyboardRequests.push(document.activeElement?.getAttribute('aria-label'))
+    }
+    window.nextAction = new URLSearchParams(location.search).get('shortcut')
+    window.unavailable = []
+    window.LaticeReading.takeHomeAction = () => {
+      const action = window.nextAction
+      window.nextAction = ''
+      return action
+    }
+    window.LaticeReading.homeActionUnavailable = (empty) => window.unavailable.push(empty)
   }
   window.exports = []
   let current
@@ -379,7 +400,19 @@ async function checkPageMarks() {
   assert.equal(rest[0], 0)
   assert(rest[1] >= 40 && rest[1] < 55)
   const client = await context.newCDPSession(page)
-  const pull = async (x, distance, action, retreat = false, start = 120) => {
+  // emulateMedia resolves before the document necessarily receives "change".
+  // The reader deliberately cancels the old gesture at that boundary.
+  const setMotion = async (reducedMotion) => {
+    await page.evaluate((reduce) => {
+      const media = matchMedia('(prefers-reduced-motion: reduce)')
+      window.motionApplied = media.matches === reduce
+      if (!window.motionApplied)
+        media.addEventListener('change', (event) => { window.motionApplied = event.matches === reduce }, { once: true })
+    }, reducedMotion === 'reduce')
+    await page.emulateMedia({ reducedMotion })
+    await page.waitForFunction(() => window.motionApplied)
+  }
+  const pull = async (x, distance, action, retreat = false, start = 120, interrupt = false) => {
     const touch = (type, y) =>
       client.send('Input.dispatchTouchEvent', {
         type,
@@ -398,6 +431,7 @@ async function checkPageMarks() {
       assert.equal(during[2], rest[2])
       if (retreat) await touch('touchMove', start + 25)
     }
+    if (interrupt) await setMotion('no-preference')
     await touch('touchEnd')
     if (action) {
       await page.waitForFunction(
@@ -416,7 +450,9 @@ async function checkPageMarks() {
   const flag = el('.page-flag')
   await pull(180, 38)
   assert.equal(await flag.count(), 0)
-  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await pull(180, 115, '松手添加书签', false, 120, true)
+  assert.equal(await flag.count(), 0, 'Interrupting a pull must not insert a bookmark')
+  await el('.flag-pull').waitFor({ state: 'hidden' })
   await pull(180, 115, '松手添加书签')
   await flag.waitFor()
   assert.equal(await el('.toast').filter({ hasText: '已添加书签' }).count(), 0)
@@ -429,7 +465,7 @@ async function checkPageMarks() {
   assert(await flag.isVisible(), 'Dragging the ribbon back must cancel the gesture')
   await pull(350, 68, '松手取消书签', false, 36)
   await detached('.page-flag')
-  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await setMotion('reduce')
   await pull(180, 115)
   await flag.waitFor()
   await tap(300, 420)
@@ -1395,6 +1431,24 @@ async function runChecks() {
   const response = await page.goto(origin + '/index.html')
   assert.equal(response.headers()['content-security-policy'], policy)
   await el('.book-grid').waitFor()
+  if (process.argv.includes('--reading-menu')) {
+    const { checkReadingMenu } = await import('./reading-menu-android.mjs')
+    await checkReadingMenu(page, back, origin)
+    assert.deepEqual(errors, [])
+    return
+  }
+  if (process.argv.includes('--sharing')) {
+    const { checkSharing } = await import('./sharing-android.mjs')
+    await checkSharing(page, back, origin)
+    assert.deepEqual(errors, [])
+    return
+  }
+  if (process.argv.includes('--home-actions')) {
+    const { checkHomeActions } = await import('./home-actions-android.mjs')
+    await checkHomeActions(page, back, origin)
+    assert.deepEqual(errors, [])
+    return
+  }
   if (process.argv.includes('--preload')) {
     // Hold the idle book read across a tap, native cancellation and a retry.
     // Both opens must use the same bytes and only the second can mount.

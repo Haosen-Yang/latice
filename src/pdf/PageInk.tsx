@@ -1,5 +1,12 @@
 import { uiText } from '../i18n'
-import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as Pointer } from 'react'
+import {
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type PointerEvent as Pointer,
+} from 'react'
 import { createPortal } from 'react-dom'
 import {
   Check,
@@ -18,7 +25,16 @@ import { errorMessage, saveBook, type Book } from '../library'
 import { Drawer } from '../Panels'
 import { harmony } from '../harmony/platform'
 import { paint, touches, width, height, type Stroke, type Point } from '../notes/ink'
-import { eraserButton, onInkSurface, readerPenSettings } from '../notes/ink-dynamics'
+import {
+  calibrated,
+  eraserButton,
+  isPalm,
+  onInkSurface,
+  readerPenSettings,
+  stylusForce,
+} from '../notes/ink-dynamics'
+import { listenForInkInterruption } from '../notes/ink-interruption'
+import { EraserPass, InkIndex } from '../notes/ink-index'
 import type { PdfBook } from './index'
 import { projected, paintPage, pageInk, withPageInk } from './ink'
 import { exportDocument, exportImage } from './export'
@@ -39,12 +55,12 @@ const tools = [
   ['hand', '移动页面', Hand],
 ] as const
 type Tool = (typeof tools)[number][0]
+const eraserRadius = (pointer: string) => (pointer === 'touch' ? 12 : 8)
 type Pending = {
   id: number
+  pointer: string
   stroke: Stroke
-  kept: Stroke[]
-  erase?: Map<Stroke, Stroke>
-  last?: Point
+  erase?: ReturnType<typeof eraserPass>
 }
 interface Props {
   sheet: PdfBook
@@ -63,6 +79,55 @@ function matches(a: Stroke[], b: Stroke[]) {
   )
 }
 
+// Cut in visible page coordinates so a circular eraser stays circular on a
+// portrait PDF. Only convert newly cut fragments back to the saved 1000×600
+// grid. Untouched lines keep their exact coordinates, metadata and z-order.
+function eraserPass(ink: Stroke[], aspect: number, partial: boolean) {
+  const source = new Map(ink.map((line) => [projected(line, aspect), line]))
+  const lines = [...source.keys()]
+  const cut = partial ? new EraserPass(new InkIndex().sync(lines), false) : undefined
+  let previous: Point | undefined
+  let kept = lines
+  let dirty = false
+  return {
+    leave() {
+      previous = undefined
+    },
+    move(at: Point, radius: number) {
+      if (cut) cut.move(previous ?? at, at, radius)
+      else {
+        const next = kept.filter((line) => line.locked || line.text || !touches(line, at, previous, radius))
+        if (next.length !== kept.length) {
+          kept = next
+          dirty = true
+        }
+      }
+      previous = at
+    },
+    preview(surface: HTMLCanvasElement) {
+      if (cut?.dirty) {
+        kept = cut.apply(lines)
+        cut.dirty = undefined
+      } else if (!dirty) return
+      dirty = false
+      paintPage(surface, [])
+      const ctx = surface.getContext('2d')!
+      for (const line of kept) paint(ctx, line)
+    },
+    result() {
+      if (kept === lines) return ink
+      const scale = height / (width * aspect)
+      return kept.map(
+        (line) =>
+          source.get(line) ?? {
+            ...line,
+            points: line.points.map(([x, y, p]): Point => [x, y * scale, p]),
+          },
+      )
+    },
+  }
+}
+
 function usePalette() {
   const [tool, choose] = useState<Tool>('pen')
   const [brushes, customize] = useState({
@@ -71,7 +136,8 @@ function usePalette() {
   })
 
   const [finger, allow] = useState(() => localStorage.getItem('moyu-pen-only') !== '1')
-  return { tool, choose, brushes, customize, finger, allow }
+  const [partial, setPartial] = useState(false)
+  return { tool, choose, brushes, customize, finger, allow, partial, setPartial }
 }
 
 // Keep the selected tool and its settings when changing pages. Only the strokes
@@ -96,8 +162,11 @@ function PageLayer({
   customize,
   finger,
   allow,
+  partial,
+  setPartial,
 }: Props & ReturnType<typeof usePalette>) {
   const canvas = useRef<HTMLCanvasElement>(null)
+  const cursor = useRef<HTMLDivElement>(null)
   const [host, attach] = useState<Element | null>(null)
   const brush = tool === 'marker' ? 'marker' : 'pen'
   const [options, show] = useState(false)
@@ -105,6 +174,7 @@ function PageLayer({
   const [pending, saving] = useState(0)
   const [ink, setInk] = useState(() => pageInk(record, page))
   const current = useRef<Pending | null>(null)
+  const painted = useRef<{ lines: Stroke[]; width: number; height: number } | null>(null)
   const undo = useRef<Stroke[][]>([])
   const redo = useRef<Stroke[][]>([])
   const palm = useRef(-Infinity)
@@ -132,12 +202,22 @@ function PageLayer({
       }
     }
   }, [record, pending])
+  const interrupt = useEffectEvent(() => {
+    hideCursor()
+    scroll.current = undefined
+    if (current.current) complete(current.current, false, performance.now())
+  })
+  useLayoutEffect(() => (active ? listenForInkInterruption(interrupt) : undefined), [active])
   useLayoutEffect(() => {
-    if (dims && visible) {
-      current.current = null
-      paintPage(canvas.current!, ink)
-    }
-  }, [ink, dims, active])
+    interrupt()
+    const preview = painted.current
+    painted.current = null
+    if (!dims || !visible) return
+    // A completed pass is already visible. Replaying an entire annotated PDF
+    // on every pen-up stalls the next stroke, particularly on dense pages.
+    if (preview?.lines === ink && preview.width === dims.width && preview.height === dims.height) return
+    paintPage(canvas.current!, ink)
+  }, [ink, dims?.width, dims?.height, active])
   function commit(next: Stroke[]) {
     setInk(next)
     saving((n) => n + 1)
@@ -184,11 +264,27 @@ function PageLayer({
     return () => window.removeEventListener('keydown', key, true)
   })
   const editTool = (mode: Tool) => {
+    hideCursor()
     palm.current = -Infinity
-    if (mode === tool && (mode === 'pen' || mode === 'marker')) show(true)
+    if (mode === tool && mode !== 'hand') show(true)
     else choose(mode)
   }
 
+  function hideCursor() {
+    if (cursor.current) cursor.current.hidden = true
+  }
+  function eraserCursor(event: Pointer<HTMLCanvasElement>, rect: DOMRect) {
+    const ring = cursor.current
+    if (!ring || !rect.width || !rect.height || !onInkSurface(event, rect)) return hideCursor()
+    // The PDF sheet can itself be transformed by crop mode. Percentages keep
+    // the ring centered and the same visible size as the hit area.
+    const diameter = eraserRadius(event.pointerType) * 2
+    ring.style.width = (diameter / rect.width) * 100 + '%'
+    ring.style.height = (diameter / rect.height) * 100 + '%'
+    ring.style.left = ((event.clientX - rect.left) / rect.width) * 100 + '%'
+    ring.style.top = ((event.clientY - rect.top) / rect.height) * 100 + '%'
+    ring.hidden = false
+  }
   function move(event: Pointer<HTMLCanvasElement>) {
     const pan = scroll.current
     if (pan?.id === event.pointerId) {
@@ -200,42 +296,56 @@ function PageLayer({
       return
     }
     const draft = current.current
+    if (!draft && penSettings.hover && tool === 'eraser' && event.pointerType === 'pen' && !event.buttons) {
+      eraserCursor(event, event.currentTarget.getBoundingClientRect())
+      return
+    }
     if (!draft || event.pointerId !== draft.id) return
+    if (draft.pointer === 'touch' && event.type === 'pointermove' && isPalm(event.width, event.height)) {
+      complete(draft, false, event.timeStamp)
+      return
+    }
     const surface = event.currentTarget
     const rect = surface.getBoundingClientRect()
     const aspect = surface.height / surface.width
     const samples = event.nativeEvent.getCoalescedEvents?.()
     const points = draft.stroke.points
     const start = points.length
-    const kept = draft.kept.length
     // Store coordinates in page units, but keep the hit area stable on a
     // narrow screen, at fit-to-width and after zooming in.
-    const radius = ((event.pointerType === 'touch' ? 12 : 8) * width) / rect.width
+    const radius = (eraserRadius(event.pointerType) * width) / rect.width
     for (const sample of samples?.length ? samples : [event.nativeEvent]) {
       if (draft.erase && !onInkSurface(sample, rect)) {
-        draft.last = undefined
+        draft.erase.leave()
         continue
       }
       const x =
         Math.round(Math.max(0, Math.min(1, (sample.clientX - rect.left) / rect.width)) * width * 10) / 10
       const y =
         Math.round(Math.max(0, Math.min(1, (sample.clientY - rect.top) / rect.height)) * height * 10) / 10
-      const pressure = sample.pointerType === 'pen' && sample.pressure > 0 ? 0.4 + 1.2 * sample.pressure : 1
-      const p: Point = [x, y, Math.round(pressure * 100) / 100]
       if (draft.erase) {
-        const pos: Point = [x, (y * width * aspect) / height, 1]
-        const projectedInk = draft.erase
-        draft.kept = draft.kept.filter((line) =>
-          line.locked || line.text || !touches(projectedInk.get(line)!, pos, draft.last, radius),
-        )
-        draft.last = pos
-      } else {
-        const prev = points.at(-1)
-        if (!prev || Math.abs(prev[0] - x) + Math.abs(prev[1] - y) > 0.36) points.push(p)
+        draft.erase.move([x, (y * width * aspect) / height, 1], radius)
+        continue
       }
+      const pressure =
+        draft.pointer === 'pen' && penSettings.pressure && !draft.stroke.marker
+          ? sample.pressure > 0
+            ? stylusForce(
+                calibrated(sample.pressure, penSettings.calibration),
+                penSettings.sensitivity,
+                'pen',
+                sample.tiltX,
+                sample.tiltY,
+              )
+            : (points.at(-1)?.[2] ?? 1)
+          : 1
+      const p: Point = [x, y, Math.round(pressure * 100) / 100]
+      const prev = points.at(-1)
+      if (!prev || Math.abs(prev[0] - x) + Math.abs(prev[1] - y) > 0.36) points.push(p)
     }
     if (draft.erase) {
-      if (kept !== draft.kept.length) paintPage(surface, draft.kept)
+      eraserCursor(event, rect)
+      draft.erase.preview(surface)
     } else if (draft.stroke.marker) paintPage(surface, [...ink, draft.stroke])
     else if (points.length > start) {
       const segment = { ...draft.stroke, points: points.slice(Math.max(0, start - 1)) }
@@ -244,12 +354,24 @@ function PageLayer({
   }
   function start(e: Pointer<HTMLCanvasElement>) {
     e.stopPropagation()
-    if (!drawing || current.current) return
+    if (!drawing) return
     const hardwareErase = eraserButton(e, penSettings.buttonErase)
     if (e.button !== 0 && !hardwareErase) return
+    if (current.current) {
+      // A resting hand often arrives before the nib. Discard its preview
+      // (including a pending erasure) without consuming the pen's first stroke.
+      if (e.pointerType !== 'pen' || current.current.pointer !== 'touch') return
+      current.current = null
+      paintPage(e.currentTarget, ink)
+    }
     if (e.pointerType === 'pen') scroll.current = undefined
-    if (e.pointerType === 'touch' && (!e.isPrimary || e.timeStamp - palm.current < 400)) return
+    if (
+      e.pointerType === 'touch' &&
+      (!e.isPrimary || isPalm(e.width, e.height) || e.timeStamp - palm.current < 400)
+    )
+      return
     e.preventDefault()
+    hideCursor()
     if (e.nativeEvent.isTrusted) e.currentTarget.setPointerCapture(e.pointerId)
     if ((tool === 'hand' && !hardwareErase) || (!finger && e.pointerType === 'touch')) {
       const area = e.currentTarget.closest('.read-area')
@@ -266,11 +388,8 @@ function PageLayer({
     const aspect = e.currentTarget.height / e.currentTarget.width
     current.current = {
       id: e.pointerId,
-      kept: ink,
-      // Project only once per eraser pass, leaving the originals intact for undo.
-      erase: tool === 'eraser' || hardwareErase
-        ? new Map(ink.map((line) => [line, projected(line, aspect)]))
-        : undefined,
+      pointer: e.pointerType,
+      erase: tool === 'eraser' || hardwareErase ? eraserPass(ink, aspect, partial) : undefined,
       stroke: { ...brushes[brush], marker: tool === 'marker', points: [] },
     }
     move(e)
@@ -280,16 +399,22 @@ function PageLayer({
     const draft = current.current
     if (!draft || draft.id !== e.pointerId) return
     if (e.type === 'pointerup' && (draft.erase || e.pointerType !== 'touch')) move(e)
+    complete(draft, e.type === 'pointerup', e.timeStamp)
+  }
+  function complete(draft: Pending, lifted: boolean, time: number) {
     current.current = null
-    if (e.pointerType === 'pen') palm.current = e.timeStamp
-    if (e.type !== 'pointerup' && (draft.erase || e.pointerType === 'touch')) {
-      paintPage(e.currentTarget, ink)
+    hideCursor()
+    if (draft.pointer === 'pen') palm.current = time
+    if (!lifted && (draft.erase || draft.pointer === 'touch')) {
+      paintPage(canvas.current!, ink)
       return
     }
-    if (draft.erase && draft.kept.length === ink.length) return
+    const next = draft.erase ? draft.erase.result() : [...ink, draft.stroke]
+    if (next === ink) return
     undo.current = [...undo.current.slice(-39), ink]
     redo.current = []
-    commit(draft.erase ? draft.kept : [...ink, draft.stroke])
+    if (lifted && dims) painted.current = { lines: next, width: dims.width, height: dims.height }
+    commit(next)
   }
   async function save(pdf: boolean) {
     if (pending || busy) return
@@ -317,6 +442,7 @@ function PageLayer({
         data-tool={tool}
         onPointerDown={start}
         onPointerMove={move}
+        onPointerLeave={hideCursor}
         onPointerUp={finish}
         onPointerCancel={finish}
         onLostPointerCapture={finish}
@@ -325,6 +451,15 @@ function PageLayer({
         onTouchEnd={(e) => e.stopPropagation()}
         onContextMenu={(e) => e.preventDefault()}
       />
+      {drawing && (
+        <div
+          ref={cursor}
+          className="read-ink-cursor"
+          aria-hidden="true"
+          hidden
+          style={{ transform: 'translate(-50%, -50%)' }}
+        />
+      )}
       {active &&
         host &&
         createPortal(
@@ -372,7 +507,12 @@ function PageLayer({
             <span className="page-ink-status" role="status">
               {pending ? uiText('保存中…') : ink.length ? uiText('已自动保存') : uiText('在原页书写')}
             </span>
-            <button className="page-ink-done" title={uiText('完成批注')} aria-label={uiText('完成批注')} onClick={toggle}>
+            <button
+              className="page-ink-done"
+              title={uiText('完成批注')}
+              aria-label={uiText('完成批注')}
+              onClick={toggle}
+            >
               <Check />
             </button>
           </div>,
@@ -388,43 +528,69 @@ function PageLayer({
             onTouchEnd={(e) => e.stopPropagation()}
           >
             <div className="choices">
-              {(['pen', 'marker'] as const).map((k) => (
-                <button className={brush === k ? 'chosen' : ''} key={k} onClick={() => choose(k)}>
-                  {k === 'pen' ? uiText('钢笔') : uiText('荧光笔')}
-                </button>
-              ))}
-            </div>
-            <div className="page-ink-colors">
-              {colors.map(([name, color]) => (
+              {(['pen', 'marker', 'eraser'] as const).map((k) => (
                 <button
-                  key={color}
-                  title={name + uiText('色')}
-                  aria-label={name + uiText('色')}
-                  aria-pressed={brushes[brush].color === color}
-                  style={{ color }}
-                  onClick={() => {
-                    customize({ ...brushes, [brush]: { ...brushes[brush], color } })
-                    choose(brush)
-                  }}
+                  className={tool === k ? 'chosen' : ''}
+                  key={k}
+                  aria-pressed={tool === k}
+                  onClick={() => choose(k)}
                 >
-                  <i />
+                  {k === 'pen' ? uiText('钢笔') : k === 'marker' ? uiText('荧光笔') : uiText('橡皮')}
                 </button>
               ))}
             </div>
-            <label className="row">
-              {uiText('粗细')}
-              <input
-                type="range"
-                min="1"
-                max="12"
-                value={brushes[brush].width}
-                onChange={(e) => {
-                  customize({ ...brushes, [brush]: { ...brushes[brush], width: +e.target.value } })
-                  choose(brush)
-                }}
-              />
-              <span>{brushes[brush].width}</span>
-            </label>
+            {tool === 'eraser' ? (
+              <div className="choices" role="group" aria-label={uiText('橡皮')}>
+                <button
+                  className={!partial ? 'chosen' : ''}
+                  aria-pressed={!partial}
+                  onClick={() => setPartial(false)}
+                >
+                  {uiText('整笔擦')}
+                </button>
+                <button
+                  className={partial ? 'chosen' : ''}
+                  aria-pressed={partial}
+                  onClick={() => setPartial(true)}
+                >
+                  {uiText('局部擦')}
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className="page-ink-colors">
+                  {colors.map(([name, color]) => (
+                    <button
+                      key={color}
+                      title={name + uiText('色')}
+                      aria-label={name + uiText('色')}
+                      aria-pressed={brushes[brush].color === color}
+                      style={{ color }}
+                      onClick={() => {
+                        customize({ ...brushes, [brush]: { ...brushes[brush], color } })
+                        choose(brush)
+                      }}
+                    >
+                      <i />
+                    </button>
+                  ))}
+                </div>
+                <label className="row">
+                  {uiText('粗细')}
+                  <input
+                    type="range"
+                    min="1"
+                    max="12"
+                    value={brushes[brush].width}
+                    onChange={(e) => {
+                      customize({ ...brushes, [brush]: { ...brushes[brush], width: +e.target.value } })
+                      choose(brush)
+                    }}
+                  />
+                  <span>{brushes[brush].width}</span>
+                </label>
+              </>
+            )}
             <label className="row">
               {uiText('允许手指书写')}
               <input

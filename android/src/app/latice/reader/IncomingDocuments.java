@@ -19,10 +19,13 @@ import org.json.JSONObject;
 /**
  * Route a user-selected document through WebView's normal file input. The UI
  * sees only an opaque batch id, count and display name, never a content URI.
+ * A plain-text share without attachments is previewed separately as a note.
  * No directory access, permanent grants or temporary copies are needed.
  */
 final class IncomingDocuments {
     static final String PICK = "application/x-latice-incoming-";
+    // Leave headroom for Android's Binder transaction and the WebView bridge.
+    static final int TEXT_LIMIT = 64 * 1024;
     private final ArrayDeque<Batch> queue = new ArrayDeque<>();
     private final ExecutorService names = Executors.newSingleThreadExecutor();
     private int sequence;
@@ -30,12 +33,14 @@ final class IncomingDocuments {
     private static final class Batch {
         final int id;
         final Uri[] files;
+        final String text;
         final CancellationSignal lookup = new CancellationSignal();
         volatile String title = "";
 
-        Batch(int id, LinkedHashSet<Uri> input) {
+        Batch(int id, LinkedHashSet<Uri> input, String text) {
             this.id = id;
             files = input.toArray(new Uri[0]);
+            this.text = text;
         }
     }
 
@@ -51,6 +56,7 @@ final class IncomingDocuments {
             return false;
         String action = intent.getAction();
         LinkedHashSet<Uri> documents = new LinkedHashSet<>();
+        String text = null;
         try {
             if (Intent.ACTION_VIEW.equals(action)) {
                 add(documents, intent.getData());
@@ -66,12 +72,28 @@ final class IncomingDocuments {
                         if (streams != null) for (Object stream : streams) add(documents, stream);
                     } else add(documents, intent.getParcelableExtra(Intent.EXTRA_STREAM));
                 }
+                // An attachment may have a caption. Keep it on the document path.
+                if (documents.isEmpty() && Intent.ACTION_SEND.equals(action)
+                        && "text/plain".equals(intent.getType()) && !intent.hasExtra(Intent.EXTRA_STREAM)) {
+                    CharSequence chars = intent.getCharSequenceExtra(Intent.EXTRA_TEXT);
+                    if (chars == null && clip != null && clip.getItemCount() == 1)
+                        chars = clip.getItemAt(0).getText();
+                    if (chars != null) {
+                        // Empty string means over the limit. Never offer a truncated note.
+                        if (chars.length() > TEXT_LIMIT) text = "";
+                        else {
+                            text = chars.toString();
+                            if (text.codePoints().allMatch(c -> Character.isWhitespace(c)
+                                    || Character.isSpaceChar(c) || c == 0xfeff || c == 0x200b)) return false;
+                        }
+                    }
+                }
             }
         } catch (RuntimeException invalidExtra) {
             // A malformed external parcel must not prevent opening the shelf.
             return false;
         }
-        if (documents.isEmpty()) return false;
+        if (documents.isEmpty() && text == null) return false;
         // A sender may forget its URI grant. Discard that request's handles
         // and let the user select files explicitly with the system picker.
         for (Uri file : documents) {
@@ -81,7 +103,7 @@ final class IncomingDocuments {
                 break;
             }
         }
-        Batch batch = new Batch(++sequence, documents);
+        Batch batch = new Batch(++sequence, documents, text);
         synchronized (this) { queue.addLast(batch); }
         // A cloud provider can be slow or omit metadata. Never hold up first paint.
         if (batch.files.length == 1) {
@@ -104,12 +126,14 @@ final class IncomingDocuments {
 
     synchronized String peek() {
         Batch next = queue.peekFirst();
-        return next == null ? "" : "[" + next.id + "," + next.files.length + "," + JSONObject.quote(next.title) + "]";
+        if (next == null) return "";
+        return "[" + next.id + "," + next.files.length + "," + JSONObject.quote(next.title)
+                + (next.text == null ? "" : "," + JSONObject.quote(next.text)) + "]";
     }
 
     synchronized Uri[] select(String accept) {
         Batch next = queue.peekFirst();
-        if (next == null || !(PICK + next.id).equals(accept)) return null;
+        if (next == null || next.text != null || !(PICK + next.id).equals(accept)) return null;
         return next.files.clone();
     }
 

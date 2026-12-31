@@ -72,5 +72,15 @@ describe('long chapter pagination', () => {
     expect(listeners.size).toBe(0)
     runs.dispose()
     expect(article.dataset.columnRuns).toBeUndefined()
+
+    // Reflow can reuse these nodes after their first margins were measured.
+    article.children[0].scrollWidth = 2 * 352 - 32
+    const resized = prepareColumns(flow, true, update, () => false)!
+    expect(resized.pending()).toBe(true)
+    expect(article.children.map((p) => p.hidden)).toEqual([false, true, true])
+    expect(article.children[0].style.marginRight).toBe('384px')
+    resized.dispose()
+    expect(article.children.every((p) => !p.hidden)).toBe(true)
+    expect(listeners.size).toBe(0)
   })
 })

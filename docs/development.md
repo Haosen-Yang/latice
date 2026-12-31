@@ -34,11 +34,29 @@
 
 ```sh
 node tests/android.mjs --apk latice-Android.apk --long-chapter
+node tests/android.mjs --apk latice-Android.apk --first-page
+node tests/android.mjs --apk latice-Android.apk --home-actions
+node tests/android.mjs --apk latice-Android.apk --sharing
+node tests/android.mjs --apk latice-Android.apk --reading-menu
+node tests/android.mjs --apk latice-Android.apk --imports
+node tests/android.mjs --apk latice-Android.apk --pdf-ink
 node tests/android.mjs --apk latice-Android.apk --margin-ink
 node tests/android.mjs --apk latice-Android.apk --keyboard
 node tests/motion-android.mjs --apk latice-Android.apk
+node tests/motion-android.mjs --apk latice-Android.apk --first-open --slow-cpu
+node tests/motion-android.mjs --apk latice-Android.apk --gestures --slow-cpu
+node tests/polish-android.mjs --apk latice-Android.apk --from previous.apk --stress
 node tests/ink-refresh.mjs
 ```
+
+将 `previous.apk` 换成上一版安装包的路径。升级回归在同一浏览器存储空间中依次运行两版应用，检查原有书籍、阅读进度和笔记。冷启动和开书脚本记录的是网页内容的绘制时间，Android 系统窗口、输入法、触控笔硬件和系统分享菜单需要单独验证。
+
+### Android 系统交互检查
+
+1. 安装签名一致的新版，保留旧版应用数据。打开一次应用，返回桌面并长按图标，检查「继续阅读」「随手记」「手写」三个入口。更换界面语言后再次查看桌面菜单。
+2. 从桌面打开随手记，不点击编辑框，直接输入。切到另一应用分享一段文字给 latice，确认原稿还在。保存原稿后确认预览，返回一次取消，不应产生额外笔记。重新分享并保存，检查正文、换行和生僻字。
+3. 长按正文选字。系统拖动手柄应保留，选区上只出现一条操作栏。点「…」中的分享图标，核对系统预览，再按返回。回到笔记编辑器长按文字，系统剪切和复制菜单应能打开。
+4. 从桌面进入手写，确认没有自动弹出键盘。返回内嵌画布后，底栏应与画布分开。用支持侧键的笔在 PDF 上分别验证整笔擦和局部擦，切换到后台再返回，确认抬笔后没有新增连线。
 
 ## 可选构建工具
 

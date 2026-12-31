@@ -15,4 +15,11 @@
     <string name="listen_stop">Arrêter la lecture</string>
     <string name="opening_book">Ouverture du livre…</string>
     <string name="cancel_opening">Annuler</string>
+    <string name="quick_resume">Reprendre</string>
+    <string name="quick_note">Note rapide</string>
+    <string name="quick_ink">Écrire à la main</string>
+    <string name="quick_empty">Ouvrez un livre pour pouvoir reprendre la lecture ici.</string>
+    <string name="quick_busy">Terminez d’abord l’action en cours.</string>
+    <string name="share_too_long">Sélectionnez un extrait plus court à partager.</string>
+    <string name="share_unavailable">Impossible d’ouvrir le menu de partage.</string>
 </resources>

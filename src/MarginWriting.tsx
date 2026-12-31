@@ -509,17 +509,22 @@ export function MarginWriting(props: Props) {
     function move(e: PointerEvent) {
       if (e.pointerType === 'pen') {
         nib = { x: e.clientX, y: e.clientY, at: e.timeStamp }
-        if (!active && tools.current.tool === 'rubber' && e.target === layer)
+        if (!active && tools.current.tool === 'rubber' && e.target === layer && (prefs ??= readerPenSettings()).hover)
           positionCursor(e.offsetX, e.offsetY)
       }
       if (!active || e.pointerId !== active.id) return
       e.preventDefault()
       e.stopImmediatePropagation()
+      if (e.pointerType === 'touch' && handNearNib(e, nib)) {
+        retractTouch()
+        change()
+        return
+      }
       sample(e)
     }
     function end(e: PointerEvent) {
       if (!active || active.id !== e.pointerId || !pending) return
-      if ((e.type === 'pointercancel' && !active.pen) || (e.type !== 'pointerup' && active.erase)) {
+      if (e.type !== 'pointerup' && (!active.pen || active.erase)) {
         delete area.dataset.stylus
         retractTouch()
         change()

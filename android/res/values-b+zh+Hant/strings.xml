@@ -15,4 +15,11 @@
     <string name="listen_stop">結束朗讀</string>
     <string name="opening_book">正在開啟…</string>
     <string name="cancel_opening">取消</string>
+    <string name="quick_resume">繼續閱讀</string>
+    <string name="quick_note">隨手記</string>
+    <string name="quick_ink">手寫</string>
+    <string name="quick_empty">先開啟一本書，下次就能從這裡續讀。</string>
+    <string name="quick_busy">請先完成目前的操作。</string>
+    <string name="share_too_long">選文過長，請縮短後再分享。</string>
+    <string name="share_unavailable">暫時無法開啟分享選單。</string>
 </resources>

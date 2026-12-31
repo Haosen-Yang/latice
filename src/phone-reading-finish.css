@@ -558,6 +558,53 @@
   min-height: 50px;
   font-variant-numeric: tabular-nums;
 }
+:root[data-system='android'] dialog.sheet[data-kind='settings'] .range-row .scale-control button {
+  width: 44px;
+}
+:root[data-system='android'] dialog.sheet[data-kind='settings'] .range-row .scale-control input {
+  height: 44px;
+}
+/* Long translated labels otherwise leave less space than the slider thumb. */
+@media (max-width: 400px) {
+  :root[data-system='android']:not([data-locale^='zh']) dialog.sheet[data-kind='settings'] .range-row {
+    grid-template-columns: 1fr auto;
+    padding-top: 10px;
+    row-gap: 0;
+  }
+  :root[data-system='android']:not([data-locale^='zh']) dialog.sheet[data-kind='settings'] .scale-control {
+    grid-area: 2 / 1 / 3 / -1;
+  }
+}
+:root[data-system='android'] dialog.sheet[data-kind='settings'] .sheet-body .row .text-btn {
+  min-height: 44px;
+}
+dialog.sheet[data-kind='settings'] .profile > div {
+  flex-wrap: wrap;
+  row-gap: 0;
+  width: 100%;
+}
+dialog.sheet[data-kind='settings'] .profile :is(div, button, span) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+dialog.sheet[data-kind='settings'] .profile :is(.profile-sample, button:last-child) {
+  flex: none;
+}
+dialog.sheet[data-kind='settings'] .profile .profile-removal {
+  display: flex;
+  flex-basis: 100%;
+}
+dialog.sheet[data-kind='settings'] .profile .profile-removal button.text-btn {
+  flex: 1;
+  justify-content: center;
+  min-height: 44px;
+  height: auto;
+  padding: 6px;
+  color: var(--fg);
+}
+dialog.sheet[data-kind='settings'] .profile .profile-removal button.text-btn:last-child {
+  color: var(--danger, #c4322c);
+}
 :root[data-system='android'] dialog.sheet[data-kind='settings'] .sheet-body .range-row output {
   font-size: 14px;
   color: var(--phone-sub);
@@ -572,12 +619,14 @@
   min-height: 72px;
 }
 :root[data-system='android'] dialog.sheet[data-kind='settings'] .status-map {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   border-radius: 20px;
   background: var(--phone-paper);
   box-shadow: inset 0 0 0 var(--rule) var(--phone-rule);
   color: var(--fg);
 }
 :root[data-system='android'] dialog.sheet[data-kind='settings'] .status-map :is(span, b) {
+  overflow-wrap: anywhere;
   color: var(--phone-sub);
   font-size: 12px;
 }

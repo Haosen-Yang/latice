@@ -114,8 +114,15 @@
   height: 17px;
   stroke-width: 1.7;
 }
+.reading-workspace .selection-bar.excerpt-actions[data-icons='true'] button {
+  flex: 1 1 0;
+}
 .excerpt-actions span {
   font-size: 14px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+  line-height: 1.25;
 }
 .excerpt-actions i {
   width: 21px;

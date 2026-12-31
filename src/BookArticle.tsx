@@ -1,4 +1,4 @@
-import { memo, useLayoutEffect, useRef } from 'react'
+import { memo, useLayoutEffect, useMemo, useRef } from 'react'
 import type { ParsedDocument } from './formats/common'
 
 let fontId = 0
@@ -155,6 +155,10 @@ export const BookArticle = memo(function BookArticle({
   source?: ParsedDocument
 }) {
   const ref = useRef<HTMLElement>(null)
+  // React writes innerHTML again when its wrapper changes identity. A new
+  // paper colour only needs the palette pass below, never new paragraph
+  // nodes that detach selections, highlighting ranges or measured columns.
+  const body = useMemo(() => ({ __html: html }), [html, source])
   useLayoutEffect(() => {
     const article = ref.current
     if (article && source && html.includes('data-epub-detail=')) return publisherFaces(article, source)
@@ -175,7 +179,7 @@ export const BookArticle = memo(function BookArticle({
     <article
       data-epub-original={source ? '' : undefined}
       ref={ref}
-      dangerouslySetInnerHTML={{ __html: html }}
+      dangerouslySetInnerHTML={body}
     />
   )
 })

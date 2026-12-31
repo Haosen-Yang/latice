@@ -84,8 +84,8 @@ export class EraserPass {
   dirty?: Frame
   private grid: InkIndex
   private whole: boolean
-  private layer: string
-  constructor(grid: InkIndex, whole: boolean, layer: string) {
+  private layer?: string
+  constructor(grid: InkIndex, whole: boolean, layer?: string) {
     this.grid = grid
     this.whole = whole
     this.layer = layer

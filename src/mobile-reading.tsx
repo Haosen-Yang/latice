@@ -1,4 +1,4 @@
-import { uiText } from './i18n'
+import { interfaceLocale, uiText } from './i18n'
 import { readingNumber } from './reading-labels'
 import { useRef, useState, useLayoutEffect, type ReactNode } from 'react'
 import './reading-bars.css'
@@ -266,13 +266,23 @@ export function ReadingMenu({
           ? { theme: p.dayTheme === 4 ? 0 : p.dayTheme }
           : { dayTheme: p.theme, theme: 4 },
     )
-  const level = p.brightness < 0 ? 50 : p.brightness
-  const tools: [string, typeof List, ReaderAction][] = [
+  // Keep the last manual level when briefly following system brightness.
+  const manualLevel = useRef(50)
+  useLayoutEffect(() => {
+    if (p.brightness >= 0) manualLevel.current = p.brightness
+  }, [p.brightness])
+  const level = p.brightness < 0 ? manualLevel.current : p.brightness
+  const locale = interfaceLocale()
+  // Short captions keep the six controls legible on compact screens. The
+  // accessible names still describe the full actions.
+  const options = locale === 'de' ? 'Optionen' : uiText(locale === 'ru' ? '外观' : '设置')
+  const penCaption = ['de', 'fr', 'ru'].includes(locale) ? uiText('笔') : undefined
+  const tools: [string, typeof List, ReaderAction, string?][] = [
     ['目录', List, '目录'],
     ['笔记', NotebookPen, 'note'],
-    [fixed ? '批注' : '手写', PenLine, fixed ? 'annotate' : 'ink'],
-    imageBook ? ['原图', ZoomIn, 'photo'] : ['朗读', Headphones, 'voice'],
-    ['AI 助手', MessageCircle, 'ai'],
+    [fixed ? '批注' : '手写', PenLine, fixed ? 'annotate' : 'ink', penCaption],
+    imageBook ? ['查看原图', ZoomIn, 'photo', uiText('原图')] : ['朗读', Headphones, 'voice'],
+    ['AI 助手', MessageCircle, 'ai', 'AI'],
   ]
   const counter = pageLabel || chapter + 1 + ' / ' + total
   const detail = readingNumber(counter, paged || !!pageLabel)
@@ -287,7 +297,12 @@ export function ReadingMenu({
         <button data-ui-label="返回书架" aria-label={uiText('返回书架')} onClick={() => action('exit')}>
           <ChevronLeft size={27} />
         </button>
-        <button className="rbar-title" aria-label={uiText('查看目录')} onClick={() => action('目录')}>
+        <button
+          className="rbar-title"
+          aria-label={uiText('查看目录')}
+          aria-description={[name, title, detail].filter(Boolean).join(' · ')}
+          onClick={() => action('目录')}
+        >
           <strong className="cut">{name}</strong>
           <span className="rbar-sub">
             <span className="cut">{title}</span>
@@ -309,7 +324,7 @@ export function ReadingMenu({
           <Ellipsis />
         </button>
       </div>
-      <div className="rbar-bottom">
+      <div className="rbar-bottom" data-progress={!quick && !listening && p.showBar}>
         {quick ? (
           <div className="rbar-adjust" role="group" aria-label={uiText('快速调整')}>
             <div className="rbar-type">
@@ -325,7 +340,7 @@ export function ReadingMenu({
                   {Math.round(zoom * 100)}%
                 </button>
               ) : (
-                <span>{p.size}</span>
+                <output aria-label={uiText('字号')}>{p.size}</output>
               )}
               <button
                 aria-label={fixed ? uiText('放大') : uiText('增大字号')}
@@ -334,7 +349,7 @@ export function ReadingMenu({
               >
                 {fixed ? '+' : 'A'}
               </button>
-              <button onClick={night} aria-pressed={dark} aria-label={dark ? uiText('日间') : uiText('夜间')}>
+              <button onClick={night} aria-label={dark ? uiText('日间') : uiText('夜间')}>
                 {dark ? <Sun /> : <Moon />} {dark ? uiText('日间') : uiText('夜间')}
               </button>
               <button aria-label={uiText('全部阅读设置')} onClick={() => settings(fixed ? '背景' : '文字')}>
@@ -358,7 +373,7 @@ export function ReadingMenu({
               <button
                 aria-pressed={p.brightness === -1}
                 aria-label={uiText('跟随系统')}
-                onClick={() => patch({ brightness: p.brightness === -1 ? 50 : -1 })}
+                onClick={() => patch({ brightness: p.brightness === -1 ? level : -1 })}
               >
                 {uiText('自动')}
               </button>
@@ -411,14 +426,14 @@ export function ReadingMenu({
           </div>
         ) : null}
         <div className="rbar-actions" role="group" aria-label={uiText('常用工具')}>
-          {tools.map(([label, Icon, key]) => (
-            <button key={key} aria-label={key === 'photo' ? uiText('查看原图') : uiText(label)} onClick={() => action(key)}>
+          {tools.map(([label, Icon, key, caption]) => (
+            <button key={key} aria-label={uiText(label)} onClick={() => action(key)}>
               <Icon />
-              {key === 'ai' ? 'AI' : uiText(label)}
+              {caption ?? uiText(label)}
             </button>
           ))}
           <button aria-label={uiText('阅读设置')} aria-expanded={quick} onClick={() => expand(!quick)}>
-            <span aria-hidden="true">Aa</span>{uiText('设置')}
+            <span aria-hidden="true">Aa</span>{options}
           </button>
         </div>
       </div>

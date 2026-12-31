@@ -15,4 +15,11 @@
     <string name="listen_stop">読み上げを停止</string>
     <string name="opening_book">本を開いています…</string>
     <string name="cancel_opening">キャンセル</string>
+    <string name="quick_resume">続きを読む</string>
+    <string name="quick_note">メモを書く</string>
+    <string name="quick_ink">手書き</string>
+    <string name="quick_empty">本を一度開くと、ここから続きを読めます。</string>
+    <string name="quick_busy">先に現在の操作を完了してください。</string>
+    <string name="share_too_long">共有するテキストを短くしてください。</string>
+    <string name="share_unavailable">共有メニューを開けませんでした。</string>
 </resources>

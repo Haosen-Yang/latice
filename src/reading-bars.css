@@ -134,6 +134,9 @@
 }
 .rbar-sub > :last-child {
   flex-shrink: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -145,6 +148,9 @@
   color: #dc453e;
 }
 .reading-bars .rbar-actions {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(max-content, 1fr));
+  column-gap: 2px;
   margin: 0 7px;
   padding: 4px 5px;
   background: var(--reader-paper);
@@ -161,7 +167,6 @@
   background: var(--bar-hover);
 }
 .reader .reading-bars .rbar-actions button {
-  flex: 1;
   flex-direction: column;
   font-size: 12px;
   font-weight: 500;
@@ -174,6 +179,7 @@
 }
 .reader .reading-bars :is(button[aria-expanded='true'], .rbar-light button[aria-pressed='true']) {
   color: var(--action);
+  color: color-mix(in srgb, var(--action) 76%, var(--reader-ink));
 }
 .rbar-progress {
   position: relative;
@@ -195,7 +201,7 @@
 .reader .reading-bars input[type='range'] {
   flex: 1;
   appearance: none;
-  height: 42px;
+  height: 44px;
   min-width: 0;
   margin: 0 8px;
   padding: 0;
@@ -249,9 +255,10 @@
   width: 19px;
   height: 19px;
 }
-.rbar-type > :nth-child(2) {
+.rbar-type > output {
   min-width: 32px;
   text-align: center;
+  color: inherit;
 }
 .reader .rbar-type > button:first-child {
   font-size: 16px;
@@ -266,27 +273,45 @@
   gap: 6px;
   padding-left: 8px;
 }
-.reader .rbar-links button {
-  flex: 1;
+.reading-bars .rbar-adjust .rbar-links {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(min-content, 1fr));
 }
-@media (orientation: landscape) and (max-height: 540px) and (min-width: 580px) {
+/* Wrap long phrases at spaces rather than splitting the last letter off
+   adjacent, shorter German and French labels. */
+:root[data-system='android'][data-locale] .reader .reading-bars .rbar-adjust .rbar-links > button {
+  overflow-wrap: normal;
+  hyphens: manual;
+}
+@media (orientation: landscape) and (max-height: 540px) {
   .reading-bars .rbar-top {
     padding-block: var(--safe-top, 0px) 0;
-  }
-  .reading-bars .rbar-bottom:not(:has(.rbar-adjust)) {
-    display: grid;
-    grid-template-columns: 38% 1fr;
   }
   .reader .reading-bars .rbar-actions button {
     min-height: 44px;
     gap: 2px;
   }
 }
-@media (max-width: 334px) {
-  .reader .reading-bars button,
-  .reader .reading-bars .rbar-actions button {
-    min-width: 38px;
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 550px) {
+  .reading-bars .rbar-adjust {
+    display: grid;
+    grid-template-columns: minmax(314px, 1.5fr) minmax(0, 1fr);
+    column-gap: 12px;
   }
+  .rbar-links {
+    grid-column: 1 / -1;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 620px) {
+  /* When progress is hidden (or replaced by voice controls), keep using
+     the entire row for actions. Leave the scrubber enough space to drag. */
+  .reading-bars .rbar-bottom[data-progress='true'] {
+    display: grid;
+    padding-top: 7px;
+    grid-template-columns: minmax(226px, 38%) minmax(0, 1fr);
+  }
+}
+@media (max-width: 374px) {
   .rbar-adjust {
     padding-inline: 2px;
   }

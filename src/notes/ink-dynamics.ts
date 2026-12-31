@@ -30,12 +30,13 @@ export function readerPenSettings() {
     const prefs = JSON.parse(localStorage.getItem('latice-brushes') || '{}')
     return {
       pressure: prefs.pressure !== false,
+      hover: prefs.hover !== false,
       buttonErase: prefs.buttonErase !== false,
       sensitivity: Number.isFinite(prefs.sensitivity) ? prefs.sensitivity : 50,
       calibration: prefs.calibration as PressureRange | undefined,
     }
   } catch {
-    return { pressure: true, buttonErase: true, sensitivity: 50, calibration: undefined }
+    return { pressure: true, hover: true, buttonErase: true, sensitivity: 50, calibration: undefined }
   }
 }
 

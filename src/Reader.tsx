@@ -35,7 +35,7 @@ import { ctrl, nativeReader, penShortcut } from './harmony/platform'
 import { Glyph } from './Glyph'
 import { ScanText } from './notes/ScanText'
 import { shortcut } from './keyboard'
-import { QuickNote, Marks } from './Deferred'
+import { QuickNote, Marks, MobileInk } from './Deferred'
 import { Assistant, Extract } from './Deferred'
 import { Find, type Target } from './Find'
 import { BookThumbnail, PickReference, ReadingPad, Reference, Divider } from './Study'
@@ -239,7 +239,7 @@ export function Reader({
         : ''
   const columns = android && !paged && p.turnAxis === 'horizontal'
   const [pagesInSection, setPagesInSection] = useState(1)
-  const [stagedProgress, setStagedProgress] = useState<number>()
+  const [stagedProgress, setStagedProgress] = useState<{ chapter: number; percent: number }>()
   const paginating = stagedProgress !== undefined
   const [settingsTab, selectSettings] = useState<string>()
   const instruction =
@@ -410,6 +410,28 @@ export function Reader({
       : undefined
   const pageAxis = vertical ? 'scrollTop' : 'scrollLeft'
   const batch = columns && !vertical && !p.reverseSwipe && p.publisherLayout !== 'original'
+  const typeface = fontFamily(p, family, english)
+  // Reuse the geometry for pagination and margin marks. Changing brightness,
+  // night mode or the volume buttons must not restart a chapter's layout.
+  const flowStyle = useMemo(
+    () =>
+      ({
+        maxWidth: p.width,
+        fontSize: p.size,
+        letterSpacing: p.letter,
+        lineHeight: p.line,
+        fontFamily: typeface,
+        fontWeight: p.weight,
+        paddingBlock: p.top,
+        textAlign: p.align,
+        ['--para']: p.paragraph + 'em',
+      }) as React.CSSProperties,
+    [
+      p.width, p.size, p.letter, p.line, typeface, p.weight, p.top, p.align, p.paragraph,
+      // Geometry also depends on the parent inset and the flow's CSS attributes.
+      p.margin, p.indent, p.epubDirection, p.publisherLayout, p.reverseSwipe, columns,
+    ],
+  )
   const markup = useMemo(() => {
     if (!section || (android && (imageBook || presentation))) return ''
     const html = section.html
@@ -448,7 +470,9 @@ export function Reader({
     () => (pageNote?.id === 0 && pageNote.quote ? [pageNote, ...(book.marks || [])] : book.marks),
     [book.marks, pageNote],
   )
-  const pins = useHighlights(inner, area, current, chapter, previewMarks, !!pdf, motion, p, oldOffsets)
+  const { pins, readPins } = useHighlights(
+    inner, area, current, chapter, previewMarks, !!pdf, motion, flowStyle, oldOffsets,
+  )
   const visiblePins = pins.filter((pin) => pin.chapter === chapter && pin.mark.id)
   const flag = visiblePins.find((pin) => isBookmark(pin.mark))?.mark
   const comments = visiblePins.filter((pin) => !isBookmark(pin.mark))
@@ -479,6 +503,9 @@ export function Reader({
     setPanel(null)
   }
   function pageMark(text?: { quote: string; offset?: number }): Mark {
+    // Keyboard and launcher actions can arrive between two frames. Anchor
+    // the note to the committed destination, never the trailing page.
+    if (!text && motion.moving) motion.stop()
     if (current.current.ratio) batchLayout.current?.finish()
     return {
       id: 0,
@@ -496,6 +523,15 @@ export function Reader({
     window.getSelection()?.removeAllRanges()
     select('')
   }
+  function beginNote(handwriting: boolean) {
+    writeWithPen(handwriting)
+    if (!android) {
+      setPanel('note')
+      return
+    }
+    if (handwriting) void MobileInk.warm().catch(() => {})
+    openPageNote(selection ? selectedMark() : pageMark())
+  }
   async function removePageMark(mark: Mark) {
     await organizeNotes([{ key: book.id + '/' + mark.id, book, mark }], { kind: 'trash' }, update)
     if (!isBookmark(mark)) notify(uiText('已移到最近删除'))
@@ -505,10 +541,15 @@ export function Reader({
     if (panel === 'central') close()
     flagPending.current = true
     try {
-      if (flag) await removePageMark(flag)
+      let active = flag
+      if (motion.moving || positionTimer.current !== undefined) {
+        motion.stop()
+        active = readPins.current?.()?.find((pin) => pin.mark.id && isBookmark(pin.mark))?.mark
+      }
+      if (active) await removePageMark(active)
       else await addNote(book, pageMark())
       // A pull already announces its action at the top of the page.
-      if (panel === 'central') notify(flag ? uiText('已取消书签') : uiText('已添加书签'))
+      if (panel === 'central') notify(active ? uiText('已取消书签') : uiText('已添加书签'))
     } catch {
       notify(uiText('书签未能更新，请检查可用空间'))
     } finally {
@@ -541,6 +582,7 @@ export function Reader({
   function capturePosition(exact = true) {
     // A provisional page count must never escape into history or sync.
     // A local character anchor can already be captured on the visible page.
+    if (exact && motion.moving) motion.stop()
     if (exact && current.current.ratio) batchLayout.current?.finish()
     const flow = inner.current
     if (
@@ -550,11 +592,20 @@ export function Reader({
       motion.moving ||
       pull.active() ||
       flow.dataset.chapterIndex !== String(current.current.chapter) ||
-      document.querySelector('dialog[open]') ||
-      flow.closest('.reader')?.querySelector('[data-kind="reading-menu"]')
+      document.querySelector('dialog[open]')
     )
       return
+    // A seek can settle while the top and bottom bars are still open.
+    // The caret probe accepts only text in the article, never a toolbar label.
     current.current = positionWithText(current.current, flow)
+  }
+  function anchorBeforeLayout() {
+    if (!android || paged) return
+    motion.stop()
+    capturePosition(false)
+    // A text anchor is sufficient to restart pagination. Fall back to the
+    // full percentage only on a page without any usable text.
+    if (current.current.ratio && current.current.textOffset === undefined) batchLayout.current?.finish()
   }
   // Passive cleanup runs after React has already detached the article.
   useLayoutEffect(
@@ -821,13 +872,12 @@ export function Reader({
       }
       restore()
     }
-    // Only a real saved text anchor can identify the first visible page
-    // before the whole chapter is measured. Percent-only positions, explicit
-    // jumps, and the final page still require an exact chapter extent.
+    // A saved anchor or the line held during a size change identifies the
+    // first viewport without laying out all following pages. Percent-only
+    // positions, initial jumps and the final page need the exact extent.
     const at = current.current
     const resumeOffset =
-      firstLayout.current &&
-      !initial &&
+      (!firstLayout.current || !initial) &&
       !hit &&
       at.ratio > 0 &&
       at.ratio < 1 &&
@@ -853,7 +903,12 @@ export function Reader({
         )
       : undefined
     batchLayout.current = runs
-    setStagedProgress(runs?.pending() ? at.percent : undefined)
+    // A size change can interrupt an earlier batch. Its ratio describes a
+    // prefix, so keep showing the last known progress for the same chapter.
+    const percent = resumeOffset !== undefined && stagedProgress?.chapter === chapter
+      ? stagedProgress.percent
+      : at.percent
+    setStagedProgress(runs?.pending() ? { chapter, percent } : undefined)
     restore()
     if (android && !pdf) resumeMotion()
     let frame = 0
@@ -892,7 +947,7 @@ export function Reader({
       container.removeEventListener('load', refresh, true)
       document.fonts.removeEventListener('loadingdone', refresh)
     }
-  }, [chapter, p, scale, focus, family, english, markup, ratioOnlyMark])
+  }, [chapter, flowStyle, scale, focus, markup, ratioOnlyMark])
   useEffect(() => {
     if (initial) go(initial.chapter, initial.ratio, true, false, initial.textOffset)
     else if (paged && !recorded) go(0)
@@ -946,6 +1001,22 @@ export function Reader({
       go(chapter + direction, direction === 1 ? 0 : 1)
     else node.scrollBy({ top: direction * node.clientHeight * 0.88, behavior: 'smooth' })
   }
+  // A launcher shortcut should keep the page and its anchor, just like
+  // the keyboard shortcut. Never replace a live editor or ongoing stroke.
+  useLayoutEffect(() => {
+    if (!android) return
+    function note(event: Event) {
+      if (panel === 'note') {
+        event.preventDefault()
+        return
+      }
+      if ((panel && !bars) || pictures || side || inking()) return
+      event.preventDefault()
+      beginNote((event as CustomEvent<string>).detail === 'ink')
+    }
+    document.addEventListener('latice-reader-note', note)
+    return () => document.removeEventListener('latice-reader-note', note)
+  })
   // Make reader shortcuts available on the first frame, even after an asynchronous import.
   useLayoutEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -970,7 +1041,12 @@ export function Reader({
           e.preventDefault()
           const by = e.key === '-' ? -1 : 1
           if (paged) zoom(Math.min(4, Math.max(0.4, scale + by * 0.2)))
-          else change({ ...p, size: Math.min(48, Math.max(12, p.size + by)) })
+          else {
+            // Take the same anchor as the on-screen size controls before
+            // changing the font. A turn may not have reached its save timer.
+            anchorBeforeLayout()
+            change({ ...p, size: Math.min(48, Math.max(12, p.size + by)) })
+          }
           return
         }
         if (command(e, 'Home') || command(e, 'End')) {
@@ -992,10 +1068,8 @@ export function Reader({
         return
       }
       if (!panel && (shortcut(e) || penShortcut(e) || ctrl(e, 'n'))) {
-        writeWithPen(penShortcut(e))
         e.preventDefault()
-        if (android && !penShortcut(e)) openPageNote(selection ? selectedMark() : pageMark())
-        else setPanel('note')
+        beginNote(penShortcut(e))
         return
       }
       if ((marking || bars) && e.key === 'Escape') return close()
@@ -1013,6 +1087,7 @@ export function Reader({
       else if (e.key === ']') retrace(true)
       else if (e.key.toLowerCase() === 't') android ? mobileMenu() : setPanel('tools')
       else if (e.key.toLowerCase() === 'j') {
+        anchorBeforeLayout()
         setSide('pad')
         requestAnimationFrame(() =>
           document.querySelector<HTMLTextAreaElement>('.study-pad textarea')?.focus(),
@@ -1268,6 +1343,7 @@ export function Reader({
     return () => view.removeEventListener('touchend', release)
   })
   function openSettings(t?: string) {
+    if (!panel) anchorBeforeLayout()
     parentPanel.current = panel === 'guide' || panel === 'central' ? panel : null
     selectSettings(t)
     setPanel('settings')
@@ -1331,8 +1407,7 @@ export function Reader({
         annotate()
         break
       case 'ink':
-        writeWithPen(true)
-        setPanel('note')
+        beginNote(true)
         break
       case 'note':
         openPageNote(pageMark())
@@ -1416,7 +1491,7 @@ export function Reader({
   )
   // A page near the temporary end can look like 80% of a chapter that
   // actually has hundreds of pages. Show only the last known percentage.
-  const progress = stagedProgress ?? place.percent
+  const progress = stagedProgress?.chapter === chapter ? stagedProgress.percent : place.percent
   const pageLabel = columns
     ? chapterPage + ' / ' + (paginating ? '…' : pagesInSection)
     : chapter + 1 + ' / ' + count
@@ -1427,10 +1502,7 @@ export function Reader({
       className="icon tablet-write"
       title={nativeApple ? uiText('全屏手写 (⇧⌘P)') : uiText('全屏手写 (Ctrl+Shift+P)')}
       aria-label={nativeApple ? uiText('全屏手写 (⇧⌘P)') : uiText('全屏手写 (Ctrl+Shift+P)')}
-      onClick={() => {
-        writeWithPen(true)
-        setPanel('note')
-      }}
+      onClick={() => beginNote(true)}
     >
       <Glyph name="nib" />
     </button>
@@ -1808,21 +1880,7 @@ export function Reader({
             className={
               pdf ? 'pdf-wrap' : 'flow' + (p.indent && !paged ? ' indent' : '') + (paged ? ' slides' : '')
             }
-            style={
-              pdf
-                ? undefined
-                : ({
-                    maxWidth: p.width,
-                    fontSize: p.size,
-                    letterSpacing: p.letter,
-                    lineHeight: p.line,
-                    fontFamily: fontFamily(p, family, english),
-                    fontWeight: p.weight,
-                    paddingBlock: p.top,
-                    textAlign: p.align,
-                    ['--para']: p.paragraph + 'em',
-                  } as React.CSSProperties)
-            }
+            style={pdf ? undefined : flowStyle}
           >
             {pdf ? (
               <Suspense fallback={<p>{uiText('正在渲染页面…')}</p>}>
@@ -2732,7 +2790,7 @@ export function Reader({
                 book={other}
                 start={other.id === book.id ? place : (entries[other.id]?.progress ?? beginning)}
                 primaryChapter={chapter}
-                typeface={fontFamily(p, family, english)}
+                typeface={typeface}
                 publisherLayout={p.publisherLayout}
                 publisherColors={p.publisherColors}
                 change={() => setPanel('pick')}

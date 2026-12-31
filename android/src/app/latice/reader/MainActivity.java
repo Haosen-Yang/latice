@@ -44,6 +44,8 @@ public final class MainActivity extends Activity {
     private static final int OPEN = 11, SAVE = 12;
     private final Exporter files = new Exporter();
     private final IncomingDocuments incoming = new IncomingDocuments();
+    private final HomeActions homeActions = new HomeActions();
+    private final Runnable refreshActions = () -> homeActions.refresh(this);
     private final AtomicReference<String> pairing = new AtomicReference<>("");
     private final AtomicReference<String> readingBook = new AtomicReference<>("");
     private final AtomicReference<String> interrupted = new AtomicReference<>("");
@@ -93,8 +95,14 @@ public final class MainActivity extends Activity {
         // Present the first native frame concurrently with navigation, before V8 starts.
         boolean motion = android.provider.Settings.Global.getFloat(getContentResolver(),
                 android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0;
-        if (state == null && !acceptPairing(getIntent()))
-            incoming.receive(this, getIntent(), this::refreshIncoming);
+        Intent launch = getIntent();
+        if (state == null && !homeActions.receive(launch) && !acceptPairing(launch))
+            incoming.receive(this, launch, this::refreshIncoming);
+        // Once queued, don't retain a second copy of the sender's text or
+        // attachments for the lifetime of an open book.
+        if (launch != null && (Intent.ACTION_SEND.equals(launch.getAction())
+                || Intent.ACTION_SEND_MULTIPLE.equals(launch.getAction())))
+            setIntent(new Intent(this, MainActivity.class).setAction(Intent.ACTION_MAIN));
         if (state == null && motion) {
             showLaunch(dark);
             // Submit the animated vector before WebView construction occupies the UI thread.
@@ -104,7 +112,7 @@ public final class MainActivity extends Activity {
 
     private void startReader() {
         if (isFinishing() || isDestroyed() || web != null) return;
-        web = new WebView(this);
+        web = new ReaderWebView(this);
         web.setBackgroundColor(shelfColor);
         root.addView(web, 0, new FrameLayout.LayoutParams(-1,-1));
         voice = new LaticeVoice(web);
@@ -149,7 +157,9 @@ public final class MainActivity extends Activity {
 
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        if (acceptPairing(intent)) {
+        if (homeActions.receive(intent)) {
+            if (web != null) web.evaluateJavascript("window.dispatchEvent(new Event('latice-quick'))", null);
+        } else if (acceptPairing(intent)) {
             if (web != null) web.evaluateJavascript("window.dispatchEvent(new Event('latice-pair'))", null);
         } else if (incoming.receive(this, intent, this::refreshIncoming)) refreshIncoming();
     }
@@ -508,11 +518,57 @@ public final class MainActivity extends Activity {
 
     public final class ReadingControls {
         private final WebView owner = web;
+        @JavascriptInterface public String takeHomeAction() {
+            if (owner != web) return "";
+            String action = homeActions.consume();
+            // A shortcut can be the first interaction after launch. In touch
+            // mode Android may not yet have given the WebView input focus.
+            if ("note".equals(action)) owner.post(() -> {
+                if (owner == web && !owner.hasFocus()) owner.requestFocus();
+            });
+            return action;
+        }
+        @JavascriptInterface public void homeActionUnavailable(boolean empty) {
+            if (owner == web) toast(empty ? R.string.quick_empty : R.string.quick_busy);
+        }
+        @JavascriptInterface public void noteInputReady() {
+            // Programmatic DOM focus on a cold WebView can create the input
+            // connection without showing the IME. Respect physical keyboards.
+            owner.postOnAnimation(() -> {
+                if (owner != web || paused || isFinishing() || !owner.hasWindowFocus()) return;
+                if (!owner.hasFocus()) owner.requestFocus();
+                android.view.inputmethod.InputMethodManager ime =
+                        getSystemService(android.view.inputmethod.InputMethodManager.class);
+                if (ime != null) ime.showSoftInput(owner, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT);
+            });
+        }
         @JavascriptInterface public String incomingDocuments() {
             return owner == web ? incoming.peek() : "";
         }
         @JavascriptInterface public void finishIncoming(int ticket) {
             if (owner == web) incoming.finish(ticket);
+        }
+        @JavascriptInterface public void excerptActions(boolean visible) {
+            runOnUiThread(() -> {
+                if (owner == web && !isDestroyed()) ((ReaderWebView) owner).excerptActions(visible);
+            });
+        }
+        @JavascriptInterface public void shareText(String selection) {
+            if (owner != web || selection == null || selection.isEmpty()) return;
+            if (selection.length() > IncomingDocuments.TEXT_LIMIT) {
+                toast(R.string.share_too_long);
+                return;
+            }
+            runOnUiThread(() -> {
+                if (owner != web || isFinishing() || isDestroyed() || !owner.hasWindowFocus()) return;
+                Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain")
+                        .putExtra(Intent.EXTRA_TEXT, selection);
+                try {
+                    startActivity(Intent.createChooser(send, null));
+                } catch (android.content.ActivityNotFoundException | SecurityException unavailable) {
+                    toast(R.string.share_unavailable);
+                }
+            });
         }
         @JavascriptInterface public String retryLabel() {
             return InterfaceLanguage.strings(MainActivity.this).getString(R.string.reload_library);
@@ -524,7 +580,9 @@ public final class MainActivity extends Activity {
             return InterfaceLanguage.choice(visualPrefs);
         }
         @JavascriptInterface public boolean setLanguage(String tag) {
-            return owner == web && InterfaceLanguage.select(visualPrefs, tag);
+            if (owner != web || !InterfaceLanguage.select(visualPrefs, tag)) return false;
+            root.post(refreshActions);
+            return true;
         }
         @JavascriptInterface public String runtimeInfo() {
             android.content.pm.PackageInfo provider = WebView.getCurrentWebViewPackage();
@@ -874,6 +932,7 @@ public final class MainActivity extends Activity {
         String current = InterfaceLanguage.system().toLanguageTag();
         if (current.equals(lastSystemLanguage)) return;
         lastSystemLanguage = current;
+        root.post(refreshActions);
         web.evaluateJavascript("window.dispatchEvent(new Event('languagechange'))", null);
     }
 
@@ -897,9 +956,13 @@ public final class MainActivity extends Activity {
         paused = false;
         if (web != null) web.onResume();
         checkSystemLanguage();
+        root.removeCallbacks(refreshActions);
+        root.postDelayed(refreshActions, 1800);
     }
 
     @Override protected void onDestroy() {
+        root.removeCallbacks(refreshActions);
+        homeActions.close();
         incoming.close();
         pageSwipe.reset();
         stopRefresh();

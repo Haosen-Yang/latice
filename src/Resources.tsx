@@ -172,12 +172,13 @@ function ImageControl({ onReady, onClear }: Props) {
         <button
           type="button"
           className={'secondary inline' + (name ? '' : ' full')}
+          aria-label={busy ? uiText('正在载入…') : name ? uiText('更换') : uiText('选择本地背景图')}
           disabled={busy}
           onClick={() => input.current?.click()}
           style={{ flexShrink: 0 }}
         >
           {busy ? <LoaderCircle className="spin" size={16} /> : <ImagePlus size={16} />}
-          {busy ? uiText('正在载入…') : (name ? uiText('更换') : uiText('导入本地')) + uiText('背景图')}
+          {busy ? uiText('正在载入…') : name ? uiText('更换') : uiText('导入')}
         </button>
         {name && (
           <>

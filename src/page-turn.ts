@@ -51,7 +51,11 @@ export function tapDirection(x: number) {
 // A fixed page represents the end of its interval. A flowing chapter has a
 // position within the interval, including its last line at the end of a book.
 export function seekPosition(ratio: number, count: number, paged: boolean) {
-  const scaled = Math.max(0, Math.min(1, ratio)) * count;
+  const raw = Math.max(0, Math.min(1, ratio)) * count;
+  // A slider can reach an exact boundary such as 29 / 100. Floating-point
+  // multiplication may put it just inside the adjacent chapter or PDF page.
+  const nearest = Math.round(raw);
+  const scaled = Math.abs(raw - nearest) <= Number.EPSILON * raw ? nearest : raw;
   if (paged) return { chapter: Math.max(0, Math.ceil(scaled) - 1), ratio: 0 };
   const chapter = Math.min(count - 1, Math.floor(scaled));
   return { chapter, ratio: scaled - chapter };

@@ -15,4 +15,11 @@
     <string name="listen_stop">읽기 종료</string>
     <string name="opening_book">책 여는 중…</string>
     <string name="cancel_opening">취소</string>
+    <string name="quick_resume">이어 읽기</string>
+    <string name="quick_note">빠른 메모</string>
+    <string name="quick_ink">손글씨</string>
+    <string name="quick_empty">먼저 책을 열면 다음부터 여기서 이어 읽을 수 있습니다.</string>
+    <string name="quick_busy">현재 작업을 먼저 완료하세요.</string>
+    <string name="share_too_long">공유할 내용을 더 짧게 선택하세요.</string>
+    <string name="share_unavailable">공유 메뉴를 열 수 없습니다.</string>
 </resources>

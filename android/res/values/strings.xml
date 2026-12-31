@@ -15,4 +15,11 @@
     <string name="listen_stop">Stop reading</string>
     <string name="opening_book">Opening book…</string>
     <string name="cancel_opening">Cancel</string>
+    <string name="quick_resume">Continue</string>
+    <string name="quick_note">Quick note</string>
+    <string name="quick_ink">Handwrite</string>
+    <string name="quick_empty">Open a book first to resume reading.</string>
+    <string name="quick_busy">Finish your current task first.</string>
+    <string name="share_too_long">Select a shorter passage to share.</string>
+    <string name="share_unavailable">Couldn’t open the share sheet.</string>
 </resources>

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState, type RefObject } from 'react'
+import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import type { Mark, Position } from './library'
 import type { PageMotion } from './page-turn'
 import { android } from './android'
@@ -47,6 +47,7 @@ export function useHighlights(
   oldOffsets?: OldOffsets,
 ) {
   const [pins, setPins] = useState<PagePin[]>([])
+  const readPins = useRef<(() => PagePin[] | undefined) | undefined>(undefined)
   useLayoutEffect(() => {
     const root = inner.current!,
       view = area.current!
@@ -156,6 +157,13 @@ export function useHighlights(
         cursor = pin.top + step
       }
       setPins((old) => (!next.length && !old.length ? old : next))
+      return next
+    }
+    // A shortcut may toggle a bookmark before the queued scroll/rAF pair
+    // updates the ribbon. Reuse the live bindings at the settled destination.
+    readPins.current = () => {
+      cancelAnimationFrame(frame)
+      return measure()
     }
     const bind = () => {
       clear()
@@ -210,6 +218,7 @@ export function useHighlights(
       document.fonts.addEventListener('loadingdone', refresh)
     }
     return () => {
+      readPins.current = undefined
       unsubscribe()
       cancelAnimationFrame(frame)
       size.disconnect()
@@ -221,5 +230,5 @@ export function useHighlights(
       style.remove()
     }
   }, [inner, area, current, chapter, marks, pdf, motion, layout, oldOffsets])
-  return pins
+  return { pins, readPins }
 }

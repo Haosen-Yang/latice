@@ -15,4 +15,11 @@
     <string name="listen_stop">Остановить чтение</string>
     <string name="opening_book">Открытие книги…</string>
     <string name="cancel_opening">Отмена</string>
+    <string name="quick_resume">Продолжить</string>
+    <string name="quick_note">Заметка</string>
+    <string name="quick_ink">От руки</string>
+    <string name="quick_empty">Откройте книгу, чтобы потом продолжить чтение здесь.</string>
+    <string name="quick_busy">Сначала завершите текущее действие.</string>
+    <string name="share_too_long">Выберите более короткий отрывок.</string>
+    <string name="share_unavailable">Не удалось открыть меню отправки.</string>
 </resources>

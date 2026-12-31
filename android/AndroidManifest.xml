@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="app.latice.reader" android:versionCode="23" android:versionName="0.9.0">
+    package="app.latice.reader" android:versionCode="24" android:versionName="0.9.1">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -48,7 +48,12 @@
                 <data android:mimeType="text/markdown" />
                 <data android:mimeType="text/csv" />
             </intent-filter>
-            <!-- Plain-text shares usually contain a message or a link, not a book. -->
+            <!-- A single text share can be a TXT attachment or a note preview. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <action android:name="android.intent.action.SEND_MULTIPLE" />

@@ -122,6 +122,17 @@ dialog.library-progress::backdrop {
   flex-shrink: 0;
   color: var(--action);
 }
+.sheet .incoming-excerpt {
+  max-height: 40vh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 400 17px/1.55 var(--ui);
+  padding-block: 6px 16px;
+  border-bottom: 1px solid var(--phone-rule);
+  user-select: text;
+}
 .sheet .import-results > button {
   display: flex;
   justify-content: center;

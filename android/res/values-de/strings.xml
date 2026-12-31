@@ -15,4 +15,11 @@
     <string name="listen_stop">Vorlesen beenden</string>
     <string name="opening_book">Buch wird geöffnet…</string>
     <string name="cancel_opening">Abbrechen</string>
+    <string name="quick_resume">Weiterlesen</string>
+    <string name="quick_note">Kurznotiz</string>
+    <string name="quick_ink">Handschrift</string>
+    <string name="quick_empty">Öffne ein Buch, um hier weiterlesen zu können.</string>
+    <string name="quick_busy">Schließe zuerst den aktuellen Vorgang ab.</string>
+    <string name="share_too_long">Wähle zum Teilen eine kürzere Passage aus.</string>
+    <string name="share_unavailable">Das Teilen-Menü konnte nicht geöffnet werden.</string>
 </resources>

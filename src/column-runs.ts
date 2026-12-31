@@ -1,4 +1,5 @@
 import { columnForOffset } from './reader-resume'
+import { composing } from './keyboard'
 
 // Long, flat text chapters can put thousands of paragraphs into one
 // uninterruptible multicolumn layout. Separate the fragmentation contexts,
@@ -59,10 +60,11 @@ export function prepareColumns(
   const runs = article.firstElementChild?.hasAttribute('data-column-run')
     ? (Array.from(article.children) as HTMLElement[])
     : undefined
-  const stage = canStage && !runs?.[0].style.marginRight
+  // A font change can reuse the same run nodes. measure() replaces their
+  // old margins before display, so the hidden tail can remain deferred.
   // A long chapter's first run alone can have dozens of pages. Reveal that
   // run by paragraph first, then retain its original boundaries and margins.
-  const head = stage && (runs || progressive) ? paragraphs(runs?.[0] ?? article) : undefined
+  const head = canStage && (runs || progressive) ? paragraphs(runs?.[0] ?? article) : undefined
   if (!runs && !head) return
   const groups = head ? (runs ? [...head, ...runs.slice(1)] : head) : runs!
   if (runs) article.dataset.columnRuns = ''
@@ -104,12 +106,11 @@ export function prepareColumns(
   function command(event: Event) {
     // A normal turn, or opening/dismissing the toolbar, doesn't need the
     // final page count. Seeking and saving explicitly request final geometry.
-    if (
-      event.type === 'pointerdown' &&
-      event.target instanceof Element &&
-      event.target.closest('.read-area,[data-kind="reading-menu"]')
-    )
-      return
+    if (event.target instanceof Element) {
+      if (event.target.closest('[data-kind="reading-menu"],[data-kind="settings"],.study-side,.study-grip')) return
+      if (event.type === 'pointerdown' && event.target.closest('.read-area')) return
+    }
+    if (event instanceof KeyboardEvent && composing(event)) return
     if (
       event instanceof KeyboardEvent &&
       [
@@ -118,6 +119,12 @@ export function prepareColumns(
         ' ',
         'PageDown',
         'PageUp',
+        '+',
+        '=',
+        '-',
+        ',',
+        'j',
+        'J',
         'Escape',
         'Control',
         'Shift',
@@ -135,7 +142,7 @@ export function prepareColumns(
     clearTimeout(timer)
     window.removeEventListener('pointerdown', command, true)
     window.removeEventListener('keydown', command, true)
-    window.removeEventListener('wheel', finish, true)
+    window.removeEventListener('wheel', command, true)
   }
   function finish() {
     if (at >= groups.length) return
@@ -185,7 +192,7 @@ export function prepareColumns(
     if (at >= groups.length) detach()
     redraw()
   }
-  if (stage) {
+  if (canStage) {
     if (resumeOffset === undefined) at = boundary()
     else {
       // Offsets count UTF-16 units in the unchanged article, including ruby.
@@ -216,7 +223,7 @@ export function prepareColumns(
     // A command that needs chapter geometry always sees exact page counts.
     window.addEventListener('pointerdown', command, true)
     window.addEventListener('keydown', command, true)
-    window.addEventListener('wheel', finish, true)
+    window.addEventListener('wheel', command, true)
   }
   return {
     finish,

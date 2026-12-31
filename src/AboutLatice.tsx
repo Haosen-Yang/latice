@@ -4,7 +4,7 @@ import { ChevronRight, Download, Archive, Copy } from 'lucide-react'
 import { Drawer } from './Drawer'
 import './about-latice.css'
 
-const version = '0.9.0'
+const version = '0.9.1'
 function AboutContent({ close, backup }: { close: () => void; backup: () => void }) {
   const [info] = useState(() => window.LaticeReading?.runtimeInfo?.() || '')
   const [copied, status] = useState('')
@@ -38,6 +38,13 @@ function AboutContent({ close, backup }: { close: () => void; backup: () => void
           <strong>latice</strong> <span>{uiText('版本')} {version}</span>
         </div>
         <h3>{uiText('这版新用法')}</h3>
+        {window.LaticeReading?.showDownloads && (
+          <>
+            <p>{uiText('长按桌面上的 latice 图标，直接继续阅读、随手记或手写。')}</p>
+            <p>{uiText('选中文字，点「…」分享选文。也可以从其他应用把文字分享到 latice，预览后存为笔记。')}</p>
+            <p>{uiText('在 PDF 上再点一次橡皮，可以切换整笔擦与局部擦。')}</p>
+          </>
+        )}
         {window.LaticeReading?.showDownloads && (
           <p>{uiText('在文件管理器中选择「打开方式」或「分享」，选 latice 就能导入。已有的书会从上次读到的地方打开。')}</p>
         )}

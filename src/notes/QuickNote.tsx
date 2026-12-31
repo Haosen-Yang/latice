@@ -242,7 +242,7 @@ export function QuickNote({
   notify: (s: string) => void
 }) {
   const free = book.id === notebook.id
-  const [compact, setCompact] = useState(onPage)
+  const [compact, setCompact] = useState(onPage && !handwriting)
   const [removing, setRemoving] = useState(false)
   const [arranging, arrange] = useState(false)
   const [beforeRestore, remember] = useState<Draft>()
@@ -262,7 +262,8 @@ export function QuickNote({
           anchor.at.chapter,
           anchor.quote
             ? (anchor.offset ?? anchor.quote.slice(0, 50))
-            : onPage
+            // Keep the existing handwriting draft key when entering from a page.
+            : onPage && !handwriting
               ? 'page-' + (anchor.offset ?? anchor.at.ratio)
               : '',
         ]
@@ -394,6 +395,14 @@ export function QuickNote({
     const target = editor.current
     if (!target) return
     focusText(target, android && latest.current.revision ? target.value.length : 0)
+    if (!android) return
+    const frame = requestAnimationFrame(() => {
+      const active = document.activeElement
+      if (document.hidden || (active !== target && !active?.matches('.en-live[contenteditable]'))) return
+      const host = window.LaticeReading as { noteInputReady?: () => void } | undefined
+      host?.noteInputReady?.()
+    })
+    return () => cancelAnimationFrame(frame)
   }, [handwriting, ready, !!existing, compact])
   useLayoutEffect(() => {
     const input = editor.current

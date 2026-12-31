@@ -1,6 +1,9 @@
-import { uiText } from './i18n'
+import { interfaceLocale, uiText } from './i18n'
 import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
-import { Check, Ellipsis, GripVertical, Headphones, Highlighter, NotebookPen, X } from 'lucide-react'
+import {
+  BookOpenText, Check, ChevronLeft, ChevronRight, Copy, Ellipsis, GripVertical, Headphones,
+  Highlighter, NotebookPen, Palette, Share, SquarePen, TextSelect, X,
+} from 'lucide-react'
 import { Glyph } from './Glyph'
 import { extendPage } from './selection-page'
 
@@ -37,6 +40,18 @@ export function SelectionTools({
   const quote = useRef<{ x: number; y: number } | undefined>(undefined)
   const bar = useRef<HTMLDivElement>(null)
   const sample = useRef<Range | undefined>(undefined)
+  const host = window.LaticeReading as {
+    shareText?: (text: string) => void
+    excerptActions?: (visible: boolean) => void
+  } | undefined
+  const visible = !!box
+  useLayoutEffect(() => {
+    if (!visible || !host?.excerptActions) return
+    host.excerptActions(true)
+    return () => host.excerptActions?.(false)
+  }, [visible, host])
+  // Long translations cannot share a single line with six touch targets.
+  const icons = !interfaceLocale().startsWith('zh')
   function dismiss() {
     window.getSelection()?.removeAllRanges()
   }
@@ -151,6 +166,7 @@ export function SelectionTools({
       <div
         ref={bar}
         className="selection-bar excerpt-actions"
+        data-icons={icons && (mode === 'main' || mode === 'more')}
         data-below={!box?.above}
         role="group"
         aria-label={uiText('选文操作')}
@@ -160,12 +176,22 @@ export function SelectionTools({
       >
         {mode === 'main' && (
           <>
-            <button onClick={() => void copy()}>{uiText('复制')}</button>
-            <button onClick={() => highlight()}>{uiText('划线')}</button>
-            {/\p{Script=Han}/u.test(value) && <button onClick={dictionary}>{uiText('查字')}</button>}
-            <button onClick={note}>{uiText('记笔记')}</button>
-            <button onClick={ai}>
-              <Glyph name="assistant" />{uiText('问 AI')}
+            <button aria-label={uiText('复制')} onClick={() => void copy()}>
+              {icons ? <Copy /> : uiText('复制')}
+            </button>
+            <button aria-label={uiText('划线')} onClick={() => highlight()}>
+              {icons ? <Highlighter /> : uiText('划线')}
+            </button>
+            {/\p{Script=Han}/u.test(value) && (
+              <button aria-label={uiText('查字')} onClick={dictionary}>
+                {icons ? <BookOpenText /> : uiText('查字')}
+              </button>
+            )}
+            <button aria-label={uiText('记笔记')} onClick={note}>
+              {icons ? <SquarePen /> : uiText('记笔记')}
+            </button>
+            <button aria-label={uiText('问 AI')} onClick={ai}>
+              <Glyph name="assistant" />{!icons && uiText('问 AI')}
             </button>
             <button aria-label={uiText('更多选文操作')} onClick={() => show('more')}>
               <Ellipsis />
@@ -175,17 +201,22 @@ export function SelectionTools({
         {mode === 'more' && (
           <>
             <button aria-label={uiText('调整选文')} onClick={() => show('range')}>
-              {uiText('调整')}
+              {icons ? <TextSelect /> : uiText('调整')}
             </button>
             <button aria-label={uiText('划线颜色')} onClick={() => show('color')}>
-              <Highlighter />
+              <Palette />
             </button>
             <button aria-label={uiText('朗读选文')} onClick={voice}>
               <Headphones />
             </button>
+            {host?.shareText && (
+              <button aria-label={uiText('分享选文')} onClick={() => host.shareText?.(value)}>
+                <Share />
+              </button>
+            )}
             <button aria-label={uiText('摘到随读笔记')} onClick={pad}>
               <NotebookPen />
-              {uiText('摘录')}
+              {!icons && uiText('摘录')}
             </button>
             <button aria-label={uiText('返回选文操作')} onClick={() => show('main')}>
               <X />
@@ -197,11 +228,11 @@ export function SelectionTools({
             {root.dataset.pages === 'true' && root.querySelector('article') ? (
               <>
                 <button aria-label={uiText('向上一页扩选')} onClick={() => extend(-1)}>
-                  {uiText('‹ 上页')}
+                  {icons ? <ChevronLeft /> : uiText('‹ 上页')}
                 </button>
                 <span>{uiText('拖动两端')}</span>
                 <button aria-label={uiText('向下一页扩选')} onClick={() => extend(1)}>
-                  {uiText('下页 ›')}
+                  {icons ? <ChevronRight /> : uiText('下页 ›')}
                 </button>
               </>
             ) : (

@@ -1,4 +1,5 @@
 import { android } from './android'
+import { useHomeAction } from './home-actions'
 import { prepareChapter } from './prepare-chapter'
 import { recentDocument } from './reading-cache'
 import {
@@ -31,7 +32,7 @@ import { ctrl, harmony, nativeReader, penShortcut, showShortcuts } from './harmo
 import { Keyboard } from 'lucide-react'
 import './harmony/tablet.css'
 import { shortcut } from './keyboard'
-import { QuickNote, Marks, loadQuickNote } from './Deferred'
+import { QuickNote, Marks, MobileInk, loadQuickNote } from './Deferred'
 import type { Target } from './Find'
 import { markTarget } from './page-anchors'
 import { scheduleKey } from './notes/review'
@@ -129,6 +130,7 @@ import './ai/reading-companion.css'
 import './phone-finishing.css'
 import { LibraryProgress, ImportResults, type LibraryTask, type ImportReport } from './ImportProgress'
 import { IncomingBooks } from './IncomingBooks'
+import { noteTitle } from './notes/organize'
 import bundledExcerpts from './shelf-excerpts.json'
 import { sectionLabel } from './reading-labels'
 const Personal = lazy(() => import('./Personal'))
@@ -492,6 +494,10 @@ function App() {
   const choosingBook = panel === 'menu' && (!!readingIntent || section === 'info')
   const [settingsTab, setSettingsTab] = useState<string>()
   const [inkFirst, writeWithPen] = useState(quick === 'ink')
+  useEffect(() => {
+    // Load the canvas alongside the editor and its local draft, not after both.
+    if (android && inkFirst && panel === 'note') void MobileInk.warm().catch(() => {})
+  }, [inkFirst, panel])
   const [drag, drop] = useState(false)
   const [notice, toast] = useState(joined ? '已接入同步空间，打开相同文件即可续读。' : '')
   const [interrupted, clearInterrupted] = useState<string>()
@@ -598,7 +604,7 @@ function App() {
   useLayoutEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (composing(e) || e.defaultPrevented || editingNote || busy || report) return
-      if (document.querySelector('dialog[data-kind="open-incoming"][open]')) return
+      if (document.querySelector('dialog[open]:is([data-kind="open-incoming"],[data-kind="incoming-text"])')) return
       if (android && !panel && !session && !editing(e.target)) {
         if (['1', '2', '3', '4'].some((n) => command(e, n))) {
           e.preventDefault()
@@ -666,6 +672,20 @@ function App() {
   }
   async function addNote(b: Book, mark: Mark) {
     update(await appendMark(b, mark))
+  }
+  async function saveSharedText(note: string) {
+    const book = await appendMark(journal, {
+      id: Date.now(),
+      label: noteTitle(note, false),
+      at: { chapter: 0, ratio: 0, percent: 0 },
+      quote: '',
+      hasTitle: false,
+      note,
+    })
+    update(book)
+    navigate(3)
+    editNote({ book, mark: book.marks![0] })
+    toast(uiText('笔记已保存'))
   }
   async function reviseNote(book: Book, mark: Mark, base = editingNote!.mark) {
     const edited = await saveBook(
@@ -955,6 +975,23 @@ function App() {
         .sort((a, b) => lastRead(b) - lastRead(a))
         .slice(0, 3)
   const home = tab === 0 && !group && !searching && !search && !format && !stateFilter
+  useHomeAction(loaded, (action) => {
+    if (session && action === 'resume') return
+    if (busy || editingNote || invitation || report || panel || document.querySelector('dialog[open]')) {
+      if (panel !== 'note') return 'busy'
+      return
+    }
+    if (session) {
+      const request = new CustomEvent('latice-reader-note', { detail: action, cancelable: true })
+      if (document.dispatchEvent(request)) return 'busy'
+    } else if (action === 'resume') {
+      if (!recent[0]) return 'empty'
+      void open(recent[0])
+    } else {
+      writeWithPen(action === 'ink')
+      pop('note')
+    }
+  })
   const title = searching && (android || tab !== 3) ? uiText('搜索') : group || uiText(shortNames[tab])
   const matches = (text: string) => text.toLowerCase().includes(search.trim().toLowerCase())
   const matchesBook = useMemo(() => bookLookup(search), [search])
@@ -2330,6 +2367,7 @@ function App() {
         <IncomingBooks
           blocked={!!(session || panel || editingNote || invitation || busy || report)}
           upload={upload}
+          saveText={saveSharedText}
           notify={toast}
         />
       )}

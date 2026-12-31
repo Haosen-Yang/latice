@@ -2,11 +2,13 @@ import { uiText } from '../i18n'
 import { controlTaps } from '../control-taps'
 import { Drawer } from '../Drawer'
 import { InkIndex, EraserPass } from './ink-index'
+import { listenForInkInterruption } from './ink-interruption'
 import { PenTip } from './PenTip'
 import {
   useState,
   useMemo,
   useRef,
+  useEffectEvent,
   useLayoutEffect,
   type PointerEvent as PenEvent,
   type ReactNode,
@@ -518,6 +520,15 @@ export function MobileInk({
       modal?.close()
     }
   }, [full])
+  const interrupt = useEffectEvent(() => {
+    fingers.current.clear()
+    dualTap.current = null
+    gesture.current = null
+    tapped.current = undefined
+    if (cursor.current) cursor.current.hidden = true
+    if (pending.current) complete(pending.current, false, performance.now())
+  })
+  useLayoutEffect(() => listenForInkInterruption(interrupt), [])
   useLayoutEffect(() => {
     const root = stage.current!
     let lastWidth = 0
@@ -531,6 +542,7 @@ export function MobileInk({
       )
       setStageHeight(box.height)
       if (lastWidth !== box.width) {
+        if (lastWidth) interrupt()
         viewAt(free ? overview(lines, layout, height, box.width, box.height) : reset)
         hand(false)
         lastWidth = box.width
@@ -1013,15 +1025,15 @@ export function MobileInk({
     const d = pending.current
     if (!d || e.pointerId !== d.id) return
     if (e.type === 'pointerup') move(e)
+    complete(d, e.type === 'pointerup', e.timeStamp)
+  }
+  function complete(d: Drawing, lifted: boolean, time: number) {
     clearTimeout(hold.current)
     clearOverlay()
     if (d.snap) d.stroke.points = d.snap.points
     pending.current = null
-    if (d.pointer === 'pen') lastPen.current = e.timeStamp
-    if (
-      e.type !== 'pointerup' &&
-      (d.pointer === 'touch' || d.kind === 'erase' || d.kind === 'partial' || d.kind === 'move')
-    ) {
+    if (d.pointer === 'pen') lastPen.current = time
+    if (!lifted && (d.pointer === 'touch' || d.erase || d.kind === 'move' || d.kind === 'lasso')) {
       drawPage()
       return
     }
@@ -1070,7 +1082,7 @@ export function MobileInk({
           raw,
           (view.k * scale) / width,
           config.smoothing,
-          d.pointer === 'pen' && config.pressure && config.nib === 'pen' && e.type === 'pointerup',
+          d.pointer === 'pen' && config.pressure && config.nib === 'pen' && lifted,
         )
       }
       painted.current = d.stroke
@@ -1082,7 +1094,7 @@ export function MobileInk({
         refreshStroke(board.current!, (area) => [...index().query(area), d.stroke], height, frame, d.stroke)
       if (
         roll &&
-        e.type === 'pointerup' &&
+        lifted &&
         (d.kind === 'pen' || d.kind === 'marker') &&
         d.last[1] >= height * 0.92 &&
         page === count - 1 &&
@@ -2225,7 +2237,7 @@ export function MobileInk({
             onClick={() => panel('stack')}
           >
             {locked ? <LockKeyhole /> : <Layers />}
-            <span>{active === baseLayer && !multiple && !locked ? uiText('手写笔记') : active}</span>
+            <span>{active === baseLayer ? (!multiple && !locked ? uiText('手写笔记') : uiText('原稿')) : active}</span>
             <ChevronDown />
           </button>
           {reference && icon('选文', <BookOpen />, () => toggleRef(!showRef), showRef)}
@@ -2263,7 +2275,7 @@ export function MobileInk({
             onClick={() => panel('stack')}
           >
             {locked ? <LockKeyhole /> : <Layers />}
-            <span>{active}</span>
+            <span>{active === baseLayer ? uiText('原稿') : active}</span>
             <ChevronDown />
           </button>
           {icon('直接输入文字', <Type />, textMode, more === 'place', locked)}

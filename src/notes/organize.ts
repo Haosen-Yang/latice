@@ -1,13 +1,14 @@
 import { libraryWrite, versionRange, shelfChanges, type Book } from '../library'
 import { scheduleKey, type Entry } from './review'
 import { noteLines } from './writingText'
+import { completeSlice } from '../hanzi'
 
 export function noteTitle(text: string, ink: boolean, photos?: string[]) {
   const first = noteLines(text).next().value
   if (first?.checkbox !== undefined) return '待办清单'
   if (first?.code) return '代码笔记'
   return (
-    first?.text.replace(/(\*\*|~~|`)(.*?)\1/g, '$2').slice(0, 36) ||
+    completeSlice(first?.text.replace(/(\*\*|~~|`)(.*?)\1/g, '$2') ?? '', 0, 36) ||
     (ink ? '手写笔记' : photos?.length ? '图片笔记' : '关联笔记')
   )
 }

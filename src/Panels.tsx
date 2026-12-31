@@ -152,10 +152,18 @@ export function Settings({
   useLayoutEffect(() => {
     const tabs = strip.current
     const selected = tabs?.querySelector('.chosen')
-    if (!tabs || !selected || tabs.scrollWidth <= tabs.clientWidth) return
-    const { left, right } = tabs.getBoundingClientRect()
-    const rect = selected.getBoundingClientRect()
-    if (rect.left < left || rect.right > right) tabs.scrollLeft += (rect.left + rect.right - left - right) / 2
+    if (!tabs || !selected) return
+    const reveal = () => {
+      if (tabs.scrollWidth <= tabs.clientWidth) return
+      const { left, right } = tabs.getBoundingClientRect()
+      const rect = selected.getBoundingClientRect()
+      if (rect.left < left || rect.right > right) tabs.scrollLeft += (rect.left + rect.right - left - right) / 2
+    }
+    // A rotation can clip the selected tab even when the selection has not changed.
+    reveal()
+    const observer = new ResizeObserver(reveal)
+    observer.observe(tabs)
+    return () => observer.disconnect()
   }, [tab])
   const { family, image } = useAppearance(p.fontId)
   const english = useAppearance(p.latinId)
@@ -163,9 +171,14 @@ export function Settings({
     readJson<{ name: string; value: Prefs }[]>('moyu-styles', []),
   )
   const [name, rename] = useState('')
+  const [removing, confirmRemoval] = useState('')
+  const [beforeReset, remember] = useState<{ prefs: Prefs; own?: boolean }>()
+  // A new edit, a synced change or a switch to another scope must invalidate undo.
+  const previous = p === defaults && own === beforeReset?.own ? beforeReset?.prefs : undefined
   const patch = (values: Partial<Prefs>) => change({ ...p, ...values })
   const [, background, color] = readColors(p)
   const save = (styles: typeof profiles) => {
+    confirmRemoval('')
     setProfiles(styles)
     localStorage.setItem('moyu-styles', JSON.stringify(styles))
   }
@@ -227,6 +240,7 @@ export function Settings({
               className={tab === t ? 'chosen' : ''}
               onClick={(e) => {
                 choose(t)
+                confirmRemoval('')
                 e.currentTarget.closest('.sheet-body')?.scrollTo(0, 0)
               }}
             >
@@ -576,18 +590,24 @@ export function Settings({
                     Aa
                   </span>
                   <span>
-                    {uiText(name)}
+                    {name}
                     <small>
-                      {value.size} px · {value.font} · {readColors(value)[0]}
+                      {value.size} px · {uiText(value.font)} · {uiText(readColors(value)[0])}
                     </small>
                   </span>
                 </button>
-                <button
-                  title={uiText('删除方案') + uiText(name)}
-                  onClick={() => save(profiles.filter((a) => a.name !== name))}
-                >
-                  <X size={14} />
-                </button>
+                {removing === name ? (
+                  <span className="profile-removal" role="group" aria-label={uiText('删除方案') + ' · ' + name}>
+                    <button className="text-btn" onClick={() => confirmRemoval('')}>{uiText('取消')}</button>
+                    <button className="text-btn" onClick={() => save(profiles.filter((a) => a.name !== name))}>
+                      {uiText('确认删除')}
+                    </button>
+                  </span>
+                ) : (
+                  <button title={uiText('删除方案') + ' · ' + name} onClick={() => confirmRemoval(name)}>
+                    <X size={14} />
+                  </button>
+                )}
               </div>
             ))}
           </div>
@@ -595,10 +615,28 @@ export function Settings({
         </>
       )}
       <hr />
-      <div className="row">
-        <button className="text-btn" onClick={() => change(defaults)}>
+      <div className="row reset-reading">
+        <button
+          className="text-btn"
+          disabled={!!previous}
+          onClick={() => {
+            remember({ prefs: p, own })
+            change(defaults)
+          }}
+        >
           {uiText('恢复默认设置')}
         </button>
+        {previous && (
+          <button
+            className="text-btn"
+            onClick={() => {
+              change(previous)
+              remember(undefined)
+            }}
+          >
+            {uiText('撤销')}
+          </button>
+        )}
       </div>
     </Drawer>
   )

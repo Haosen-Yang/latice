@@ -70,6 +70,7 @@ export function Drawer({
       data-kind={kind}
       className={popover ? 'sheet short menu-popover' : short ? 'sheet short' : 'sheet'}
       onCancel={(event) => {
+        event.preventDefault()
         event.stopPropagation()
         close()
       }}

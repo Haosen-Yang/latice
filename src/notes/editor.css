@@ -270,6 +270,54 @@
   margin-inline: 0;
   padding-inline: 8px;
 }
+/* The compact handwriting pad owns touch gestures. Keep note actions below
+   its canvas so they can never cover the last line or the page controls. */
+:root[data-system='android'] dialog.sheet[data-kind='quick-note']
+  .quick-note:has(> .mobile-ink[data-full='false']) > .quick-actions {
+  position: static;
+}
+:root[data-system='android'] dialog.sheet[data-kind='quick-note']
+  .quick-note:has(> .mobile-ink[data-full='false']) > textarea.field:placeholder-shown {
+  min-height: 56px;
+  height: 56px;
+}
+:root[data-system='android'] dialog.sheet[data-kind='quick-note']
+  .quick-note > .mobile-ink[data-full='false'] {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+:root[data-system='android'] dialog.sheet[data-kind='quick-note']
+  .quick-note > .mobile-ink[data-full='false'] .mi-stage {
+  contain: size paint;
+  flex: 1 0 230px;
+  height: auto;
+  min-height: 230px;
+  max-height: 460px;
+}
+@media (max-width: 600px) {
+  :root[data-system='android']:not(:lang(zh)) dialog.sheet[data-kind='quick-note']
+    .quick-note > .quick-actions .quick-draw {
+    width: 44px;
+    font-size: 0;
+    gap: 0;
+  }
+}
+/* The action strip is capped at 450px even on a wide tablet. */
+:root[data-system='android'] dialog.sheet[data-kind='quick-note'] .quick-note > .quick-actions {
+  flex-wrap: nowrap;
+}
+:root[data-system='android'] dialog.sheet[data-kind='quick-note'] .quick-note > .quick-actions .en-organize {
+  flex: 0 1 auto;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:root[data-system='android'] dialog.sheet[data-kind='quick-note'] .quick-note > .quick-actions .en-organize svg {
+  display: inline-block;
+  vertical-align: middle;
+  margin-inline-end: 4px;
+}
 :root[data-system='android'] dialog.sheet[data-kind='quick-note'] .en-search {
   background: var(--phone-paper);
   border-bottom: var(--rule) solid var(--phone-rule);

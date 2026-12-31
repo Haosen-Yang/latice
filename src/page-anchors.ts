@@ -153,10 +153,13 @@ function caret(body: HTMLElement, x: number, y: number) {
 // Resolve the page edge only on save. Never walk the chapter during a swipe.
 export function firstVisibleOffset(root: HTMLElement) {
   const body = textBody(root, false)
-  if (!body?.textContent?.trim()) return
+  // The caret probe below already rejects image-only pages. Flattening and
+  // trimming the entire article here also reads the unopened hidden tail.
+  if (!body?.hasChildNodes()) return
   const box = root.getBoundingClientRect()
-  const top = Math.max(box.top, root.parentElement!.getBoundingClientRect().top)
-  const edge = root.parentElement!.getBoundingClientRect().bottom
+  const viewport = root.parentElement!.getBoundingClientRect()
+  const top = Math.max(box.top, viewport.top)
+  const edge = viewport.bottom
   const bottom = root.dataset.vertical && root.dataset.pages !== 'true' ? edge : Math.min(box.bottom, edge)
   if (root.dataset.vertical) {
     const rtl = root.dataset.vertical === 'vertical-rl'

@@ -122,6 +122,10 @@ describe("安卓翻页", () => {
     expect(seekPosition(0.5, 3, false)).toEqual({ chapter: 1, ratio: 0.5 });
     expect(seekPosition(1, 1, false)).toEqual({ chapter: 0, ratio: 1 });
     expect(seekPosition(1, 3, true)).toEqual({ chapter: 2, ratio: 0 });
+    expect(seekPosition(0.29, 100, false)).toEqual({ chapter: 29, ratio: 0 });
+    expect(seekPosition(0.07, 100, true)).toEqual({ chapter: 6, ratio: 0 });
+    expect(seekPosition(0.2899, 100, false).chapter).toBe(28);
+    expect(seekPosition(0.0701, 100, true).chapter).toBe(7);
   });
   it("覆页折痕随握点变化，取消手势后平滑复位", () => {
     const { flow, frame, pending } = screen();

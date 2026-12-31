@@ -55,6 +55,7 @@ export async function checkFirstPage(page, back) {
     wrapped: epub('带语言标记的长章', start + body.repeat(4) + tail),
     single: epub('超长首段', '<h1>开篇</h1><p>' + p.repeat(520) + '</p>' + tail),
     pause: epub('后台续读', start + body + tail),
+    resize: epub('翻页调字号', start + body + tail),
   }
   const finished = async () => {
     await page.waitForFunction(
@@ -72,9 +73,10 @@ export async function checkFirstPage(page, back) {
 
   // Act before the first scheduled background batch. Waiting for a normal
   // Playwright tap here would hide the race on faster devices.
+  let turnOffset
   for (const [mode, file] of Object.entries(cases)) {
     const id = createHash('sha256').update(file.buffer).digest('hex')
-    if (mode === 'pause') await page.emulateMedia({ reducedMotion: 'no-preference' })
+    if (mode === 'pause' || mode === 'resize') await page.emulateMedia({ reducedMotion: 'no-preference' })
     await page.evaluate((mode) => {
       window.captured = undefined
       window.measureChapter = () => {
@@ -123,10 +125,28 @@ export async function checkFirstPage(page, back) {
           for (let i = 0; i < 2; ++i) key('ArrowLeft')
         }
         if (mode === 'link' || mode === 'wrapped') article.querySelector('a').click()
-        if (mode === 'jump') key('t')
+        if (mode === 'jump') {
+          document.body.dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'Process', isComposing: true, bubbles: true }),
+          )
+          key('t')
+        }
         if (mode === 'single') key('End')
-        if (mode === 'pause') {
+        if (mode === 'pause' || mode === 'resize') {
           for (let i = 0; i < 4; ++i) key('ArrowRight')
+        }
+        if (mode === 'resize') {
+          document.body.dispatchEvent(
+            new KeyboardEvent('keydown', { key: '-', ctrlKey: true, bubbles: true, cancelable: true }),
+          )
+          requestAnimationFrame(() => {
+            result.afterResize = {
+              hidden: article.querySelectorAll('[hidden]').length,
+              status: document.querySelector('.status-line[data-side="b"]')?.textContent,
+            }
+          })
+        }
+        if (mode === 'pause') {
           // Hide before the compositor turn or its toolbar frame settles.
           Object.defineProperty(document, 'hidden', { configurable: true, value: true })
           document.dispatchEvent(new Event('visibilitychange'))
@@ -148,6 +168,11 @@ export async function checkFirstPage(page, back) {
         Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, '7100')
         input.dispatchEvent(new Event('input', { bubbles: true }))
       })
+      // The progress save may run before the reader dismisses the toolbar.
+      await page.waitForFunction(
+        (id) => JSON.parse(localStorage.getItem('moyu-positions') || '{}')[id]?.progress?.ratio === 0.71,
+        id,
+      )
       await back()
     }
     await finished()
@@ -156,7 +181,7 @@ export async function checkFirstPage(page, back) {
     assert.equal(after.hidden, 0)
     const target =
       mode === 'jump' ? Math.round(0.71 * after.last) : ['burst', 'pause'].includes(mode) ? 4 : after.last
-    assert.equal(after.page, target, mode + ' moved the reader')
+    if (mode !== 'resize') assert.equal(after.page, target, mode + ' moved the reader')
     if (mode === 'burst') {
       assert(
         immediate.hidden > 0 && immediate.hidden < before.hidden,
@@ -183,9 +208,58 @@ export async function checkFirstPage(page, back) {
       (id) => JSON.parse(localStorage.getItem('moyu-positions') || '{}')[id]?.progress,
       id,
     )
-    assert.equal(Math.round(saved?.ratio * after.last), target, mode + ' saved a provisional page count')
-    if (mode === 'pause') assert(saved.textOffset > 0, 'Suspending during a turn lost its text anchor')
-    console.log('First page', mode, { target, pages: after.last + 1, deferredBlocks: before.hidden })
+    if (mode === 'resize') {
+      assert.equal(saved.textOffset, turnOffset, 'Resizing during a turn lost the intended text anchor')
+      assert.equal(Math.round(saved.ratio * after.last), after.page, 'Resized progress mismatch')
+      assert(immediate.hidden, 'Font shortcut blocked on the entire old pagination')
+      const resized = await page.evaluate(() => window.captured.afterResize)
+      assert(resized.hidden, 'Font change blocked on the entire new pagination')
+      assert.match(resized.status, /^0%\d+ \/ …$/, 'Font change published a temporary page count')
+      // Returning to the original size after layout is complete should be
+      // equally cheap and put the same passage back on its original page.
+      const deferred = await page.evaluate(
+        () =>
+          new Promise((resolve) => {
+            document.body.dispatchEvent(
+              new KeyboardEvent('keydown', { key: '=', ctrlKey: true, bubbles: true, cancelable: true }),
+            )
+            requestAnimationFrame(() => resolve(window.measureChapter().hidden))
+          }),
+      )
+      assert(deferred, 'A second size change synchronously repaginated the whole chapter')
+      await finished()
+      assert.equal(await page.evaluate(() => window.measureChapter().page), 4, 'Round-trip resize drifted')
+    } else {
+      assert.equal(Math.round(saved?.ratio * after.last), target, mode + ' saved a provisional page count')
+    }
+    if (mode === 'jump') assert(saved.textOffset > 0, 'The toolbar hid the seek destination from sync')
+    if (mode === 'pause') {
+      assert(saved.textOffset > 0, 'Suspending during a turn lost its text anchor')
+      turnOffset = saved.textOffset
+    }
+    console.log('First page', mode, { page: after.page, pages: after.last + 1, deferredBlocks: before.hidden })
+    if (mode === 'burst') {
+      await page.keyboard.press('Home')
+      await page.keyboard.press('t')
+      const button = (name) => page.getByRole('button', { name, exact: true })
+      await button('阅读设置').tap()
+      await page.evaluate(() => {
+        const article = document.querySelector('.reader article')
+        const first = article.querySelector('p')
+        let changed = false
+        const observer = new MutationObserver(() => { changed = true })
+        observer.observe(article, { attributes: true, subtree: true, attributeFilter: ['hidden'] })
+        window.sameLayout = () => {
+          observer.disconnect()
+          return !changed && article.querySelector('p') === first
+        }
+      })
+      await button('夜间').tap()
+      await button('日间').tap()
+      await button('夜间').waitFor()
+      assert(await page.evaluate(() => window.sameLayout()), 'Night mode rebuilt the chapter')
+      await back()
+    }
     await back()
     await page.locator('.book-grid').waitFor()
     if (mode === 'pause') {
@@ -220,6 +294,46 @@ export async function checkFirstPage(page, back) {
         saved,
         'Local layout changed synced progress',
       )
+      // A bookmark shortcut can arrive before the margin ribbon has moved
+      // with the text. The previous page's mark must survive that frame.
+      await page.emulateMedia({ reducedMotion: 'no-preference' })
+      await page.keyboard.press('Control+d')
+      await page.locator('.page-flag').waitFor()
+      const turnAndBookmark = (key) =>
+        page.evaluate((key) => {
+          const press = (key, ctrlKey) =>
+            document.body.dispatchEvent(new KeyboardEvent('keydown', { key, ctrlKey, bubbles: true }))
+          press(key, false)
+          press('d', true)
+        }, key)
+      const updatedMarks = async () => {
+        const result = await page.waitForFunction(
+          async (id) => {
+            const marks = await new Promise((resolve) => {
+              const open = indexedDB.open('moyu-library')
+              open.onsuccess = () => {
+                const book = open.result.transaction('books').objectStore('books').get(id)
+                book.onsuccess = () => resolve(book.result?.marks || [])
+                open.result.close()
+              }
+            })
+            return marks.length !== 1 && marks.map((m) => m.offset).sort((a, b) => a - b)
+          },
+          id,
+          { timeout: 5000 },
+        )
+        return result.jsonValue()
+      }
+      await turnAndBookmark('ArrowRight')
+      const offsets = await updatedMarks()
+      assert.equal(offsets.length, 2, 'Turning and bookmarking deleted the previous page’s bookmark')
+      assert.equal(offsets[0], saved.textOffset)
+      assert(offsets[1] > saved.textOffset, 'New bookmark did not reach the new page')
+      await page.locator('.page-flag').waitFor()
+      await page.keyboard.press('Control+d')
+      await page.locator('.page-flag').waitFor({ state: 'detached' })
+      await turnAndBookmark('ArrowLeft')
+      assert.deepEqual(await updatedMarks(), [], 'Turning back and toggling duplicated a bookmark')
       await back()
       await page.locator('.book-grid').waitFor()
     }
